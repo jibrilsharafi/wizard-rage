@@ -36,7 +36,7 @@ Choose your name, robe, hat and beard. The **owl** points to the nearest enemy, 
 
 ## Duel
 
-One on one, best of three. You both build a mage in secret, then see the other hand and fight. Every card works once per duel, so keep some good ones. Against a bot, a friend or whoever is looking for an opponent.
+One on one, best of three. You both build a mage in secret, then see the other hand and fight. You have three lives in a round, and after every fall both of you pick an upgrade. Every card works once per duel, so keep some good ones. Against a bot, a friend or whoever is looking for an opponent.
 
 ## Play online
 
