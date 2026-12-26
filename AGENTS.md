@@ -12,6 +12,7 @@ npm test
 npm run build   # the whole game in one file, dist/wizard-rage.html
 npm run tree    # redraw the spell tree of the readme
 npm run banner  # redraw the title and the play button of the readme
+npm run decisions  # rewrite the index of docs/decisions
 ```
 
 | Folder | Content |
@@ -21,6 +22,12 @@ npm run banner  # redraw the title and the play button of the readme
 | `js/ui` | Menus, controls and guide |
 | `js/net` | Online play over WebRTC. The device that created the game runs the match, PeerJS only introduces the devices |
 | `js/lab` | Balance lab, runs hundreds of bot matches and ranks spells and elements |
+
+## Decisions
+
+- Why the game is like this is in `docs/decisions`, one file for each theme. `docs/decisions/README.md` is the index.
+- Before you change a rule, a number or a screen, read the entry about it. Do not bring back what is under "Tried and removed" without a new reason.
+- Every choice of game design is written there in the same commit: what, why, and what was turned down. A comment in the code explains the code, not the game.
 
 ## Before you push
 

@@ -1,0 +1,74 @@
+# Maps, drawn arenas and unlocking
+
+## Maps and sizes
+
+### Five maps, from 12 to 100 mages
+- Decided: Courtyard 12 mages, Frozen Lake 30, Lava Isles 50, Labyrinth 70, Wildlands 100. You choose a map by how many mages are in it.
+- Why: Crowded matches are frantic and small ones are slower, and people want both. On small maps each mage has more room and a match is short.
+- Instead of: Three maps with 70 mages each, as in the first version.
+- When: 25 Dec 2026 (9c25f56, c911557)
+
+### More mages, more to pick up
+- Decided: The number of hearts and crystals follows the number of mages.
+- Why: not recorded. Everyone keeps the same share (deduced).
+- When: 25 Dec 2026 (9c25f56)
+
+### The Labyrinth always has a second way
+- Decided: No place of the Labyrinth is closed in, there is always another way round.
+- Why: not recorded. Nobody can be trapped without a choice (deduced).
+- When: first version (11ab602)
+
+### A map is chosen by its picture
+- Decided: The maps are in a row to swipe, each with a real picture of it. A locked one says what opens it, such as "Win on Easy".
+- Why: The earlier picker was not clear and its pictures were blurry. Dashes with no explanation said nothing.
+- Instead of: The earlier picker with small drawings.
+- When: 25 Dec 2026 (ee6d6fb, cfd574e, 712d7f9)
+
+### Draw your own arena
+- Decided: A player can paint an arena of 9 x 9 tiles, with walls, rocks, bushes, ice, lava, pads and shrines, for 8, 12, 20 or 32 mages. It can be played alone or online.
+- Why: not recorded
+- When: 25 Dec 2026 (b95c94b, 88b8a6a, 0f979c1)
+
+### Rules of a drawn arena
+- Decided: The center is always a shrine, walls side by side join, and an arena that closes somebody in cannot be played.
+- Why: not recorded. Everyone must be able to reach everyone else (deduced).
+- When: 25 Dec 2026 (0667b01, 88b8a6a)
+
+### Your arena is the last card
+- Decided: The arena you drew is in the same row as the maps, at the end.
+- Why: not recorded
+- When: 25 Dec 2026 (76369c0)
+
+## Unlocking
+
+### Each map has its own ladder
+- Decided: A win on a map opens the next larger map. Beating a difficulty opens the next one on that map only.
+- Why: not recorded
+- Instead of: One limit for all maps and one for all difficulties, replaced the same evening.
+- When: 25 Dec 2026, first form b95c94b, then d6d2a6e
+
+### Old wins count
+- Decided: Wins from before the ladders, still in the match history, open what they would have opened.
+- Why: not recorded. Nobody should lose what was already won (deduced).
+- When: 25 Dec 2026 (d6d2a6e)
+
+### The arena editor opens with a Master win
+- Decided: Drawing arenas opens after one win on Master, on any map.
+- Why: not recorded
+- When: 25 Dec 2026 (b95c94b)
+
+### Ten taps on Rage
+- Decided: Ten quick taps on the word Rage open every map, difficulty, look and pet. They never give a trophy. Ten more go back to what was really won.
+- Why: not recorded
+- When: 25 Dec 2026 (b95c94b), way back on 26 Dec 2026 (6ad862b), version 1.2.0
+
+### A hint, not an explanation
+- Decided: The word Rage shrinks and shakes a little more at each tap. Nothing says what it does.
+- Why: To let people suspect that the word can be pressed, without telling them. A line about skipping the tutorial was removed, because the tutorial can be skipped anyway.
+- Instead of: A written message.
+- When: 26 Dec 2026 (c3ade1c), version 1.1.0
+
+### A button that deletes everything
+- Decided: Settings has a button that deletes everything saved on the device, after asking.
+- Why: not recorded
+- When: 25 Dec 2026 (03d048e)

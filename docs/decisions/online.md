@@ -1,0 +1,125 @@
+# Online play and sharing
+
+## Online play
+
+### Devices connect to each other
+- Decided: The device that creates the game runs the match and sends 20 updates a second to the others. A free public service (PeerJS) only introduces them to each other.
+- Why: The first way worked only inside the chat app where the game was born. This one works from any static page, with no server of our own.
+- Instead of: A server that is always on. It is needed only for many players at once or to stop cheating.
+- When: 25 Dec 2026 (71fe5e5, ba57c57)
+- Note: Known limits: who hosts has no delay and could cheat, and the devices can see the network address of each other.
+
+### No relay for closed networks
+- Decided: When a network refuses direct connections, the game says so and does not work around it.
+- Why: The free relay that came with the library no longer exists, and a new one means a service to manage.
+- Instead of: A relay (TURN) server.
+- When: 25 Dec 2026
+- Status: postponed. The place to add one is ready in the code.
+
+### Up to 16 people
+- Decided: 16 people in one game, bots in the other places.
+- Why: The old limit of 4 was only a careful guess that had never been tested. With 16 real connections on one computer everyone got 20 updates a second, and the host sent about 2.4 Mbit a second with 100 mages on the map.
+- Instead of: 4 people, or 8 as a middle step.
+- When: 26 Dec 2026 (703682c), version 1.1.0
+- Note: Not yet tested between many different networks.
+
+### You receive only what is near you
+- Decided: Each guest gets only what is around their mage. Mages far away arrive in one update out of four.
+- Why: It makes 16 people possible for the connection of who hosts.
+- Instead of: The whole map to everyone.
+- When: 26 Dec 2026 (703682c), version 1.1.0
+
+### Public and private games
+- Decided: A private game needs its code or link. A public one is in a list, and anyone can join. The host starts when they want, and bots fill the rest.
+- Why: To play with anyone, not only with friends.
+- Instead of: A queue that finds a match by itself. It needs a server, and enough people online at the same time.
+- When: 26 Dec 2026 (703682c), version 1.1.0
+
+### Public games use twelve fixed codes
+- Decided: Twelve codes are kept for public games. Who looks for a game asks those codes one by one. The list loads and refreshes by itself.
+- Why: No list on a server is needed.
+- Instead of: A server with the list of games.
+- When: 26 Dec 2026 (703682c), version 1.1.0
+- Note: It allows twelve public games at a time.
+
+### No match alone online
+- Decided: The start button waits until somebody else has joined.
+- Why: An online match with nobody else is a match against bots, and the home already has it.
+- Instead of: Letting the host start alone.
+- When: 26 Dec 2026 (703682c), version 1.1.0
+
+### The host decides
+- Decided: Who creates the game chooses the map or arena, the difficulty of the bots and when to start. The guests see the choice and pick only their element.
+- Why: not recorded
+- When: first version (11ab602), then 25 Dec 2026 (ba57c57)
+
+### Everyone against everyone
+- Decided: There are no teams, also among friends.
+- Why: not recorded
+- When: first version (11ab602)
+
+### Solo and online are two separate paths
+- Decided: On the home the first element starts a solo match. Online the element is chosen after joining, and each step says what to do.
+- Why: "Choose your first element to start" was above both, so it seemed needed before playing online too.
+- Instead of: One choice of element for both.
+- When: 25 Dec 2026 (2b569c3, b41b32d)
+
+### "Online", not "Friends"
+- Decided: The mode for playing with other people is called "Play online".
+- Why: not recorded
+- Instead of: "Friends".
+- When: 25 Dec 2026 (6f2fd46)
+- Note: It also fits the public games that came later.
+
+### Nobody cuts a match short
+- Decided: While a guest is still playing, the host cannot start another match or close the game. The host sees who is missing, and can watch. A guest who disconnects counts as finished after 3 s.
+- Why: Who loses early must not end the match of who is still in it.
+- Instead of: A host free to start again at any time.
+- When: 26 Dec 2026 (a5efe52), version 1.2.0
+- Note: Closing the page of the host still ends the match for everyone.
+
+### A bot takes the place of who leaves
+- Decided: When a guest leaves, a bot plays their mage. The guest can come back to it.
+- Why: not recorded
+- When: first version (11ab602), then 25 Dec 2026 (ba57c57)
+
+### Late guests wait
+- Decided: Who joins while a match is running waits for the next one.
+- Why: not recorded
+- When: first version (11ab602)
+
+### Watch any mage
+- Decided: After death, online, you watch the mages still alive and change from one to another, starting from who beat you. Against bots only there is no Watch button.
+- Why: Watching one fixed mage was not enough. For the matches with bots only, the reason is not recorded.
+- Instead of: A camera free to move over the map.
+- When: 25 Dec 2026 (a45e1c5), 26 Dec 2026 (e966c54), version 1.1.0
+- Note: There is no free camera.
+
+### Six emojis, no chat
+- Decided: Online you can send one of six emojis, at most one every second and a half.
+- Why: They are simple and need nobody to check them. Written messages between strangers would need moderation.
+- Instead of: A written chat.
+- When: 26 Dec 2026 (e966c54), version 1.1.0
+
+### The host checks what guests send
+- Decided: Every message of a guest is checked, and each guest has a secret key for their place.
+- Why: A broken message could freeze the match of everyone, and a guest could take the place of another.
+- When: 26 Dec 2026 (58ccf30), version 1.2.0
+
+### Drawn arenas online
+- Decided: The host can bring an arena they drew, with a difficulty of its own for the bots.
+- Why: not recorded
+- When: 25 Dec 2026 (0f979c1)
+
+## Sharing
+
+### Share how a match went
+- Decided: After a match one button opens the share menu of the device with a short text: place, kills, elements, spell and the link to the game. Where there is no such menu, the text is copied.
+- Why: not recorded. The device can offer every app, not only one (deduced).
+- Instead of: A button only for WhatsApp, the first form, replaced the same evening.
+- When: 25 Dec 2026 (c20accc, then b303c72)
+
+### An invite is a link
+- Decided: The host shares a link that opens the game with the code already written, and only the button to join.
+- Why: not recorded
+- When: 25 Dec 2026 (ba57c57)

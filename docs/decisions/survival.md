@@ -1,0 +1,73 @@
+# Health, storm, levels and upgrades
+
+## Health, healing and storm
+
+### Health does not come back by itself
+- Decided: A mage starts with 300 health and gets 5 more at each level. It heals only with hearts (80), shrines (60), kills (25), level ups (15), its own water, and the wisp.
+- Why: not recorded
+- When: first version (11ab602)
+
+### Healing and shields left as they are
+- Decided: Nothing was changed after comparing the healing of the wisp with the shield of earth.
+- Why: In 960 Master matches the wisp was worth 0.83 of the fair share, and its healing stops at every hit. Earth with the plating upgrade was worth 0.89, on little data, because bots take only 1.3 levels of it.
+- Instead of: Weaker healing or stronger plating.
+- When: 26 Dec 2026
+
+### The storm
+- Decided: The storm waits 25 to 35 s and then closes in 130 s on the Courtyard, 160 s on the Frozen Lake and 195 s on the other maps. It hurts more as the match goes on.
+- Why: not recorded. Small maps need less time to bring few mages together (deduced).
+- When: first version (11ab602), times for the small maps on 25 Dec 2026 (9c25f56)
+
+### Bushes hide you until you cast
+- Decided: A bush hides a mage from who is farther than 4 m. A cast shows it until the spell is almost ready again.
+- Why: not recorded
+- When: first version (11ab602)
+
+### Jump pads, ice and lava
+- Decided: Pads throw a mage far and nothing hits it in the air. Ice is fast and slippery. Lava burns.
+- Why: not recorded
+- When: first version (11ab602)
+
+## Levels and upgrades
+
+### Kills pay more than crystals
+- Decided: A crystal is always 1 XP, and each level needs more XP than the one before. A kill is worth more when the victim has a higher level.
+- Why: So that crystals fade as the match goes on while kills keep paying.
+- When: first version (11ab602)
+
+### Shrines
+- Decided: Standing alone on a shrine for 3 s gives 20 XP and 60 health. Then it rests for 35 s.
+- Why: not recorded
+- When: first version (11ab602)
+
+### Every fourth choice is an element
+- Decided: Each level offers three upgrades. At levels 5, 9 and 13 the choice is a new element instead, and the one at 13 gives the ultimate.
+- Why: not recorded
+- When: first version (11ab602)
+
+### Upgrades lean toward your element
+- Decided: The three upgrades on offer are drawn at random, and those that fit your main element come up more often. Each one has five levels.
+- Why: not recorded
+- When: first version (11ab602)
+
+### A stronger cooldown upgrade
+- Decided: Each level of cooldown went from 13.5% to 19%, and it also shortens the slowdown after a cast.
+- Why: It felt useless when playing, and it was. In 1000 matches it was 1.8 points under the average, and 3 under it on the two easier difficulties. After the change it was 0.5 under, which is within the error.
+- When: 25 Dec 2026 (d5854e1)
+
+### Speed left as it is
+- Decided: The speed upgrade did not get stronger, although it is the weakest with bots (3.6 points under the average). Bots were taught to count it when they dodge.
+- Why: Bots do not know how to use speed well, a person may. The measurement says more about bots than about the upgrade.
+- Instead of: A bigger bonus.
+- When: 25 Dec 2026 (6bee590)
+
+### No choice of offense or defense before the match
+- Decided: The slider that made a mage lean toward offense or survival was taken away on the day it was added.
+- Why: not recorded
+- Instead of: The slider.
+- When: 25 Dec 2026, added b95c94b and cb7b72a, removed 40f9ced
+
+### Gold that grows with the level
+- Decided: Mages wear more gold as they level up: trim at 4, crown at 7, cape and shoulders at 10, halo at 13. They look a little bigger, but they are not easier to hit.
+- Why: To see at a glance who is dangerous.
+- When: 25 Dec 2026 (d78a654)
