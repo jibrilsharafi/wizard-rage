@@ -93,4 +93,5 @@ The same action always has the same words, icon and style.
 | arena | Only the map a player draws | |
 | XP | What fills the level bar | energy, experience |
 | health | What a mage loses when hit | HP, life |
+| lives | How many times a mage can fall in a round of a duel | health |
 | device | What the player holds | phone, except for "phone on its side" |

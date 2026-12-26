@@ -53,7 +53,7 @@
 - Note: Master bots are still uneven. There, three fires win 29% and Quicksand 79%. A card can be used only once, so nobody repeats the best spell.
 
 ### Every round ends
-- Decided: The storm waits 30 s and closes the ring completely at 90 s. When both fall together, the round is played again with the same cards.
+- Decided: The storm waits 30 s and closes the ring completely at 90 s. When both lose their last life together, the round is played again with the same cards.
 - Why: So that no round can go on forever. In a match the storm never closes completely.
 - When: 26 Dec 2026 (00403f0), version 1.2.0
 
