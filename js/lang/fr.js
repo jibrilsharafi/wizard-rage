@@ -792,6 +792,9 @@ export default {
   'Nothing left to rage about': 'Plus aucune raison de rager',
   'Win all the other trophies.': 'Gagne tous les autres trophées.',
   // What's new
+  'Bring a friend in one tap.': 'Un ami en un geste.',
+  'Invites go straight in': 'Des invitations directes',
+  'Share the link, and who opens it is in your game or duel. No code, no waiting.': "Partage le lien, et qui l'ouvre est déjà dans ta partie ou ton duel. Sans code, sans attente.",
   'Three lives, zero excuses.': 'Trois vies, zéro excuse.',
   'Duels with three lives': 'Des duels à trois vies',
   'Normal health, and you come back after a fall. Three kills win a round.': 'Vie normale, et tu reviens après une chute. Trois kills gagnent la manche.',

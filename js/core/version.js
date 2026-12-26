@@ -5,6 +5,11 @@ import { t } from './lang.js';
 
 export const CHANGES = [
   {
+    version: '1.2.2',
+    title: t('Bring a friend in one tap.'),
+    notes: [['share', t('Invites go straight in'), t('Share the link, and who opens it is in your game or duel. No code, no waiting.')]],
+  },
+  {
     version: '1.2.1',
     title: t('Three lives, zero excuses.'),
     notes: [

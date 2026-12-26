@@ -831,6 +831,9 @@ export default {
   'Win all the other trophies.': 'Vinci tutti gli altri trofei.',
 
   // What's new
+  'Bring a friend in one tap.': 'Un amico in un tocco.',
+  'Invites go straight in': 'Inviti che entrano subito',
+  'Share the link, and who opens it is in your game or duel. No code, no waiting.': 'Condividi il link, e chi lo apre è già nella tua stanza o nel tuo duello. Niente codice, niente attese.',
   'Three lives, zero excuses.': 'Tre vite, zero scuse.',
   'Duels with three lives': 'Duelli con tre vite',
   'Normal health, and you come back after a fall. Three kills win a round.': 'Vita normale, e dopo una caduta torni in campo. Tre kill vincono il round.',
