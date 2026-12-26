@@ -269,6 +269,11 @@
     grid-template-columns: 1fr 1fr;
     gap: 0 28px;
   }
+  #lobby .modes {
+    grid-column: 1 / -1;
+    width: 340px;
+    margin: 0 auto 8px;
+  }
   #lobHow {
     margin-bottom: 10px;
   }

@@ -42,6 +42,7 @@ import { initNews } from './ui/news.js';
 import { initInput, input } from './ui/input.js';
 import { initLanguage } from './ui/language.js';
 import { drawMaps, initMaps } from './ui/maps.js';
+import { initModes } from './ui/modes.js';
 import { askPick, initPicks, setShown } from './ui/picks.js';
 import { drawWatch, finishMatch, initResults, showDeath } from './ui/results.js';
 import { initProfile } from './ui/profile.js';
@@ -180,6 +181,10 @@ initInput();
 initMute();
 initFullscreen();
 initMaps();
+initModes(() => {
+  drawMaps();
+  renderLobby();
+});
 initHome();
 initHud();
 initPicks();

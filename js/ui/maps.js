@@ -19,6 +19,8 @@ import { mode, net, seed, setSeed, setWorld, w } from '../core/state.js';
 import { pickArena } from '../net/lobby.js';
 import { buildWorld } from '../render/world.js';
 import { arena, myArena, tileLook } from './custom.js';
+import { duelSkill } from './duel.js';
+import { duelMode } from './modes.js';
 
 const OWN = 'own'; // the last card, the arena you draw
 const ORDER = [...SIM.BY_SIZE, OWN];
@@ -193,10 +195,13 @@ const usesCustom = d => {
   return !isGuest() && customUnlocked() && !!c && ORDER[c.at] === OWN;
 };
 
+/** The difficulty of the bot you duel: every one is open. */
+const forDuel = d => duelMode() && !!d.closest('#home');
+
 const onOwn = d => ORDER[reelOf(d.closest('.screen').id).at] === OWN;
 
 function hint(d, custom, locked) {
-  if (isGuest()) return '';
+  if (isGuest() || forDuel(d)) return '';
   if (custom) return myArena() ? '' : t('Walls close in some ground. Edit your arena and open a gap.');
   if (locked && onOwn(d)) return t('Win on Master on any map to build your own arena.');
   if (locked) return t('Win on {map} to open this map.', { map: MAPS[ORDER[reelOf(d.closest('.screen').id).at - 1]] });
@@ -210,15 +215,16 @@ function hint(d, custom, locked) {
 
 export function drawSkills() {
   for (const d of document.querySelectorAll('.skill')) {
-    const custom = usesCustom(d),
-      locked = !custom && onLocked(d.closest('.screen').id),
+    const duel = forDuel(d),
+      custom = !duel && usesCustom(d),
+      locked = !duel && !custom && onLocked(d.closest('.screen').id),
       map = selectedMap(),
-      now = custom ? customSkill() : selectedSkill(),
-      limit = custom ? MASTER : locked ? -1 : skillLimit(map);
+      now = duel ? duelSkill() : custom ? customSkill() : selectedSkill(),
+      limit = duel || custom ? MASTER : locked ? -1 : skillLimit(map);
     d.hidden = isGuest();
     d.innerHTML = SKILL.map((name, k) => {
       const open = k <= limit,
-        won = !custom && !locked && k <= beaten(map);
+        won = !duel && !custom && !locked && k <= beaten(map);
       return `<button data-k="${k}" aria-pressed="${!locked && k === now}" ${open ? '' : 'disabled'}>${open ? (won ? ic('check') : '') : ic('lock')}${name}</button>`;
     }).join('');
     const line = d.nextElementSibling;
@@ -229,6 +235,7 @@ export function drawSkills() {
 }
 
 function drawTag() {
+  if (duelMode()) return void ($('tag').textContent = t('Two mages, one ring. You cast where you walk.'));
   const { mages } = ownChosen() ? arena() : SIM.ARENA[selectedMap()];
   $('tag').textContent = t('{n} mages, one storm. You cast where you walk.', { n: mages });
 }
@@ -249,7 +256,7 @@ export function initMaps() {
     if (!b || isGuest()) return;
     const row = b.parentElement,
       k = Number(b.dataset.k);
-    save[usesCustom(row) ? 'customSkill' : 'skill'] = k;
+    save[forDuel(row) ? 'duelSkill' : usesCustom(row) ? 'customSkill' : 'skill'] = k;
     store();
     drawSkills();
     row.children[k].focus({ preventScroll: true });

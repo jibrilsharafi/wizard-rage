@@ -10,7 +10,7 @@ import { tally } from '../core/trophies.js';
 import { ultIcon } from '../core/ult-icons.js';
 import { cleanDuel } from '../net/clean.js';
 import { cleanName } from '../net/codec.js';
-import { enterDuel, inviteLink, leaveNet, stopEntering } from '../net/lobby.js';
+import { inviteLink, leaveNet, stopEntering } from '../net/lobby.js';
 import { hostDuel } from '../net/match.js';
 import { seen } from '../net/room.js';
 import { buildWorld } from '../render/world.js';
@@ -318,20 +318,6 @@ const button = (id, icon, text, look = 'plain wide', off = false) => `<button cl
 const scoreboard = () =>
   `<div class="score"><span>${t('You')}</span><b>${D.wins[D.side]} : ${D.wins[1 - D.side]}</b><span>${esc(foeName())}</span></div>`;
 
-const intro = () => `<div class="pills rules">
-<span class="pill">${ic('swords')}${t('One on one, best of three')}</span>
-<span class="pill">${ic('eye')}${t('You both choose in secret')}</span>
-<span class="pill">${ic('check')}${t('Every card works once per duel')}</span>
-<span class="pill">${ic('skull')}${t('Three kills win a round')}</span></div>
-<h3>${t('Against a bot')}</h3>
-<div class="segments" role="group" aria-label="${t('Difficulty')}">${SKILL.map((s, k) => `<button data-skill="${k}" aria-pressed="${k === duelSkill()}">${s}</button>`).join('')}</div>
-${button('duelBot', 'start', t('Duel a bot'), 'big')}
-<h3>${t('Against a person')}</h3>
-${button('duelAny', 'friends', t('Find an opponent'))}
-${button('duelFriend', 'plus', t('Create private duel'))}
-<p class="note">${t('Your friend opens your link, or types your code in Play online.')}</p>
-<p id="duelMsg" role="status">${message}</p>`;
-
 const waiting = () => `${D.open || D.side ? '' : `<p class="cap">${t('Game code')}</p><b class="code">${D.code}</b><button class="plain wide" id="duelInvite"></button>`}
 <p class="coming">${ic('friends')} ${D.side ? t('You are in') : D.open ? t('Looking for an opponent') : t('Waiting for your friend')}<i>.</i><i>.</i><i>.</i></p>
 <p class="note">${t('The duel starts by itself. Keep this page open.')}</p>`;
@@ -376,30 +362,23 @@ ${alone ? '' : me1 ? `<p class="coming">${t('Waiting for {name}', { name: esc(fo
 <button class="plain wide" id="duelShare"></button>`;
 }
 
-const duelSkill = () => (Number.isInteger(save.duelSkill) && SKILL[save.duelSkill] ? save.duelSkill : 1);
-let message = '';
-/** A line under the buttons, such as why the connection failed. */
-export function duelMsg(text) {
-  message = text || '';
-  if ($('duelMsg')) $('duelMsg').textContent = message;
-}
+export const duelSkill = () => (Number.isInteger(save.duelSkill) && SKILL[save.duelSkill] ? save.duelSkill : 1);
 
 const SCREENS = { wait: waiting, pick: picking, show: showing, over: ending };
-let last = '';
 function draw() {
-  const time = Math.max(0, Math.ceil(D?.left || 0));
-  const key = D && [D.id, D.phase, D.round, D.wins, D.hands, D.draft, D.sent, D.ready, D.again, D.gone >= GONE, foeName(), D.note].join();
-  if (D ? D.drawn !== key : last !== 'intro') {
-    if (D) D.drawn = key;
-    last = D ? key : 'intro';
-    if (D && D.phase === 'fight') return;
+  if (!D) return;
+  const time = Math.max(0, Math.ceil(D.left || 0));
+  const key = [D.id, D.phase, D.round, D.wins, D.hands, D.draft, D.sent, D.ready, D.again, D.gone >= GONE, foeName(), D.note].join();
+  if (D.drawn !== key) {
+    D.drawn = key;
+    if (D.phase === 'fight') return;
     const focus = document.activeElement?.dataset,
       at = focus?.slot && `[data-slot="${focus.slot}"][data-e="${focus.e}"]`;
-    if ($('duelBody').className !== (D ? D.phase : 'intro')) $('duel').scrollTop = 0;
-    $('duelBody').className = D ? D.phase : 'intro';
-    $('duelBody').innerHTML = D ? SCREENS[D.phase]() : intro();
+    if ($('duelBody').className !== D.phase) $('duel').scrollTop = 0;
+    $('duelBody').className = D.phase;
+    $('duelBody').innerHTML = SCREENS[D.phase]();
     if (at) $('duelBody').querySelector(at)?.focus({ preventScroll: true });
-    if (D && D.phase !== 'over') face($('duelBack'), 'leave', t('Leave duel'));
+    if (D.phase !== 'over') face($('duelBack'), 'leave', t('Leave duel'));
     else face($('duelBack'), 'house', t('Home'));
     if ($('duelInvite')) shareButton($('duelInvite'), t('Share invite link'), () => ({ title: 'Wizard Rage', url: inviteLink() }), () => {});
     if ($('duelShare')) shareButton($('duelShare'), t('Share result'), () => ({ text: resultText() }));
@@ -420,34 +399,22 @@ const resultText = () =>
     `${t('Can you do better?')} https://jibrilsharafi.github.io/wizard-rage/`,
   ].join('\n');
 
-function openDuel() {
-  last = '';
-  duelMsg('');
-  show('duel');
-  draw();
-}
-
 export function initDuel() {
-  $('toDuel').onclick = openDuel;
   $('duelBack').onclick = () => {
     stopEntering();
     demo();
   };
-  const join = open => beforeMatch('F', () => {
-      openDuel();
-      duelMsg(t('Connecting...'));
-      enterDuel(open);
+  $('duelBot').onclick = () =>
+    beforeMatch('F', () => {
+      leaveNet();
+      const names = ['Orlo', 'Brina', 'Vesper', 'Isolde', 'Wren', 'Zeno'];
+      D = start({ online: false, skill: duelSkill(), name: names[(Math.random() * names.length) | 0] }, 0);
+      show('duel');
+      newDuel();
     });
   $('duelBody').onclick = e => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.dataset.skill) {
-      save.duelSkill = +b.dataset.skill;
-      store();
-      last = '';
-      draw();
-      $('duelBody').querySelector(`[data-skill="${save.duelSkill}"]`).focus({ preventScroll: true });
-    }
     if (b.dataset.slot && !locked()) {
       const slot = +b.dataset.slot,
         el = b.dataset.e;
@@ -457,16 +424,6 @@ export function initDuel() {
     if (b.id === 'duelMix') D.draft = [...SIM.randomHand(D.used[D.side])];
     if (b.id === 'duelLock' && !locked()) lockIn();
     if (b.id === 'duelAgain') rematch();
-    if (b.id === 'duelAny') join(true);
-    if (b.id === 'duelFriend') join(false);
-    if (b.id === 'duelBot')
-      beforeMatch('F', () => {
-        leaveNet();
-        const names = ['Orlo', 'Brina', 'Vesper', 'Isolde', 'Wren', 'Zeno'];
-        D = start({ online: false, skill: duelSkill(), name: `${names[(Math.random() * names.length) | 0]}` }, 0);
-        show('duel');
-        newDuel();
-      });
     if (D && !$('duel').hidden) draw();
   };
 }

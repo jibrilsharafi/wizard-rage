@@ -17,18 +17,16 @@ import { myPeer, seen } from './room.js';
 import { keepAwake } from './wake.js';
 import { CUSTOM_BASE } from '../sim/custom.js';
 import { myArena } from '../ui/custom.js';
-import { duelLost, dueling, duelMsg, followDuel, hostWait } from '../ui/duel.js';
+import { duelLost, dueling, followDuel, hostWait } from '../ui/duel.js';
 import { demo } from '../ui/flow.js';
 import { drawMaps, mapNow, onLocked } from '../ui/maps.js';
+import { duelMode } from '../ui/modes.js';
 import { beforeMatch } from '../ui/tutorial.js';
 import { myPet } from '../ui/pets.js';
 import { openWatch } from '../ui/results.js';
 import { shareButton, trio } from '../ui/widgets.js';
 
-const lobMsg = text => {
-  $('lobMsg').textContent = text || '';
-  duelMsg(text);
-};
+const lobMsg = text => ($('lobMsg').textContent = text || '');
 
 const TROUBLE = {
   offline: t('Could not reach the service that connects players. Check your internet connection.'),
@@ -132,6 +130,7 @@ async function enter(joining, anyone = false, duel = false) {
       rm,
       code,
       host,
+      duel,
       custom: null,
       el: 'F',
       nm,
@@ -156,7 +155,7 @@ async function enter(joining, anyone = false, duel = false) {
       fireT: 0,
     });
     keepAwake(true);
-    lobMsg('');
+    if (!duel) lobMsg('');
     if (anyone && !duel) rm.card = () => net && card();
     rm.presence({ r: host ? 'h' : 'c', nm, el: 'F', cc: country(), pet: myPet() });
     if (duel && host) hostWait(code, anyone);
@@ -179,6 +178,7 @@ function stopLooking() {
   stopWatching = null;
 }
 function lookForGames() {
+  if (duelMode()) return stopLooking();
   if (stopWatching || invited || net) return;
   drawGames([], 'looking');
   stopWatching = watchGames(PUBLIC, drawGames);
@@ -275,14 +275,18 @@ let lobKey = '';
 const hostBusy = () => !!seen().find(p => p.peer === net.hp)?.presence.busy;
 
 export function renderLobby() {
-  const on = !!net;
+  const on = !!net && !net.duel, // a duel has a screen of its own
+    duel = duelMode();
   $('lobOut').hidden = on;
   $('lobIn').hidden = !on;
   if (on) face($('lobBack'), 'leave', t('Leave game'));
   else face($('lobBack'), 'house', t('Home'));
   if (!on) {
     $('lobBack').disabled = false;
-    $('findBox').hidden = $('friendT').hidden = $('mkRoom').hidden = invited;
+    $('findBox').hidden = $('friendT').hidden = $('mkRoom').hidden = $('lobOut').firstElementChild.hidden = invited;
+    $('findT').hidden = $('games').hidden = duel;
+    face($('mkOpen'), duel ? 'friends' : 'plus', t(duel ? 'Find an opponent' : 'Create public game'));
+    face($('mkRoom'), 'plus', t(duel ? 'Create private duel' : 'Create private game'));
     $('lobHow').hidden = !invited;
     if (!$('lobby').hidden) lookForGames();
     $('joinRoom').classList.toggle('main', invited);
@@ -415,8 +419,6 @@ function openLobby() {
 }
 
 export const inviteLink = () => `${location.origin}${location.pathname}#join=${net.code}`;
-/** Opens a duel for a friend, or finds anyone who wants one. */
-export const enterDuel = anyone => enter('', anyone, true);
 /** The player gave up waiting for the connection. */
 export function stopEntering() {
   attempt++;
@@ -429,7 +431,7 @@ export function initLobby() {
   $('toLobby').onclick = openLobby;
   const create = anyone => () => beforeMatch('F', () => {
       show('lobby');
-      enter('', anyone);
+      enter('', anyone, duelMode());
     });
   $('mkOpen').onclick = create(true);
   $('mkRoom').onclick = create(false);
