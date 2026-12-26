@@ -10,7 +10,7 @@ import { tally } from '../core/trophies.js';
 import { ultIcon } from '../core/ult-icons.js';
 import { cleanDuel } from '../net/clean.js';
 import { cleanName } from '../net/codec.js';
-import { inviteLink, leaveNet, stopEntering } from '../net/lobby.js';
+import { invitation, leaveNet, stopEntering } from '../net/lobby.js';
 import { hostDuel } from '../net/match.js';
 import { seen } from '../net/room.js';
 import { buildWorld } from '../render/world.js';
@@ -21,7 +21,7 @@ import { hud } from './hud.js';
 import { drop } from './input.js';
 import { played } from './news.js';
 import { myPet } from './pets.js';
-import { beforeMatch } from './tutorial.js';
+import { beforeMatch, controlsTip, newcomer } from './tutorial.js';
 import { mmss, shareButton, toast } from './widgets.js';
 
 const PICK = 20, // seconds to choose
@@ -112,7 +112,7 @@ function fight() {
   publish();
   announce();
 }
-const announce = () => toast(t('Round {n}', { n: D.round }));
+const announce = () => (D.round === 1 && newcomer() ? controlsTip() : toast(t('Round {n}', { n: D.round })));
 
 function score() {
   const { hands } = D,
@@ -380,7 +380,7 @@ function draw() {
     if (at) $('duelBody').querySelector(at)?.focus({ preventScroll: true });
     if (D.phase !== 'over') face($('duelBack'), 'leave', t('Leave duel'));
     else face($('duelBack'), 'house', t('Home'));
-    if ($('duelInvite')) shareButton($('duelInvite'), t('Share invite link'), () => ({ title: 'Wizard Rage', url: inviteLink() }), () => {});
+    if ($('duelInvite')) shareButton($('duelInvite'), t('Share invite link'), invitation, () => {});
     if ($('duelShare')) shareButton($('duelShare'), t('Share result'), () => ({ text: resultText() }));
   }
   if ($('duelTime')) {

@@ -15,9 +15,9 @@ import { MAX_PEOPLE } from './link.js';
 import { myPeer, seen } from './room.js';
 import { buildWorld } from '../render/world.js';
 import { hud } from '../ui/hud.js';
-import { drop, walkTip } from '../ui/input.js';
+import { drop } from '../ui/input.js';
 import { setShown } from '../ui/picks.js';
-import { toast } from '../ui/widgets.js';
+import { controlsTip } from '../ui/tutorial.js';
 
 function begin(g, ps, id) {
   setMode('match');
@@ -66,7 +66,7 @@ export function hostStart() {
   };
   begin(g, ps, 0);
   net.rm.presence({ g, s: null });
-  toast(walkTip());
+  controlsTip();
   played();
 }
 
@@ -122,6 +122,6 @@ export function joinMatch(g, i) {
     m.tx = m.x;
     m.tz = m.z;
   }
-  if (!g.duel) toast(walkTip());
+  if (!g.duel) controlsTip();
   played();
 }

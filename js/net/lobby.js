@@ -224,8 +224,12 @@ function drawGames(games, state) {
   }
 }
 
-export function leaveNet() {
+/** A reload opens the invite again, which is right only while you want to be in that game. */
+const forgetInvite = () => location.hash && history.replaceState(null, '', location.pathname + location.search);
+
+export function leaveNet(lost = false) {
   if (!net) return;
+  if (!lost) forgetInvite();
   const n = net;
   setNet(null);
   setMeId(0);
@@ -235,7 +239,7 @@ export function leaveNet() {
 
 export function dropNet(msg) {
   const handled = duelLost();
-  leaveNet();
+  leaveNet(true);
   if (handled) return;
   demo();
   show('lobby');
@@ -394,21 +398,21 @@ const doJoin = () => {
     lobMsg(t('The code has four letters.'));
     return;
   }
-  beforeMatch('F', () => {
-    show('lobby');
-    enter(c);
-  });
+  enter(c); // a friend is waiting, so the tutorial comes before the next match
 };
 
-/** Opens the lobby with the code already typed when the page comes from an invite link. */
+/** Goes straight into the game when the page comes from an invite link. If that fails, Join tries again. */
 export function openInvite() {
   const m = /^#join=([a-z]{4})$/i.exec(location.hash);
   if (!m || net) return;
+  if (mode !== 'demo') demo();
   invited = true;
   show('lobby');
   renderLobby();
   $('code').value = m[1].toUpperCase();
-  lobMsg(t('Tap Join to enter the game.'));
+  // A page opened behind the others joins when somebody looks at it, or the host would start with nobody there
+  if (document.hidden) document.addEventListener('visibilitychange', () => !net && doJoin(), { once: true });
+  else doJoin();
 }
 
 function openLobby() {
@@ -418,7 +422,13 @@ function openLobby() {
   lobMsg('');
 }
 
-export const inviteLink = () => `${location.origin}${location.pathname}#join=${net.code}`;
+const inviteLink = () => `${location.origin}${location.pathname}#join=${net.code}`;
+/** What the share menu sends to a friend. */
+export const invitation = () => ({
+  title: 'Wizard Rage',
+  text: t(net.duel ? 'I challenge you to a duel in Wizard Rage' : 'Play Wizard Rage with me'),
+  url: inviteLink(),
+});
 /** The player gave up waiting for the connection. */
 export function stopEntering() {
   attempt++;
@@ -436,7 +446,7 @@ export function initLobby() {
   $('mkOpen').onclick = create(true);
   $('mkRoom').onclick = create(false);
   // Without a clipboard the link is there to copy by hand
-  shareButton($('invite'), t('Share invite link'), () => ({ title: 'Wizard Rage', url: inviteLink() }), () => lobMsg(inviteLink()));
+  shareButton($('invite'), t('Share invite link'), invitation, () => lobMsg(inviteLink()));
   // A link only helps when friends can open this page too
   $('invite').hidden = !location.protocol.startsWith('http') || ['localhost', '127.0.0.1'].includes(location.hostname);
   addEventListener('hashchange', openInvite);
@@ -446,6 +456,7 @@ export function initLobby() {
   });
   $('lobBack').onclick = () => {
     stopEntering();
+    forgetInvite();
     demo();
   };
   $('goNet').onclick = hostStart;

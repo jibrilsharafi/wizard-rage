@@ -9,7 +9,8 @@ import { flash, ringFx } from '../render/effects.js';
 import { buildWorld } from '../render/world.js';
 import { demo } from './flow.js';
 import { hud } from './hud.js';
-import { castKey, drop, keyName, ultKey } from './input.js';
+import { castKey, drop, keyName, ultKey, walkTip } from './input.js';
+import { toast } from './widgets.js';
 
 const VERSION = 2; // raise it when the tutorial teaches something new enough to play again
 const PAUSE = 0.9; // seconds between a finished step and the next one
@@ -294,10 +295,19 @@ export function openTutorial(element, next) {
   hud(true);
 }
 
-/** Runs next now, or after the tutorial when it has never been played to the end. Ten taps on Rage skip it. */
+/** Has neither played nor skipped the tutorial. Ten taps on Rage skip it. */
+export const newcomer = () => !(save.tutorial >= VERSION || save.rageUnlocked);
+
+/** Runs next now, or after the tutorial for who is new. */
 export function beforeMatch(element, next) {
-  if (save.tutorial >= VERSION || save.rageUnlocked) next();
-  else openTutorial(element, next);
+  if (newcomer()) openTutorial(element, next);
+  else next();
+}
+
+/** The controls in one line. Who comes from an invite may not know them yet, and gets more time to read. */
+export function controlsTip() {
+  if (!newcomer() || save.oneHand) return toast(walkTip());
+  toast(touch() ? t('Drag to walk. Hold the big button to cast.') : t('Walk with WASD or the arrows. Hold {key} to cast.', { key: keyName(castKey()) }), 8);
 }
 
 export function initTutorial() {

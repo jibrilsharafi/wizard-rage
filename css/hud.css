@@ -351,6 +351,14 @@
   body:has(#pick:not([hidden])) #toast {
     top: 38%;
   }
+  /* Between the stick and the buttons, or it covers your mage */
+  body #toast.long {
+    top: auto;
+    bottom: 14px;
+    left: 150px;
+    right: 150px;
+    font-size: 17px;
+  }
 }
 /* On a short phone the upgrade cards reach the message */
 @media (max-height: 760px) and (orientation: portrait) {

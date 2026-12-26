@@ -144,6 +144,10 @@ export default {
   '{name} wants a rematch': '{name} will eine Revanche',
   'Rematch': 'Revanche',
   'Leave duel': 'Duell verlassen',
+  'Drag to walk. Hold the big button to cast.': 'Ziehe zum Laufen. Halte den großen Knopf zum Zaubern.',
+  'Walk with WASD or the arrows. Hold {key} to cast.': 'Lauf mit WASD oder den Pfeiltasten. Halte {key} zum Zaubern.',
+  'I challenge you to a duel in Wizard Rage': 'Ich fordere dich zum Duell in Wizard Rage',
+  'Play Wizard Rage with me': 'Spiel mit mir Wizard Rage',
   'Share invite link': 'Einladung teilen',
   'Share result': 'Ergebnis teilen',
   'I won a duel in Wizard Rage, {score}': 'Duell in Wizard Rage gewonnen, {score}',
@@ -526,7 +530,6 @@ export default {
   'You are in. The host starts the match.': 'Du bist dabei. Der Host startet das Match.',
   'Looking for the game...': 'Suche das Spiel...',
   'The code has four letters.': 'Der Code hat vier Buchstaben.',
-  'Tap Join to enter the game.': 'Tippe auf Beitreten, um mitzuspielen.',
   'Waiting for the host...': 'Warten auf den Host...',
 
   // Elements and spell pieces

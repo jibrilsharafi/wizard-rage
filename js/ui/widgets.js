@@ -7,10 +7,11 @@ import { share } from '../core/share.js';
 
 export let toastT = 0;
 
-export function toast(text) {
+export function toast(text, seconds = 1.8) {
   $('toast').textContent = text;
+  $('toast').className = seconds > 3 ? 'long' : '';
   $('toast').style.opacity = 1;
-  toastT = 1.8;
+  toastT = seconds;
 }
 
 export const trio = (id, k, fn, extra) => {
