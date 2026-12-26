@@ -54,7 +54,7 @@ export function hud(force) {
   $('alive').hidden = w.practice || !!w.lesson;
   $('alive').innerHTML = w.practice
     ? ''
-    : w.duel ? `${duelLine()}${ping ? ` · ${ping} ms` : ''}`
+    : w.duel ? `${duelLine()}${ping ? `<small>${ping} ms</small>` : ''}`
     : `${t('{n} alive', { n: left })}${p.kills ? ` · ${kills}` : ''}${ping ? ` · ${ping} ms` : ''}`;
   $('lv').textContent = `${t('Lv {n}', { n: p.lvl })} ▾`;
   face($('quit'), w.practice && !w.lesson ? 'arrow' : 'leave', w.lesson ? t('Leave tutorial') : w.practice ? t('Back to guide') : t(w.duel ? 'Leave duel' : 'Leave match'));

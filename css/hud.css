@@ -72,6 +72,7 @@
 }
 #bar #lv {
   margin-right: auto;
+  white-space: nowrap;
 }
 #bar {
   gap: 12px;
@@ -253,6 +254,18 @@
   background: #07191dc0;
   white-space: nowrap;
 }
+/* The delay hangs under the score, or it does not fit on a narrow phone */
+#alive:has(.fight) {
+  position: relative;
+}
+#alive small {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  font-size: 12px;
+  text-align: center;
+}
 .lives {
   font-size: 19px;
   line-height: 1.2;
@@ -337,5 +350,11 @@
   }
   body:has(#pick:not([hidden])) #toast {
     top: 38%;
+  }
+}
+/* On a short phone the upgrade cards reach the message */
+@media (max-height: 760px) and (orientation: portrait) {
+  body:has(#pick:not([hidden])) #toast {
+    top: 16%;
   }
 }
