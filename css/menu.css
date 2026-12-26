@@ -85,10 +85,31 @@
   color: #14110c;
 }
 
-/* Five names do not fit in one row of a phone */
-.segments.languages {
-  grid-auto-flow: row;
-  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+/* The flag over the name, so everyone finds their own */
+.languages {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.languages button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 2px 8px;
+  border-radius: 14px;
+  background: var(--sky);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 15px;
+  font-weight: 700;
+}
+.languages svg {
+  width: 36px;
+  height: 24px;
+  border-radius: 5px;
+}
+.languages [aria-pressed='true'] {
+  box-shadow: inset 0 0 0 3px var(--gold);
 }
 
 /* Touch controls, drawn as two small phones */
