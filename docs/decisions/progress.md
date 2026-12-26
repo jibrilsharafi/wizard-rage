@@ -44,6 +44,7 @@
 - Why: From the home you choose map, difficulty and element again. Online the group stays together.
 - Instead of: Buttons to play again with the same choices.
 - When: 25 Dec 2026 (86ed4e4)
+- Note: A button to play again was proposed once more on 26 Dec 2026, and left for later.
 
 ## Looks
 

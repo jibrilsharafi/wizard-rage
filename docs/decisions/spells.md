@@ -10,6 +10,12 @@
 - Why: not recorded. With the order there would be 81 to invent, draw, balance and learn (deduced).
 - When: first version (11ab602)
 
+### An ultimate has to be earned
+- Decided: Not everybody gets an ultimate, on the first map either. It is a rule of the game.
+- Why: It must feel like a reward. If everything is easy, nothing is.
+- Instead of: Double XP on the Courtyard and softer bots until the first win. In simulated matches an average player went from 2% to 36% of matches with an ultimate, and from 13% to 32% of wins.
+- When: 26 Dec 2026, after version 1.2.1
+
 ### The three elements are always open
 - Decided: Everyone can use fire, water and earth from the first match. Unlocks never touch them.
 - Why: They are the basics of the game. Everything else may be won: maps, difficulties, looks and pets.

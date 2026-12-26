@@ -199,6 +199,7 @@ The reasons are in the entry named after each one.
 
 - [Three elements, three choices, 27 spells](spells.md#three-elements-three-choices-27-spells)
 - [Fifteen ultimates, only the mix counts](spells.md#fifteen-ultimates-only-the-mix-counts)
+- [An ultimate has to be earned](spells.md#an-ultimate-has-to-be-earned)
 - [The three elements are always open](spells.md#the-three-elements-are-always-open)
 - [One character for each element](spells.md#one-character-for-each-element)
 - [Styles, a reason to stay with one element](spells.md#styles-a-reason-to-stay-with-one-element)
