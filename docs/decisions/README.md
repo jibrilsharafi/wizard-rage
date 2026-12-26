@@ -163,6 +163,8 @@ The reasons are in the entry named after each one.
 - [Drawn arenas online](online.md#drawn-arenas-online)
 - [Share how a match went](online.md#share-how-a-match-went)
 - [An invite is a link](online.md#an-invite-is-a-link)
+- [An invite goes straight into the game](online.md#an-invite-goes-straight-into-the-game)
+- [No list of friends](online.md#no-list-of-friends)
 
 ### [Trophies, history, looks and pets](progress.md)
 

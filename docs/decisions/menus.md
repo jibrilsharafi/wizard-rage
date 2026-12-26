@@ -9,7 +9,7 @@
 - When: 25 Dec 2026 (a44d622, 1b9ff35)
 
 ### Once, before the first match
-- Decided: The tutorial starts before the first match, solo or online. Skip counts as done, and Settings can play it again.
+- Decided: The tutorial starts before the first match, solo or online. Skip counts as done, and Settings can play it again. Since version 1.2.2 it does not stop who comes with an invite or a code.
 - Why: not recorded
 - Instead of: A tutorial without a way to skip it, except for ten taps on Rage.
 - When: 25 Dec 2026 (a44d622, f87a667), version 1.0.0

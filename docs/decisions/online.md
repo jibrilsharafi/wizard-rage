@@ -123,3 +123,15 @@
 - Decided: The host shares a link that opens the game with the code already written, and only the button to join.
 - Why: not recorded
 - When: 25 Dec 2026 (ba57c57)
+- Status: replaced by "An invite goes straight into the game"
+
+### An invite goes straight into the game
+- Decided: Who opens an invite is in the game at once, private, public or duel. No button to join and no tutorial first. A code typed by hand does the same. Who is new reads the controls for 8 s when the fight starts, and gets the tutorial before the next match.
+- Why: A friend is waiting. With the tutorial in between, the host saw nobody arrive.
+- Instead of: The button to join, then the whole tutorial. Joining while the page is behind others, where the host would start with nobody there, so it waits until the page is looked at.
+- When: 26 Dec 2026, version 1.2.2
+
+### No list of friends
+- Decided: There are no friends to add, only links to share.
+- Why: Without a server a friend can be seen only while they have the game open, nobody can be told that you are waiting, and the list goes away with the data of the browser. A link in a chat does it better.
+- When: 26 Dec 2026
