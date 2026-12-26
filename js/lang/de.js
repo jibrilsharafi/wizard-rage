@@ -116,6 +116,8 @@ export default {
   'One on one, best of three': 'Eins gegen eins, Best of 3',
   'You both choose in secret': 'Beide wählen geheim',
   'Every card works once per duel': 'Jede Karte gilt einmal pro Duell',
+  'Three kills win a round': 'Drei Kills gewinnen die Runde',
+  'You are back in a moment': 'Du bist gleich zurück',
   'Against a bot': 'Gegen einen Bot',
   'Duel a bot': 'Duell starten',
   'Against a person': 'Gegen einen Menschen',

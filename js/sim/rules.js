@@ -19,6 +19,8 @@ export const need = l => Math.round(4 + 1.2 * l + 0.27 * l * l);
 export const killXp = (k, v) => Math.round((12 + 7 * v.lvl) * (1 + 0.2 * Math.max(0, Math.min(5, v.lvl - k.lvl))));
 /** Damage of a spell made of one element only, which gives up every mix. */
 export const pure = picks => (picks.length > 2 && /^(.)\1\1/.test(picks) ? TUNE.pure[picks[0]] : 1);
+/** What a spell does to the damage of its mage in a duel. */
+export const duelDamage = m => TUNE.duel.spell[m.picks.slice(0, 3)] || 1;
 export const ptype = m => (m.n % 4 === 3 && m.picks.length < 4 ? 'el' : 'up');
 export const pickOf = w => 'FWE'[(rnd(w) * 3) | 0];
 export const main = m => {

@@ -115,7 +115,8 @@ export function snap(i) {
   const f = focus(i),
     close = (o, more = 0) => sees(f, o, more),
     all = w.over || net.sq % 4 === 0;
-  let s = e2(net.sq) + e2(w.t * 20) + e1((w.over ? 1 : 0) + (all ? 2 : 0));
+  const [a, b] = w.duel ? w.mages.map(m => m.lives) : [0, 0]; // up to three falls each
+  let s = e2(net.sq) + e2(w.t * 20) + e1((w.over ? 1 : 0) + (all ? 2 : 0) + a * 4 + b * 16);
   const al = w.mages.filter(m => m.alive && (all || m.id === i || close(m, 8)));
   s += e2(al.length);
   for (const m of al)

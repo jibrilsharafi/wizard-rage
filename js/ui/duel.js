@@ -36,7 +36,10 @@ let D = null;
 export const dueling = () => !!D;
 /** The match stands still behind the cards. */
 export const duelPaused = () => !!D && D.phase !== 'fight';
-export const duelLine = () => (D ? `${t('Round {n}', { n: D.round })} · ${D.wins[D.side]} : ${D.wins[1 - D.side]}` : '');
+// The mark after each heart asks for a letter, not for an emoji
+const hearts = (m, whose) => `<span class="lives ${whose}">${'\u2665\uFE0E'.repeat(m.lives)}${'\u2661\uFE0E'.repeat(SIM.TUNE.duel.lives - m.lives)}</span>`;
+/** Rounds won, between the lives of both in this round. */
+export const duelLine = () => (D ? `<span class="fight">${hearts(w.mages[D.side], 'yours')} ${D.wins[D.side]} : ${D.wins[1 - D.side]} ${hearts(w.mages[1 - D.side], 'rival')}</span>` : '');
 
 const boss = () => D && D.side === 0; // this device decides
 const running = () => !!D && !['wait', 'over'].includes(D.phase);
@@ -318,7 +321,8 @@ const scoreboard = () =>
 const intro = () => `<div class="pills rules">
 <span class="pill">${ic('swords')}${t('One on one, best of three')}</span>
 <span class="pill">${ic('eye')}${t('You both choose in secret')}</span>
-<span class="pill">${ic('check')}${t('Every card works once per duel')}</span></div>
+<span class="pill">${ic('check')}${t('Every card works once per duel')}</span>
+<span class="pill">${ic('skull')}${t('Three kills win a round')}</span></div>
 <h3>${t('Against a bot')}</h3>
 <div class="segments" role="group" aria-label="${t('Difficulty')}">${SKILL.map((s, k) => `<button data-skill="${k}" aria-pressed="${k === duelSkill()}">${s}</button>`).join('')}</div>
 ${button('duelBot', 'start', t('Duel a bot'), 'big')}

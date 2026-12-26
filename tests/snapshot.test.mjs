@@ -157,7 +157,9 @@ test('a duel arrives with both hands, the storm and the winner', () => {
     host = SIM.createDuel(start);
   assert.equal(host.mages.filter(m => m.bot).length, 0);
   Object.assign(host, { t: 50 });
-  host.mages[1].hp = 321;
+  host.mages[1].hp = 221;
+  host.mages[0].lives = 1;
+  host.mages[1].lives = 2;
   setWorld(host);
   setNet({ ids: ['host', 'g1'], ack: {}, gone: {}, lines: [], look: {}, said: {}, saidAt: {}, sq: 1, rocks: [...host.rocks] });
   const s = snap(1),
@@ -166,10 +168,11 @@ test('a duel arrives with both hands, the storm and the winner', () => {
   setNet({ rocks: [...guest.rocks], hist: [], lastSq: -1, lastEv: 7999, pend: null });
   setMeId(1);
   readSnap(s);
-  near(guest.mages[1].hp, 321, 1);
+  near(guest.mages[1].hp, 221, 1);
+  assert.deepEqual(guest.mages.map(m => m.lives), [1, 2]);
   near(guest.t, 50, 0.2);
   assert.deepEqual(guest.mages.map(m => m.picks), host.mages.map(m => m.picks));
-  assert.equal(guest.mages[0].max, 1500);
+  assert.equal(guest.mages[0].max, 300);
 });
 
 test('the host waits for the guests still in the match', async () => {

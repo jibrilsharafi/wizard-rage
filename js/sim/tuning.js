@@ -40,6 +40,18 @@ export const TUNE = {
   },
   // Per element owned: damage per heat stack, healing in own water, shield points
   style: { heat: 0.055, flow: 6, shield: 16 },
+  // Duels: falls before a round is lost, seconds before a mage comes back, and what each spell does to the damage there.
+  // A blast is worth less with one rival than in a crowd. Why and how: docs/decisions/duel.md
+  duel: {
+    lives: 3,
+    back: 2,
+    // prettier-ignore
+    spell: {
+      FFF: 1.2, FFW: 1.85, FFE: 1.55, FWF: 1.2, FWW: 1.25, FWE: 1, FEF: 1.5, FEW: 1.35, FEE: 1.15,
+      WFF: 0.95, WFW: 1.15, WFE: 0.85, WWF: 0.75, WWW: 0.85, WWE: 0.95, WEF: 0.85, WEW: 0.95, WEE: 0.8,
+      EFF: 0.85, EFW: 1.15, EFE: 0.85, EWF: 0.65, EWW: 1.05, EWE: 0.95, EEF: 0.7, EEW: 0.9, EEE: 0.75,
+    },
+  },
   // Gain per upgrade level. Range also speeds spells up and widens the view; area also makes effects last longer.
   up: { dmg: 0.15, rate: 0.19, range: 0.2, size: 0.13, move: 0.085, hp: 0, style: 0.28 },
 };

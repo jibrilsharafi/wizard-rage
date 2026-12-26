@@ -19,6 +19,7 @@ export function readSnap(s) {
   const flags = r.a(),
     all = !!(flags & 2); // otherwise only the mages nearby are here
   w.over = !!(flags & 1);
+  if (w.duel) w.mages.forEach((m, i) => (m.lives = (flags >> (2 + i * 2)) & 3));
   const alive = new Set(),
     n = r.b();
   let own = null;

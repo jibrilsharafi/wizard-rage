@@ -110,6 +110,8 @@ export default {
   'One on one, best of three': 'Un contre un, 2 manches gagnantes',
   'You both choose in secret': 'Chacun choisit en secret',
   'Every card works once per duel': 'Chaque carte sert une fois par duel',
+  'Three kills win a round': 'Trois kills gagnent la manche',
+  'You are back in a moment': 'Tu reviens dans un instant',
   'Against a bot': 'Contre un bot',
   'Duel a bot': 'Affronter un bot',
   'Against a person': "Contre quelqu'un",

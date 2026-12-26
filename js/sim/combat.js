@@ -4,7 +4,7 @@ import { H, rnd } from './math.js';
 import { keep } from './near.js';
 import { TUNE } from './tuning.js';
 import { gem, heart } from './pickups.js';
-import { both, cnt, killXp, pure, pw, shCap } from './rules.js';
+import { both, cnt, duelDamage, killXp, pure, pw, shCap } from './rules.js';
 
 export const safe = m => m.air > 0;
 
@@ -37,6 +37,7 @@ export function hurt(w, m, d, by, dot) {
     foe = src && src !== m;
   if (foe) {
     d *= pure(src.picks) * (1 + TUNE.style.heat * src.heat * pw(src));
+    if (w.duel) d *= duelDamage(src);
     if (cnt(src, 'W') > 1 && (m.slow > 0 || m.frz > 0)) d *= 1.2;
     src.dealt += Math.min(d, m.hp);
     if (!dot && src.alive) {
@@ -96,13 +97,20 @@ export function fall(w, m, by) {
   }
   m.alive = false;
   m.place = w.mages.filter(q => q.alive).length + 1;
-  if (w.duel) return; // nothing to win but the round
+  if (w.duel) {
+    m.lives = by === -2 ? 0 : m.lives - 1;
+    m.back = TUNE.duel.back;
+    // Both choose an upgrade after every fall: the fight grows, and nobody runs away with it
+    if (m.lives > 0) for (const o of w.mages) o.lvl++;
+  }
   const k = w.mages[by];
   if (k && k !== m && k.alive) {
     k.kills++;
-    const x = killXp(k, m);
-    k.xp += x;
-    w.ev.push({ t: 'xp', id: k.id, x: m.x, z: m.z, d: x });
+    if (!w.duel) {
+      const x = killXp(k, m);
+      k.xp += x;
+      w.ev.push({ t: 'xp', id: k.id, x: m.x, z: m.z, d: x });
+    }
     k.hp = Math.min(k.max, k.hp + 25);
     if (cnt(k, 'F') > 1) {
       k.cd = Math.min(k.cd, 0.15);
@@ -123,6 +131,7 @@ export function fall(w, m, by) {
         kn: 7,
       });
   }
+  if (w.duel) return; // no hearts and no crystals
   if (rnd(w) < 0.5) heart(w, m.x, m.z);
   for (let i = 0; i < Math.min(9, 3 + m.lvl); i++) {
     const a = rnd(w) * 6.28,

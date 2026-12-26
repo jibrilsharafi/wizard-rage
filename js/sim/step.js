@@ -3,6 +3,7 @@ import { around, ringAt } from './arena.js';
 import { botPick, think } from './bots.js';
 import { hurt, safe, status } from './combat.js';
 import { ARENA, TURN, WR, TIMES } from './constants.js';
+import { comeBack } from './duel.js';
 import { TUNE } from './tuning.js';
 import { H, rnd } from './math.js';
 import { areasNear, keep, rocksNear } from './near.js';
@@ -126,11 +127,50 @@ export function walk(w, m, i, dt) {
   return { face, on, R, wet };
 }
 
+/** One choice at a time: the state owns the offer, players only send an index. */
+function choose(w, m, i) {
+  if (m.lvl - 1 <= m.n) return;
+  if (!m.offer) m.offer = offer(w, m);
+  const c = m.bot ? botPick(w, m) : i.pick,
+    o = m.offer[c];
+  if (!m.offer.length) {
+    m.n++;
+    m.offer = null;
+  } else if (o) {
+    if (ptype(m) === 'el') m.picks += o;
+    else {
+      m.up[o] = (m.up[o] || 0) + 1;
+      if (o === 'hp') {
+        m.max += 22;
+        m.hp += 30;
+      }
+    }
+    m.hp = Math.min(m.max, m.hp);
+    m.n++;
+    m.offer = null;
+    w.ev.push({ t: 'pick', id: m.id, x: m.x, z: m.z, f: o });
+  }
+}
+
+/** A fallen mage of a duel chooses its upgrade, then comes back whole, far from the other one. */
+function waitToReturn(w, m, i, dt) {
+  if (m.lives <= 0) return;
+  choose(w, m, i);
+  m.back -= dt;
+  if (m.back > 0) return;
+  Object.assign(m, comeBack(w, m), { alive: true, place: 0, hp: m.max, sh: shCap(m), cd: 0.6, last: 0 });
+  for (const k of ['vx', 'vz', 'kx', 'kz', 'air', 'burn', 'slow', 'stun', 'frz', 'wild', 'heat', 'mist', 'rec', 'back']) m[k] = 0;
+  w.ev.push({ t: 'jump', id: m.id, x: m.x, z: m.z });
+}
+
 export function step(w, inputs, dt) {
   w.t += dt;
   if (!w.practice) w.ring = ringAt(w, w.t);
   for (const m of w.mages) {
-    if (!m.alive) continue;
+    if (!m.alive) {
+      if (w.duel) waitToReturn(w, m, inputs[m.id] || {}, dt);
+      continue;
+    }
     const i = m.dummy ? { x: 0, z: 0 } : m.bot ? think(w, m, dt) : inputs[m.id] || { x: 0, z: 0 };
     if (m.cd > 0) m.cd -= dt;
     if (m.ucd > 0) m.ucd -= dt;
@@ -145,29 +185,7 @@ export function step(w, inputs, dt) {
     if (m.frz > 0) m.frz -= dt;
     if (m.wild > 0) m.wild -= dt;
     m.last += dt;
-    if (m.lvl - 1 > m.n) {
-      // a choice is due; the state owns the offer, players only send an index
-      if (!m.offer) m.offer = offer(w, m);
-      const c = m.bot ? botPick(w, m) : i.pick,
-        o = m.offer[c];
-      if (!m.offer.length) {
-        m.n++;
-        m.offer = null;
-      } else if (o) {
-        if (ptype(m) === 'el') m.picks += o;
-        else {
-          m.up[o] = (m.up[o] || 0) + 1;
-          if (o === 'hp') {
-            m.max += 22;
-            m.hp += 30;
-          }
-        }
-        m.hp = Math.min(m.max, m.hp);
-        m.n++;
-        m.offer = null;
-        w.ev.push({ t: 'pick', id: m.id, x: m.x, z: m.z, f: o });
-      }
-    }
+    choose(w, m, i);
     const { face, on, R, wet } = walk(w, m, i, dt);
     if (on === 'lava') {
       m.lv = (m.lv || 0) + dt;
@@ -194,7 +212,7 @@ export function step(w, inputs, dt) {
       m.st = (m.st || 0) + dt;
       if (m.st > 0.5) {
         m.st = 0;
-        hurt(w, m, (8 + w.t * 0.06) * (w.duel ? m.max / 300 : 1), -1);
+        hurt(w, m, 8 + w.t * 0.06, -1);
       }
     }
     if (!m.alive || m.dummy) continue;
@@ -282,11 +300,11 @@ export function step(w, inputs, dt) {
   }
   if (!w.duel && w.gems.length < Math.min(330, w.ring * w.ring * 0.055) && rnd(w) < dt * 7 * share) gem(w);
   if (!w.practice && !w.over) {
-    const a = w.mages.filter(m => m.alive);
+    const a = w.mages.filter(m => (w.duel ? m.lives > 0 : m.alive));
     if (a.length <= 1) {
       w.over = true;
       if (a[0]) a[0].place = 1;
-      if (w.duel) w.winner = a[0] ? a[0].id : -1; // -1 when both fell at once
+      if (w.duel) w.winner = a[0] ? a[0].id : -1; // -1 when both lost their last life at once
     }
   }
 }

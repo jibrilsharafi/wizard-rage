@@ -47,6 +47,7 @@ export function events() {
         k: k && k !== p ? { name: label(k), lvl: k.lvl, picks: k.picks, hp: Math.max(1, Math.ceil(k.hp)) } : null,
       });
       setWatch(k && k !== p ? k.id : -1);
+      if (p.lives > 0) toast(t('You are back in a moment'));
       R3.shake = 0.7;
       flash(e.x, 1.4, e.z, 16, 0xff3a2a, 0.7);
       beep(200, 40, 0.9, 'sawtooth', 0.1);

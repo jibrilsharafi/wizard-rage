@@ -1,16 +1,16 @@
 // One against one, the best of three rounds. Before each round both choose a whole mage: shape, power, aftermath
-// and ultimate. In each of the four places an element can be used only once in the whole duel.
+// and ultimate. In each of the four places an element can be used only once in the whole duel. A round is lost with the
+// third fall. Health, shields and rewards are those of every match.
 import { DUEL_MAP } from './constants.js';
 import { H, rnd } from './math.js';
 import { shCap } from './rules.js';
+import { TUNE } from './tuning.js';
 import { create } from './worldgen.js';
 
 export const DUEL_WINS = 2;
 const LEVEL = 13,
-  HEALTH = 1500,
   ULT_WAIT = 8, // seconds before the first ultimate
-  START = 18, // meters from the center
-  UPS = { dmg: 2, rate: 2, range: 1, size: 1, move: 1, hp: 1, style: 1 };
+  START = 18; // meters from the center
 
 /** used holds the hands each side has already played, such as [['FWEF'], ['EEWW']]. */
 export const newSeries = () => ({ round: 1, wins: [0, 0], used: [[], []] });
@@ -39,12 +39,12 @@ export function scoreRound(series, hands, winner) {
 
 /* The ways to split the nine spell cards that won most among bots. */
 const BEST = [
-  ['FEW', 'WFF', 'EWE'],
-  ['FFW', 'WEE', 'EWF'],
-  ['FFE', 'WWW', 'EEF'],
-  ['FWE', 'WFF', 'EEW'],
-  ['FEW', 'WWE', 'EFF'],
-  ['FEE', 'WWW', 'EFF'],
+  ['FWW', 'WFE', 'EEF'],
+  ['FFE', 'WEW', 'EWF'],
+  ['FEF', 'WFE', 'EWW'],
+  ['FFW', 'WEF', 'EWE'],
+  ['FFF', 'WEW', 'EWE'],
+  ['FFW', 'WWE', 'EEF'],
 ];
 const shuffled = (list, random) => {
   const a = [...list];
@@ -59,6 +59,23 @@ export function dealBot(skill, random = Math.random) {
   const spells = skill > 1 && shuffled(BEST[(random() * BEST.length) | 0], random),
     slots = [0, 1, 2, 3].map(() => shuffled('FWE', random));
   return [0, 1, 2].map(r => (spells ? spells[r] + slots[3][r] : slots.map(s => s[r]).join('')));
+}
+
+/** Where a fallen mage comes back: on the other side of the ring, on free ground, facing the other one. */
+export function comeBack(w, m) {
+  const o = w.mages[1 - m.id],
+    d = Math.min(START, Math.max(8, w.ring * 0.7));
+  let a = Math.atan2(-o.z, -o.x),
+    x,
+    z;
+  for (let k = 0; k < 12; k++) {
+    a += (k % 2 ? 0.2 : -0.2) * k;
+    x = Math.cos(a) * d;
+    z = Math.sin(a) * d;
+    if (w.rocks.every(q => H(q.x - x, q.z - z) > q.r + 1)) break;
+  }
+  const l = H(o.x - x, o.z - z) || 1;
+  return { x, z, fx: (o.x - x) / l, fz: (o.z - z) / l };
 }
 
 /** A round: both mages complete, face to face, and the same ground on both sides. */
@@ -97,11 +114,9 @@ export function createDuel({ seed, hands, humans = 1, skill = 1, pets = [] }) {
       fx: -starts[i].x / START,
       fz: -starts[i].z / START,
       picks: hands[i],
-      up: { ...UPS },
       lvl: LEVEL,
-      n: LEVEL - 1, // no upgrades to choose
-      hp: HEALTH,
-      max: HEALTH,
+      n: LEVEL - 1, // no upgrade to choose before the first fall
+      lives: TUNE.duel.lives,
       cd: wait,
       ucd: ULT_WAIT,
     });

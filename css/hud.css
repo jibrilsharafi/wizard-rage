@@ -243,6 +243,26 @@
   font-size: 15px;
   line-height: 1.3;
 }
+/* The lives in a duel, in the colors of the two health bars */
+.fight {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border-radius: 18px;
+  background: #07191dc0;
+  white-space: nowrap;
+}
+.lives {
+  font-size: 19px;
+  line-height: 1.2;
+}
+.lives.yours {
+  color: #4fd68d;
+}
+.lives.rival {
+  color: #ff6fae;
+}
 #toast {
   position: absolute;
   left: 16px;
@@ -314,5 +334,8 @@
   }
   #toast {
     top: 18%;
+  }
+  body:has(#pick:not([hidden])) #toast {
+    top: 38%;
   }
 }

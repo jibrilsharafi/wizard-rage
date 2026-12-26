@@ -974,11 +974,13 @@ export function moodOf(w, me, mode) {
     few = all > 1 ? 1 - Math.log(Math.max(1, left)) / Math.log(all) : 0,
     storm = 1 - w.ring / ARENA[w.map].r0,
     // Health alone never brings the last step
-    hurt = 0.6 * clamp((0.5 - me.hp / me.max) / 0.3);
+    hurt = 0.6 * clamp((0.5 - me.hp / me.max) / 0.3),
+    // In a duel you come back until your last life
+    last = w.duel && w.mages.some(m => m.lives < 2) ? 0.6 : 0;
   return {
     screen: 'match',
     match: w,
-    heat: Math.max(clamp((storm - 0.35) / 0.5), clamp(few), hurt),
-    end: !me.alive ? 'loss' : w.over ? 'win' : null,
+    heat: Math.max(clamp((storm - 0.35) / 0.5), w.duel ? last : clamp(few), hurt),
+    end: w.duel ? (w.over ? (me.lives > 0 ? 'win' : 'loss') : null) : !me.alive ? 'loss' : w.over ? 'win' : null,
   };
 }

@@ -58,7 +58,7 @@ function frame(ms) {
   let dt = Math.min(0.05, (ms - prev) / 1000 || 0.016);
   prev = ms;
   const p = me(),
-    choosing = p && p.alive && !!p.offer && p.offer.length > 0;
+    choosing = p && (p.alive || p.lives > 0) && !!p.offer && p.offer.length > 0;
   if (choosing && pickAsk === null && !(net && net.pend) && !$('hud').hidden) askPick();
   if ((!choosing || $('hud').hidden) && !$('pick').hidden) {
     $('pick').hidden = true;

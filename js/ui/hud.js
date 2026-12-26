@@ -45,14 +45,14 @@ export function hud(force) {
     if ($('ucd').textContent !== secs) $('ucd').textContent = secs;
   }
   const ping = net && !net.host && net.ping ? Math.round(net.ping / 10) * 10 : 0,
-    k = [left, p.kills, p.picks, p.lvl, p.n, p.xp, p.max, ping, $('menu').hidden ? 0 : Math.floor(w.t)].join();
+    k = [left, p.kills, p.picks, p.lvl, p.n, p.xp, p.max, ping, $('menu').hidden ? 0 : Math.floor(w.t), w.duel && w.mages.map(m => m.lives)].join();
   if (k === hk && !force) return;
   hk = k;
   const kills = t(p.kills === 1 ? '{n} kill' : '{n} kills', { n: p.kills });
   $('talk').hidden = !net;
   $('back').hidden = !w.practice || !!w.lesson;
   $('alive').hidden = w.practice || !!w.lesson;
-  $('alive').textContent = w.practice
+  $('alive').innerHTML = w.practice
     ? ''
     : w.duel ? `${duelLine()}${ping ? ` · ${ping} ms` : ''}`
     : `${t('{n} alive', { n: left })}${p.kills ? ` · ${kills}` : ''}${ping ? ` · ${ping} ms` : ''}`;
@@ -60,11 +60,11 @@ export function hud(force) {
   face($('quit'), w.practice && !w.lesson ? 'arrow' : 'leave', w.lesson ? t('Leave tutorial') : w.practice ? t('Back to guide') : t(w.duel ? 'Leave duel' : 'Leave match'));
   $('facts').innerHTML = w.practice || w.lesson
     ? `<b>${t(w.lesson ? 'Tutorial' : 'Practice')}</b>`
-    : `<b>${w.duel ? t('Duel') : esc(w.custom ? w.custom.name : MAPS[w.map])}, ${net ? t('online') : SKILL[w.skill]}</b><span>${t('{n} of {all} alive', { n: left, all: w.mages.length })}, ${mmss(w.t)}</span><span>${kills}, ${t('{n} damage', { n: Math.round(p.dealt) })}</span>`;
-  $('lv').style.setProperty('--x', (w.practice && !w.lesson ? 100 : (p.xp / SIM.need(p.lvl)) * 100) + '%');
+    : `<b>${w.duel ? t('Duel') : esc(w.custom ? w.custom.name : MAPS[w.map])}, ${net ? t('online') : SKILL[w.skill]}</b><span>${w.duel ? duelLine() : t('{n} of {all} alive', { n: left, all: w.mages.length })}, ${mmss(w.t)}</span><span>${kills}, ${t('{n} damage', { n: Math.round(p.dealt) })}</span>`;
+  $('lv').style.setProperty('--x', ((w.practice && !w.lesson) || w.duel ? 100 : (p.xp / SIM.need(p.lvl)) * 100) + '%');
   $('ics').innerHTML = [...p.picks.slice(0, 3)].map(ic).join('');
   $('ups').innerHTML =
-    `<li><span></span><b>${spellName(p)}</b><span>${w.practice && !w.lesson ? '' : t('{n} XP', { n: `${p.xp}/${SIM.need(p.lvl)}` })}</span></li>` +
+    `<li><span></span><b>${spellName(p)}</b><span>${(w.practice && !w.lesson) || w.duel ? '' : t('{n} XP', { n: `${p.xp}/${SIM.need(p.lvl)}` })}</span></li>` +
     [...'FWE']
       .filter(e => SIM.cnt(p, e))
       .map(
@@ -86,7 +86,7 @@ function stat(p, o, n) {
   const s = SIM.spell(p.picks, { ...p.up, [o]: n }),
     q = 1 + n * SIM.TUNE.up[o];
   return {
-    dmg: [s.dmg * SIM.hitDamage(p.picks[0]) * SIM.pure(p.picks), 0, '{n}'],
+    dmg: [s.dmg * SIM.hitDamage(p.picks[0]) * SIM.pure(p.picks) * (w.duel ? SIM.duelDamage(p) : 1), 0, '{n}'],
     rate: [s.cd, 2, '{n} s'],
     range: [s.range, 0, '{n} m'],
     size: [s.size * 100, 0, '{n}%'],

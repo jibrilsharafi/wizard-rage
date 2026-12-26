@@ -12,4 +12,4 @@ export { fall } from './combat.js';
 export { aim } from './aim.js';
 export { step, walk } from './step.js';
 export { ringAt, inward, biome } from './arena.js';
-export { pure, spell, need, main, cnt, shCap, pw, ptype, recipe, hitDamage, ultCooldown } from './rules.js';
+export { duelDamage, pure, spell, need, main, cnt, shCap, pw, ptype, recipe, hitDamage, ultCooldown } from './rules.js';

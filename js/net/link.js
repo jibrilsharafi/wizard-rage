@@ -13,7 +13,7 @@ import { fromGuest } from './clean.js';
 // networks that refuse direct connections (PeerJS's own default ones no longer exist).
 const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
 
-const PREFIX = 'wizard-rage-v6-',
+const PREFIX = 'wizard-rage-v7-',
   HOST = 'host',
   FAST = ['s', 'i'],
   LOOK = 'look', // a connection that only asks what a public game is like
