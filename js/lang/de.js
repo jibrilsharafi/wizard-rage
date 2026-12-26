@@ -841,6 +841,15 @@ export default {
   'Win all the other trophies.': 'Hol dir alle anderen Trophäen.',
 
   // What's new
+  'Three lives, zero excuses.': 'Drei Leben, null Ausreden.',
+  'Duels with three lives': 'Duelle mit drei Leben',
+  'Normal health, and you come back after a fall. Three kills win a round.': 'Normales Leben, und nach einem Sturz kommst du zurück. Drei Kills gewinnen die Runde.',
+  'An upgrade after every fall': 'Ein Upgrade nach jedem Sturz',
+  'For both of you, so the fight keeps growing.': 'Für euch beide, so wird der Kampf immer größer.',
+  'Fairer spells in duels': 'Fairere Zauber im Duell',
+  'The weak ones hit harder there, the strong ones less.': 'Schwache treffen dort härter, starke weniger.',
+  'Battle royale or duel': 'Battle Royale oder Duell',
+  'One switch, against bots on the home and against people in Play online.': 'Ein Schalter, gegen Bots im Menü und gegen Menschen unter Online.',
   'This duel is for two.': 'Zum Duell gehören immer zwei.',
   'One on one, best of three. Every card works once, so do not spend the best ones first.':
     'Eins gegen eins, Best of 3. Jede Karte gilt nur einmal, also verpulvere die besten nicht gleich.',

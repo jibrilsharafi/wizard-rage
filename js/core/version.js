@@ -5,6 +5,16 @@ import { t } from './lang.js';
 
 export const CHANGES = [
   {
+    version: '1.2.1',
+    title: t('Three lives, zero excuses.'),
+    notes: [
+      ['swords', t('Duels with three lives'), t('Normal health, and you come back after a fall. Three kills win a round.')],
+      ['rise', t('An upgrade after every fall'), t('For both of you, so the fight keeps growing.')],
+      ['dmg', t('Fairer spells in duels'), t('The weak ones hit harder there, the strong ones less.')],
+      ['start', t('Battle royale or duel'), t('One switch, against bots on the home and against people in Play online.')],
+    ],
+  },
+  {
     version: '1.2.0',
     title: t('This duel is for two.'),
     notes: [
