@@ -52,6 +52,12 @@ The reasons are in the entry named after each one.
 - [Bots are marked, people have a flag](bots.md#bots-are-marked-people-have-a-flag)
 - [Every bot has a pet](bots.md#every-bot-has-a-pet)
 - [Bots do not wear the best prizes](bots.md#bots-do-not-wear-the-best-prizes)
+- [A new brain](bots.md#a-new-brain)
+- [Bots remember](bots.md#bots-remember)
+- [Easy stays easy](bots.md#easy-stays-easy)
+- [Bots take speed and damage first](bots.md#bots-take-speed-and-damage-first)
+- [Bots do not wait for the perfect shot](bots.md#bots-do-not-wait-for-the-perfect-shot)
+- [Bots are measured with a tool](bots.md#bots-are-measured-with-a-tool)
 
 ### [Controls, aiming and camera](controls.md)
 
@@ -86,6 +92,7 @@ The reasons are in the entry named after each one.
 - [An upgrade for both after every fall](duel.md#an-upgrade-for-both-after-every-fall)
 - [Kills pay as in a match](duel.md#kills-pay-as-in-a-match)
 - [Damage of its own for each of the 27 spells](duel.md#damage-of-its-own-for-each-of-the-27-spells)
+- [New damage for the spells of a duel](duel.md#new-damage-for-the-spells-of-a-duel)
 - [Every round ends](duel.md#every-round-ends)
 - [The first ultimate after 8 seconds](duel.md#the-first-ultimate-after-8-seconds)
 - [An arrow to the rival](duel.md#an-arrow-to-the-rival)

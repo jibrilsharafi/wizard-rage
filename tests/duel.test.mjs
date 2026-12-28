@@ -153,7 +153,7 @@ test('a round is short, and neither side of the ring wins more', () => {
   }
   times.sort((a, b) => a - b);
   assert.ok(first > N * 0.35 && first < N * 0.65, `${first} of ${N}`);
-  assert.ok(times[N / 2] > 35 && times[N / 2] < 65, `median ${times[N / 2]}`);
+  assert.ok(times[N / 2] > 22 && times[N / 2] < 55, `median ${times[N / 2]}`);
 });
 
 test('the ring of the duels is not one of the maps to choose', () => {

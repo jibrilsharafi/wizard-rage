@@ -51,6 +51,14 @@
 - Instead of: Changing the spells everywhere, which would break matches that are balanced. One factor for each of the nine cards, which only reached 10.9, 10.4 and 11.4 points.
 - When: 26 Dec 2026, version 1.2.1
 - Note: Master bots are still uneven. There, three fires win 29% and Quicksand 79%. A card can be used only once, so nobody repeats the best spell.
+- Status: the idea stays, the numbers are replaced by "New damage for the spells of a duel"
+
+### New damage for the spells of a duel
+- Decided: The 27 factors now go from 0.73 to 1.17. On average they are 14% lower than before.
+- Why: The old ones were tuned on bots that kept away. With the smarter bots, which go close, spells that start with fire won 79% of the rounds at Master and 60% on Normal. After eight corrections on 3,000 rounds for each of three skills, the three elements win 44 to 53% on Normal and 42 to 56% on Hard. Lower damage gives back a little of the time that better fighters take away from a round.
+- Instead of: A number for each skill of the bots, which no person could learn.
+- When: 28 Dec 2026
+- Note: At Master fire still wins 68% and water 36%, because a Master dodges the slower spells. Rounds between Master bots last about 29 s instead of 50.
 
 ### Every round ends
 - Decided: The storm waits 30 s and closes the ring completely at 90 s. When both lose their last life together, the round is played again with the same cards.
