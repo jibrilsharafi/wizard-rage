@@ -74,7 +74,7 @@ export function drawDaily() {
   for (const b of document.querySelectorAll('[data-mode="daily"]')) b.classList.toggle('fresh', !r);
   if (drawn !== key) {
     drawn = key;
-    $('daily').innerHTML = `<article class="day m${c.duel ? 'duel' : c.map}${r ? ' over' : ''}"><p class="top"><b>${t('Daily challenge {n}', { n })}</b><span id="dailyLeft"></span></p>
+    $('daily').innerHTML = `<article class="challenge m${c.duel ? 'duel' : c.map}${r ? ' over' : ''}"><p class="top"><b>${t('Daily challenge {n}', { n })}</b><span id="dailyLeft"></span></p>
 <h3>${c.duel ? t('Duel') : MAPS[c.map]}</h3><p class="what">${c.duel ? t('One on one, best of three') : MAP_NOTE[c.map]}</p>
 <div class="pills"><span class="pill">${ic('rise')}${levelName(c.skill)}</span><span class="pill">${ic('mage')}${c.duel ? c.foe : t('{n} mages', { n: magesIn(c) })}</span>${
       c.duel ? '' : `<span class="pill">${ic(c.element)}${EL[c.element]}</span><span class="pill">${ic(PET_ICON[c.pet])}${PETS[c.pet][0]}</span>`

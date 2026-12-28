@@ -49,7 +49,7 @@
 
 ### Rage, a ladder without end after Master
 - Decided: A win on Master opens Rage 1 on that map, and each level opens the next. The bots are those of Master, and each of the first ten levels adds a rule that is the same for everybody and stays: faster storm, half the hearts, more exploding rocks, more damage, more lava, more mages, fallen mages explode, a storm that hurts more, faster ultimates, less health. After level 10 one of the rules grows at each level, without end.
-- Why: Master was the end of the game. New rules change how you play, and need no equipment. The order goes from what you notice least to what changes the match most. With 3 bot matches for each map and level (0, 5, 10 and 25) every match ended, and Wildlands went from 159 s to 94 s.
+- Why: Master was the end of the game. New rules change how you play, and need no equipment. The order goes from what you notice least to what changes the match most. With 3 matches of the new Master bots for each map and level (0, 5, 10, 25 and 45) every match ended, and Wildlands went from 139 s to 97 s at level 25 and 75 s at level 45. The storm killed 1% of the bots at most.
 - Instead of: Bots that cheat with more health or damage, against "Bots play by your rules". A single ladder for all maps, against "Each map has its own ladder".
 - When: 28 Dec 2026, version 1.3.0
 - Note: Never more than 120 mages, or phones cannot keep up.
