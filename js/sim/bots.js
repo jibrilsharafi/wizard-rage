@@ -1,13 +1,20 @@
-import { clear, hitWall, inside, inward } from './arena.js';
+import { clear, inside, inward } from './arena.js';
+import { landing, look, safest, steer } from './brain-danger.js';
+import { ahead, distance, power, reaction, toughness, ultHits } from './brain-fight.js';
+import { ghost, noticeShot, remember, searchBush, sightOf } from './brain-memory.js';
+import { MIND } from './brain-mind.js';
 import { blocked } from './combat.js';
 import { FAV, TURN } from './constants.js';
 import { H, rnd } from './math.js';
+import { PET } from './pets.js';
 import { cnt, main, ptype, spell } from './rules.js';
 import { TUNE } from './tuning.js';
 
+export { MIND };
+
 /* ---- bots ----
-   They have exactly the player's body: same speed, same turning, same health, same spells.
-   Only the brain changes with k (0 clumsy, 1 expert): reaction time, aim, dodging, choices. */
+   They have exactly the player's body: same speed, same turning, same health, same spells, and they see what a
+   player sees. Only the brain changes with k (0 clumsy, 1 expert): reaction time, aim, dodging, memory, choices. */
 export function botPick(w, m) {
   const k = m.ai.k,
     o = m.offer,
@@ -23,12 +30,11 @@ export function botPick(w, m) {
   if (ptype(m) === 'el')
     return 'FWE'.indexOf(
       rnd(w) < 0.55
-        ? { F: 'E', W: 'E', E: 'F', FF: 'E', FE: 'F', FW: 'E', EE: 'F', EF: 'F', EW: 'F', WW: 'F', WE: 'E', WF: 'W' }[
-            p
-          ] || (cnt(m, 'E') < 2 ? 'E' : 'F')
+        ? { F: 'E', W: 'E', E: 'F', FF: 'E', FE: 'F', FW: 'E', EE: 'F', EF: 'F', EW: 'F', WW: 'F', WE: 'E', WF: 'W' }[p] ||
+            (cnt(m, 'E') < 2 ? 'E' : 'F')
         : a,
     );
-  const r = [...FAV[a], 'hp', 'style', 'range', 'dmg', 'size', 'rate', 'move'];
+  const r = ['rate', 'dmg', ...FAV[a], 'hp', 'style', 'size', 'range', 'move']; // every fight is a race of spells
   let b = 0,
     q = 99;
   o.forEach((x, i) => {
@@ -41,156 +47,154 @@ export function botPick(w, m) {
   return b;
 }
 
-const KEEP = { F: 0.6, W: 0.85, E: 0.5 }; // share of its own range each style likes to fight at
-
 export function think(w, m, dt) {
   const a = m.ai,
     k = a.k;
   a.t -= dt;
-  const out = { x: a.x, z: a.z, fire: a.fire, ult: false },
-    R = H(m.x, m.z);
+  const out = { x: a.x, z: a.z, fire: a.fire, ult: false };
   if (a.t > 0) return out;
   a.t = 0.3 - 0.23 * k + rnd(w) * (0.2 - 0.16 * k);
   if (rnd(w) < 0.06) a.side *= -1;
   a.fire = false;
-  const s = spell(m.picks, m.up),
-    low = m.hp + m.sh < m.max * (0.22 + 0.16 * k),
-    st = main(m),
-    v = 4.7 * (1 + (m.up.move || 0) * TUNE.up.move) * (m.slow > 0 ? 0.65 : 1);
-  // --- what it notices: a clumsy bot misses some spells entirely, an expert almost none
-  const sees = n => ((n * 37 + m.id * 53) % 100) / 100 < 0.2 + 0.8 * k,
-    far = (o, r) => Math.abs(o.x - m.x) > r || Math.abs(o.z - m.z) > r;
-  const S = w.shots.filter(p => p.own !== m.id && !far(p, 15) && sees(p.id)),
-    Z = w.zones.filter(
-      o =>
-        (o.own !== m.id || o.all) &&
-        !far(o, o.r + 6) &&
-        !(o.t === 'p' && o.el === 'W') &&
-        sees(Math.round(o.x * 9 + o.z * 7) + 900),
-    ),
-    K = w.rocks.filter(o => !far(o, o.r + 3.6)),
-    L = w.areas.filter(o => o.t === 'lava' && !far(o, o.r + 3.6));
-  // --- how bad it would be to walk that way for the next second
-  const risk = (dx, dz) => {
-    let g = 0;
-    const vx = dx * v,
-      vz = dz * v;
-    for (const p of S) {
-      const T = Math.min(p.left / p.sp, 1.2),
-        rx = p.x - m.x,
-        rz = p.z - m.z,
-        ux = p.vx - vx,
-        uz = p.vz - vz,
-        t = Math.max(0, Math.min(T, -(rx * ux + rz * uz) / (ux * ux + uz * uz || 1))),
-        q = H(rx + ux * t, rz + uz * t) - p.r - 0.75;
-      if (q < 0) g += 3 - t;
-      else if (q < 0.8) g += 0.7;
-      if (p.form === 'F' && T < 1.2 && H(p.x + p.vx * T - m.x - vx * T, p.z + p.vz * T - m.z - vz * T) < 3.2) g += 1.4;
-    }
-    for (const o of Z) {
-      const t = o.t === 's' ? Math.min(1.2, o.d) : 0.45,
-        q = H(o.x - m.x - vx * t, o.z - m.z - vz * t) - o.r - 0.6;
-      if (q < 0) g += o.t === 's' ? 1.2 + o.dmg / 45 : o.t === 'v' ? 1 : 1.3;
-      else if (q < 0.6) g += 0.3;
-    }
-    for (const f of [1.2, 2.5]) {
-      const x = m.x + dx * f,
-        z = m.z + dz * f,
-        c = f < 2 ? 1 : 0.4;
-      if (!inside(w, x, z, 0.6) || hitWall(w, x, z, 0.6)) g += 2.6 * c;
-      if (H(x, z) > w.ring - 1.2 && H(x, z) > R) g += 3 * c;
-      for (const o of K) if (H(o.x - x, o.z - z) < o.r + 0.65) g += 1.8 * c;
-      for (const o of L) if (H(o.x - x, o.z - z) < o.r + 0.5) g += 4 * c;
-    }
-    return g;
-  };
-  const steer = (gx, gz) => {
-    let b = -1e9,
-      bx = 0,
-      bz = 0;
-    const c = 0.35 + 0.65 * k;
-    for (let i = 0; i < 17; i++) {
-      const an = i * 0.3927,
-        dx = i < 16 ? Math.cos(an) : 0,
-        dz = i < 16 ? Math.sin(an) : 0,
-        q = dx * gx + dz * gz - risk(dx, dz) * c - (i < 16 ? 0.12 * (1 - dx * m.fx - dz * m.fz) : 0.25);
-      if (q > b) {
-        b = q;
-        bx = dx;
-        bz = dz;
-      }
-    }
-    a.x = out.x = bx;
-    a.z = out.z = bz;
-    return out;
-  };
-  // --- who to fight
-  let e = null,
-    best = 1e9,
-    crowd = 0;
+  const R = H(m.x, m.z),
+    s = spell(m.picks, m.up),
+    v = 4.7 * (1 + (m.up.move || 0) * TUNE.up.move) * (m.slow > 0 ? 0.65 : 1),
+    low = m.hp + m.sh < m.max * MIND.flee * (0.6 + 0.4 * k);
+
+  // --- who is around
+  const foes = [],
+    sight = sightOf(w);
+  for (const p of w.shots)
+    if (
+      p.own !== m.id &&
+      Math.abs(p.x - m.x) < 9 &&
+      Math.abs(p.z - m.z) < 9 &&
+      Math.abs((p.x - m.x) * p.vz - (p.z - m.z) * p.vx) < 2 * p.sp &&
+      (m.x - p.x) * p.vx + (m.z - p.z) * p.vz > 0
+    )
+      noticeShot(w, m, p);
   for (const o of w.mages) {
     if (!o.alive || o === m) continue;
-    const d = H(o.x - m.x, o.z - m.z);
-    if (d > (w.duel ? 99 : 21) || (o.hid && d > 4)) continue;
-    if (d < 10) crowd++;
-    const q =
-      d -
-      k * (8 * (1 - (o.hp + o.sh) / o.max) + (o.stun > 0 || o.frz > 0 ? 4 : 0) + (o.cd > 0.6 ? 1.5 : 0)) +
-      (d < 14 && !clear(w, m, o) ? 7 : 0);
+    const x = o.x - m.x,
+      z = o.z - m.z;
+    if (Math.abs(x) > sight || Math.abs(z) > sight) continue;
+    const d = H(x, z) || 0.01;
+    if (d > sight || (o.hid && d > 4)) continue;
+    foes.push({ o, d, ux: x / d, uz: z / d, aims: 0 });
+  }
+  const g = ghost(w, m);
+
+  // --- who to fight
+  let t = null,
+    best = 1e9,
+    crowd = 0;
+  const angry = w.t - (a.foeT ?? -99) < 1 + 4 * k;
+  for (const f of foes) {
+    const { o, d } = f;
+    if (d < 11) crowd++;
+    if (o.stun <= 0 && o.cd < 0.4 && d < 13) f.aims = Math.max(0, -(o.fx * f.ux + o.fz * f.uz)) * k;
+    let q =
+      d - k * (8 * (1 - toughness(o) / o.max) + (o.stun > 0 || o.frz > 0 ? 4 : 0) + (o.cd > 0.6 ? 1.5 : 0) + 3 * reaction(m, o));
+    if (q - 4 > best) continue;
+    if (o.air > 0) q += 5;
+    if (o.pet === 'golem' && !w.duel && !(o.wait > 0) && -(o.fx * f.ux + o.fz * f.uz) > PET.golem.front) q += 2 * k; // it would only wake the golem
+    if (o.id === a.foe && angry) q -= 2;
+    if (o.id === a.seen?.id) q -= 1.5 * k;
+    if (q < best && d < 14 && !clear(w, m, o)) q += 7;
     if (q < best) {
       best = q;
-      e = o;
+      t = f;
     }
   }
-  const d = e ? H(e.x - m.x, e.z - m.z) : 99,
-    ex = e ? (e.x - m.x) / (d || 1) : 0,
-    ez = e ? (e.z - m.z) / (d || 1) : 0,
-    see = e && clear(w, m, e),
-    power = o => (o.hp + o.sh) * (1 + 0.09 * o.lvl + 0.1 * o.picks.length);
-  // --- ultimate: experts wait for a crowd or a kill, and face it
-  if (
-    e &&
-    m.picks.length > 3 &&
-    m.ucd <= 0 &&
-    d < 9 &&
-    see &&
-    (k < 0.5 ? rnd(w) < 0.3 : (crowd > 1 || e.hp + e.sh < e.max * 0.5 || low) && m.fx * ex + m.fz * ez > 0.8)
-  )
-    out.ult = true;
+  if (g && g.d + 4 < best)
+    t = { o: { ...w.mages[g.id], ...g, stun: 0, frz: 0, cd: 0 }, d: g.d, ux: (g.x - m.x) / g.d, uz: (g.z - m.z) / g.d, aims: 0 };
+  else if (t) remember(w, m, t.o);
+  const e = t && t.o,
+    d = t ? t.d : 99,
+    ex = t ? t.ux : 0,
+    ez = t ? t.uz : 0,
+    lost = !!e?.ghost,
+    see = e && clear(w, m, e);
+  const risk = look(w, m, v, foes.length > 5 ? foes.sort((p, q) => p.d - q.d).slice(0, 5) : foes),
+    walk = (x, z) => {
+      const q = steer(m, x, z, risk);
+      a.x = out.x = q.x;
+      a.z = out.z = q.z;
+      return out;
+    },
+    face = (x, z) => {
+      a.x = out.x = x;
+      a.z = out.z = z;
+      return out;
+    };
+
+  // --- ultimate: when it reaches somebody, and with a look in the right direction
+  if (e && !lost && m.picks.length > 3 && m.ucd <= 0.1 && d < 16 && see && m.stun <= 0 && (k > 0.4 || rnd(w) < 0.4)) {
+    const n = ultHits(m, foes, ex, ez);
+    if (n && (n > 1 || toughness(e) > 45 || m.cd > 0.5)) {
+      if (!ahead(m) || m.fx * ex + m.fz * ez > 0.93) {
+        out.ult = true;
+        return out;
+      }
+      if (risk(ex, ez) < 3) return face(ex, ez);
+    }
+  }
+
+  // --- the storm
   if (R > w.ring - 6 - 7 * k) {
     const q = inward(w, m.x, m.z);
-    if (!(see && m.cd < 0.1 && R < w.ring - 2 && d < s.range * 0.9 && rnd(w) < k * 0.5))
-      return steer(q.x * 2.4, q.z * 2.4);
+    if (!(see && m.cd < 0.1 && R < w.ring - 2 && d < s.range * 0.9 && rnd(w) < k * 0.5)) return walk(q.x * 2.4, q.z * 2.4);
   }
+
   // --- shoot. Turning takes time, so a good bot starts to turn before the spell is ready
-  let t = d / s.speed;
-  if (e) for (let i = 0; i < 2; i++) t = H(e.x + e.vx * t - m.x, e.z + e.vz * t - m.z) / s.speed;
-  const ld = 0.2 + 0.6 * k,
-    tx = e ? e.x + e.vx * t * ld - m.x : 0,
-    tz = e ? e.z + e.vz * t * ld - m.z : 0,
-    tl = H(tx, tz) || 1,
-    turn = e ? Math.acos(Math.max(-1, Math.min(1, (tx * m.fx + tz * m.fz) / tl))) / TURN : 9;
-  const green = m.lvl < 3,
-    reach = Math.min(s.range * (e && e.stun > 0 ? 1 : 0.93), green ? 8 : 99);
-  if (
-    e &&
-    see &&
-    tl < reach &&
-    m.cd < 0.06 + turn * k &&
-    (m.picks[0] === 'E' || !blocked(w, m, e)) &&
-    (!green || d < 6 || e.hp < e.max * 0.6) &&
-    rnd(w) < 0.45 + 0.55 * k
-  ) {
-    const q = Math.atan2(tz, tx) + (rnd(w) - 0.5) * 0.5 * (1 - k),
-      fx = Math.cos(q),
-      fz = Math.sin(q); // never walk into a spell just to cast one, unless it wins the trade
-    if (risk(fx, fz) * k < (low ? 1 : e.hp + e.sh < (90 * s.dmg) / 2.3 ? 6 : 2.4)) {
-      a.x = out.x = fx;
-      a.z = out.z = fz;
-      a.fire = out.fire = true;
-      return out;
+  const green = m.lvl < 3 && !w.duel;
+  if (e && see && m.stun <= 0) {
+    const ld = (MIND.lead + MIND.trust * (a.seen?.steady ?? 0.5) ** 3) * (0.25 + 0.75 * k);
+    let l = d / s.speed;
+    for (let i = 0; i < 2; i++) l = H(e.x + e.vx * l * ld - m.x, e.z + e.vz * l * ld - m.z) / s.speed;
+    const tx = e.x + e.vx * l * ld,
+      tz = e.z + e.vz * l * ld,
+      tl = H(tx - m.x, tz - m.z) || 1,
+      dx = (tx - m.x) / tl,
+      dz = (tz - m.z) / tl,
+      turn = Math.acos(Math.max(-1, Math.min(1, dx * m.fx + dz * m.fz))) / TURN,
+      ready = m.cd < 0.06 + turn * k,
+      to = { x: tx, z: tz };
+    if (
+      ready &&
+      tl < Math.min(s.range * 0.97, green && toughness(e) > e.max * 0.6 ? MIND.green + 2 : 99) &&
+      (m.picks[0] === 'E' || !blocked(w, m, to)) &&
+      (e.air > 0 ? e.air < l : true)
+    ) {
+      if (rnd(w) < 0.45 + 0.55 * k && (!lost || g.bush || g.age < 1)) {
+        const q = Math.atan2(dz, dx) + (rnd(w) - 0.5) * 0.5 * (1 - k),
+          fx = Math.cos(q),
+          fz = Math.sin(q); // never walk into a spell just to cast one, unless it wins the trade
+        const bad = risk(fx, fz) * k;
+        if (bad < 1 || bad - safest(risk) * k < (toughness(e) < 90 ? 6 : low ? MIND.dare / 2 : MIND.dare)) {
+          a.fire = out.fire = true;
+          return face(fx, fz);
+        }
+      }
     }
   }
+
+  // --- a wall or a corner holds it: pick an open way and keep to it for a while
+  if (w.t - (a.at?.t ?? -9) > 1.6) {
+    const near =
+      a.at && w.t - a.at.t < 2.2 && H(a.at.x - m.x, a.at.z - m.z) < 0.9 && !w.shrines.some(o => H(o.x - m.x, o.z - m.z) < 3);
+    a.at = { x: m.x, z: m.z, t: w.t };
+    a.way = null;
+    if (near)
+      for (let i = 0; i < 6 && !a.way; i++) {
+        const q = rnd(w) * 6.283,
+          to = { x: m.x + Math.cos(q) * 7, z: m.z + Math.sin(q) * 7 };
+        if (inside(w, to.x, to.z, 1) && H(to.x, to.z) < w.ring - 4 && clear(w, m, to, 1))
+          a.way = { x: Math.cos(q), z: Math.sin(q) };
+      }
+  }
+  if (a.way && (!e || d > 9)) return walk(a.way.x * 1.8, a.way.z * 1.8);
+
   // --- where to go
   const pick = (l, r, val, ok) => {
     const c = [];
@@ -202,33 +206,71 @@ export function think(w, m, dt) {
     for (let i = 0; i < Math.min(5, c.length); i++) if (clear(w, m, c[i].o, 1)) return c[i];
     return null;
   };
-  const go = (t, f = 1) => steer(((t.o.x - m.x) / t.d) * f, ((t.o.z - m.z) / t.d) * f);
+  // The others around push it away, the nearer the more
+  let sx = 0,
+    sz = 0;
+  if (crowd > 1 || (crowd && (low || lost)))
+    for (const f of foes)
+      if (f !== t && f.d < 13) {
+        const q = MIND.shy * k * (1 - f.d / 13) * (f.o.stun > 0 ? 0.4 : 1);
+        sx -= f.ux * q;
+        sz -= f.uz * q;
+      }
+  const go = (t, f = 1) => walk(((t.o.x - m.x) / t.d) * f + sx, ((t.o.z - m.z) / t.d) * f + sz);
   const hurtful = m.hp < m.max * (0.6 + 0.25 * k),
     heart =
       hurtful &&
-      pick(w.hearts, 18 + 14 * k, k > 0.5 ? (o, g) => -g - (e && H(o.x - e.x, o.z - e.z) < g ? 8 : 0) : null);
+      w.hearts.length &&
+      pick(w.hearts, 18 + 14 * k, k > 0.4 ? (o, g) => -g - (e && !lost && H(o.x - e.x, o.z - e.z) < g ? 8 : 0) : null);
   const mine = e ? power(m) / power(e) : 9,
-    brave = (mine > 1.2 - 0.3 * a.mood - (1 - k) * 0.35 && crowd < 3) || (e && e.hp + e.sh < e.max * 0.35 && !low);
-  if (e && low && d < 14 && !(heart && heart.d < d * 1.2)) {
+    weak = e && toughness(e) < e.max * 0.35,
+    brave = w.duel || (mine > MIND.brave - 0.3 * a.mood * k + (1 - k) * 0.2 && crowd < 3) || (weak && !low);
+  if (e && !lost && low && d < 14 && !w.duel && !(weak && mine > 1) && !(heart && heart.d < d * 1.2)) {
+    const pad =
+      k > 0.4 &&
+      w.pads.find(
+        o =>
+          H(o.x - m.x, o.z - m.z) < 7 && landing(w, o) && o.dx * ex + o.dz * ez < 0.3 && (o.x - m.x) * ex + (o.z - m.z) * ez < 2,
+      );
+    if (pad) return walk((pad.x - m.x) / 3, (pad.z - m.z) / 3);
     const q = inward(w, m.x, m.z);
-    return steer(-ex * 1.5 - ez * a.side * 0.5 + q.x * 0.3, -ez * 1.5 + ex * a.side * 0.5 + q.z * 0.3);
+    return walk(-ex * 1.5 - ez * a.side * 0.5 + q.x * 0.3 + sx, -ez * 1.5 + ex * a.side * 0.5 + q.z * 0.3 + sz);
   }
-  if (heart) return go(heart, 1.4);
-  if (e && d < 17 && (d < 9 || (m.lvl > 3 && brave && clear(w, m, e, 1)))) {
-    // Dance: step in when my spell is coming up, stay out of reach while it is not
-    const er = spell(e.picks, e.up).range + 1,
-      danger = e.cd < 0.5 && d < er && m.cd > 0.45,
-      want = danger && k > 0.4 ? Math.min(er + 1.5, 16) : brave ? s.range * KEEP[st] : er + 3,
-      f = Math.max(-1, Math.min(1, (d - want) / 3));
-    return steer(ex * f * 1.1 - ez * a.side * 0.75, ez * f * 1.1 + ex * a.side * 0.75);
+  if (heart && !(w.duel || (weak && d < 7))) return go(heart, 1.4);
+  if (lost && brave && !green && d < MIND.hunt) return walk(ex * 1.1 + sx, ez * 1.1 + sz);
+  if (e && !lost && d < MIND.hunt + (w.duel ? 99 : 0) && (d < 9 || ((!green || weak) && brave && clear(w, m, e, 1)))) {
+    const er = spell(e.picks, e.up),
+      want = brave ? distance(m, e, s, er) : er.range + 2,
+      f = Math.max(-1, Math.min(1, (d - want) / 3)) * MIND.push;
+    let cx = 0,
+      cz = 0;
+    // Behind a rock while my spell comes back. Earth drills through, so only from the other two
+    if (m.cd > 0.5 && e.cd < 0.7 && er.form !== 'E' && k > 0.4 && MIND.cover) {
+      let n = 5;
+      for (const o of w.rocks) {
+        if (o.k === 2 || Math.abs(o.x - m.x) > 5 || Math.abs(o.z - m.z) > 5) continue;
+        const l = H(o.x - e.x, o.z - e.z) || 1,
+          x = o.x + ((o.x - e.x) / l) * (o.r + 1) - m.x,
+          z = o.z + ((o.z - e.z) / l) * (o.r + 1) - m.z,
+          q = H(x, z);
+        if (q < n) {
+          n = q;
+          cx = (x / (q || 1)) * MIND.cover * 2 * k;
+          cz = (z / (q || 1)) * MIND.cover * 2 * k;
+        }
+      }
+    }
+    const st = MIND.strafe * a.side * Math.min(1, d / 3);
+    return walk(ex * f - ez * st + sx + cx, ez * f + ex * st + sz + cz);
+  }
+  if (w.duel && !e && k > 0.25) {
+    const b = searchBush(w, m);
+    if (b) return walk((b.x - m.x) / 4, (b.z - m.z) / 4);
   }
   const sr = k > 0.25 && pick(w.shrines, 16 + 20 * k, null, o => o.cool <= 0);
-  if (sr && (sr.d < 12 || a.mood > 0.45)) {
-    if (sr.d > 1.4) return go(sr);
-    return steer(0, 0);
-  }
-  const near = w.gems.filter(g => !far(g, 15)),
-    g = pick(
+  if (sr && (sr.d < 12 || a.mood > 0.45)) return sr.d > 1.4 ? go(sr) : walk(0, 0);
+  const near = w.gems.filter(g => Math.abs(g.x - m.x) < 15 && Math.abs(g.z - m.z) < 15),
+    gem = pick(
       near,
       15,
       k > 0.4
@@ -239,11 +281,9 @@ export function think(w, m, dt) {
           }
         : null,
     );
-  if (g) return go(g);
-  if (e && m.lvl > 3 && brave) {
-    return steer(ex, ez);
-  }
+  if (gem) return go(gem);
+  if (e && !lost && m.lvl > 3 && brave) return walk(ex, ez);
   const q = inward(w, m.x, m.z),
     f = R < 24 ? -1 : 1;
-  return steer(q.x * f + q.z * a.side * 0.4, q.z * f - q.x * a.side * 0.4);
+  return walk(q.x * f + q.z * a.side * 0.4 + sx, q.z * f - q.x * a.side * 0.4 + sz);
 }

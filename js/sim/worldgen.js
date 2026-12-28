@@ -350,7 +350,7 @@ export function create({
         fire: false,
         side: rnd(w) < 0.5 ? -1 : 1,
         mood: 0.25 + rnd(w) * 0.75,
-        k: Math.min(1, [0.28, 0.48, 0.7, 1][skill] + (skill < 3 ? (rnd(w) - 0.5) * 0.14 : 0)),
+        k: Math.min(1, [0.2, 0.48, 0.7, 1][skill] + (skill < 3 ? (rnd(w) - 0.5) * 0.14 : 0)),
       },
     });
     w.rocks = w.rocks.filter(o => H(o.x - x, o.z - z) > o.r + 3);

@@ -15,6 +15,7 @@
 - Why: not recorded. The Courtyard, with only 11 rivals, is the best place to try it.
 - Instead of: Weaker bots on Master.
 - When: 25 Dec 2026
+- Note: Since 28 Dec 2026 it is much harder, see "A new brain"
 
 ### Strong builds and pure builds together
 - Decided: Good bots follow the builds that won most in thousands of matches, mixed with builds of one element.
@@ -38,3 +39,37 @@
 - Decided: Bots wear every hat and beard but the crown and the gold beard.
 - Why: Only the best players have them.
 - When: 26 Dec 2026 (6833738), version 1.1.0
+
+### A new brain
+- Decided: Bots remember, judge the fight and dodge better. They go close, because a spell from near cannot be dodged. They lead an enemy that walks straight and not one that keeps turning. They cast unless there is really a way out of the spell coming at them. They step behind a rock while their spell comes back, use each ultimate where it lands, keep away from a second enemy, and never jump on a pad that ends in lava or in the storm.
+- Why: Master was hard only because of the crowd. A simple player that walks straight in and shoots beat a Master bot in 83% of the duels, and won 19% of the Master matches on the Courtyard, where 8% is a fair share.
+- Instead of: More health or damage for the bots, which is not intelligence. They still have the body of a player and see what a player sees.
+- When: 28 Dec 2026
+- Note: With the same hands the new Master beats the old one in 98% of 1,000 rounds, Hard 83%, Normal 78%, Easy 73%. With half new and half old Masters in a match, the new ones win 78 to 95% of the matches, by map. The rounds are at the same skill value, so the old Easy had 0.2 too. That simple player now beats Master in about 26% of the duels.
+
+### Bots remember
+- Decided: A bot keeps in mind the enemy it was after, and who shot at it from a place it cannot see: from 3 s on Easy to 9.5 s on Master. It goes to the bush and shoots into it. When nobody is there it forgets. In a duel with nobody in sight it looks in one bush after the other.
+- Why: Stepping into a bush was enough to be forgotten at once. The new Master beats a player who only hides in bushes in 98% of the duels.
+- Instead of: Bots that know where a hidden mage is, which would be cheating.
+- When: 28 Dec 2026
+
+### Easy stays easy
+- Decided: All difficulties have the new brain, but Easy got slower and more distracted (0.2 instead of 0.28).
+- Why: The first match has to be won by a beginner. The new Easy is better than the old one, and still loses to the old Normal (42% of the rounds). Each difficulty beats the one before it in 85 to 92% of the rounds.
+- When: 28 Dec 2026
+
+### Bots take speed and damage first
+- Decided: Among the upgrades, bots choose cooldown, then damage, then the favorites of their element.
+- Why: Bots with cooldown and damage first won 60% of 300 matches and 55% of 1,800 duel rounds against the same ones with the old order.
+- When: 28 Dec 2026
+
+### Bots do not wait for the perfect shot
+- Decided: A bot casts as soon as it has a good line.
+- Why: Holding the spell for a surer hit never won more, and with a long wait it won only 22% of the rounds. Running from every spell, which is what the old bots did, was the other mistake.
+- Instead of: Waiting for a better chance. Fighting at a distance of its own for each element, which changed nothing.
+- When: 28 Dec 2026
+
+### Bots are measured with a tool
+- Decided: `node tools/bots.mjs` plays the bots of now against those of another commit, each difficulty against the next, and simple players with one habit against all of them.
+- Why: To know that a change makes them better, and not only different.
+- When: 28 Dec 2026
