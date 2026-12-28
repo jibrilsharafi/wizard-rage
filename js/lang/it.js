@@ -219,7 +219,7 @@ export default {
   'Water on a burning enemy.': 'Acqua su un nemico in fiamme.',
   'Area': 'Area',
   'Shatter': 'Frantumi',
-  'Earth on a frozen enemy.': 'Terra su un nemico congelato.',
+  'Earth on a frozen enemy. Water as third element freezes.': "Terra su un nemico congelato. L'acqua come terzo elemento congela.",
   'Magma': 'Magma',
   'Earth on a burning enemy.': 'Terra su un nemico in fiamme.',
   'Leaves lava': 'Lascia lava',

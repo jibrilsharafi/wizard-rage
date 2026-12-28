@@ -48,3 +48,19 @@ test('a bot that is hurt and alone drinks from its stream', () => {
   run(w, {}, 6);
   assert.ok(w.mages[0].hp > 165, `${w.mages[0].hp}`);
 });
+
+test('earth first and water third: the spell freezes, and the next stone shatters', () => {
+  const w = field('EWW');
+  Object.assign(w.mages[1], { x: 6, z: 0, dummy: true });
+  let frozen = false,
+    shattered = false;
+  for (let i = 0; i < 240; i++) {
+    SIM.step(w, { 0: { x: 1, z: 0, fire: true } }, 1 / 60);
+    w.mages[0].x = w.mages[0].z = 0;
+    Object.assign(w.mages[1], { x: 6, z: 0, kx: 0, kz: 0, hp: 300 });
+    frozen ||= w.mages[1].frz > 0;
+    shattered ||= frozen && w.ev.some(e => e.t === 'crack');
+    w.ev.length = 0;
+  }
+  assert.ok(frozen && shattered);
+});

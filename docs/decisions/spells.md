@@ -37,6 +37,12 @@
 - Why: not recorded
 - When: first version (11ab602)
 
+### Ice stays long enough to shatter
+- Decided: An enemy frozen by a third water stands still for 0.6 s as before, but the ice on it stays 2.5 s and any earth shatters it. The short stun of a stone no longer protects from the cold.
+- Why: Shatter never happened: 0 times in 60 bot matches, against 389 steams and 750 magmas. Stone made the enemy immune to the freeze of the same spell, and the ice was gone in 0.6 s, long before the next stone at 1.85 s. Now about four in ten frozen enemies of a mage with earth first and water third are shattered.
+- Instead of: A longer stun, which is no fun for who is hit. Shattering every slow enemy, which would happen at each cast.
+- When: 28 Dec 2026, version 1.3.0
+
 ### Three equal elements hit harder
 - Decided: A spell of one element only does more damage: fire +50%, water +15%, earth +5%.
 - Why: It has no reactions of its own, so it gives up something that every mix has. The three numbers differ because the three pure spells were not equally strong: in 1000 matches pure fire was 6.1 points under the average, pure earth 1.9 and pure water 3.1 above (deduced).

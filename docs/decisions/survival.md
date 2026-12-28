@@ -21,8 +21,8 @@
 - When: 28 Dec 2026, version 1.3.0
 
 ### One stream of water
-- Decided: A wave leaves one stream along its whole way. It is 2.8 m wide and stays 2.6 s after the wave is over. Its mage heals 10 health per second for each water on it, before it was 6, and walks 30% faster, before it was 18%. Enemies on it are slow. The direct hit of a wave went from 27 to 28.
-- Why: The old circles were 3.4 m apart, so who walked along them went in and out of the healing. Water was also the weakest element: with the new bots it won 0.5 to 0.6 times its fair share, and fire 1.3 to 1.4. With a direct hit of 30, in 822 matches on three maps, fire won 0.95, water 1.15 and earth 0.90, so the hit was lowered to 28.
+- Decided: A wave leaves one stream along its whole way. It is 2.8 m wide and stays 2.6 s after the wave is over. Its mage heals 10 health per second for each water on it, before it was 6, and walks 30% faster, before it was 18%. Enemies on it are slow. The direct hit of a wave went from 27 to 29.
+- Why: The old circles were 3.4 m apart, so who walked along them went in and out of the healing. Water was also the weakest element: with the new bots it won 0.5 to 0.6 times its fair share, and fire 1.3 to 1.4. With a direct hit of 30, in 822 matches on three maps, fire won 0.95, water 1.15 and earth 0.90, so the hit was lowered to 29.
 - Instead of: Healing of 16, which is 48 per second with three waters. A trail behind the mage, which heals who has already left.
 - When: 28 Dec 2026, version 1.3.0
 

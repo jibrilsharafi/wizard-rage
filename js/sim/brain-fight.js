@@ -16,7 +16,7 @@ export function distance(m, e, mine, his) {
   const loaded = m.cd < 0.45,
     f = m.picks[0],
     threat = e.stun <= 0 && e.cd < 0.4;
-  if (e.stun > 0.2 || e.frz > 0) return MIND.near[f];
+  if (e.stun > 0.2) return MIND.near[f];
   if (loaded || !threat) return MIND.near[f];
   return Math.min(MIND.far[f], his.range + 1);
 }

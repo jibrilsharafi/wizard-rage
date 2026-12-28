@@ -104,7 +104,7 @@ const styles = () => {
       t('Reactions'),
       facts([
         fact(`${ic('W')}<i>${t('on')}</i>${ic('F')}`, t('Steam'), t('Water on a burning enemy.'), [dmg(22), pill(t('Area'))]),
-        fact(`${ic('E')}<i>${t('on')}</i>${ic('W')}`, t('Shatter'), t('Earth on a frozen enemy.'), [dmg(45)]),
+        fact(`${ic('E')}<i>${t('on')}</i>${ic('W')}`, t('Shatter'), t('Earth on a frozen enemy. Water as third element freezes.'), [dmg(45)]),
         fact(`${ic('E')}<i>${t('on')}</i>${ic('F')}`, t('Magma'), t('Earth on a burning enemy.'), [dmg(20), pill(t('Area')), pill(t('Leaves lava'))]),
       ]) + pills([pill(t('+60% if you own both elements'), 'xp')]),
     )

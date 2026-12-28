@@ -95,7 +95,7 @@ export function think(w, m, dt) {
     if (d < 11) crowd++;
     if (o.stun <= 0 && o.cd < 0.4 && d < 13) f.aims = Math.max(0, -(o.fx * f.ux + o.fz * f.uz)) * k;
     let q =
-      d - k * (8 * (1 - toughness(o) / o.max) + (o.stun > 0 || o.frz > 0 ? 4 : 0) + (o.cd > 0.6 ? 1.5 : 0) + 3 * reaction(m, o) + prey(m, o));
+      d - k * (8 * (1 - toughness(o) / o.max) + (o.stun > 0 ? 4 : 0) + (o.cd > 0.6 ? 1.5 : 0) + 3 * reaction(m, o) + prey(m, o));
     if (q - 4 > best) continue;
     if (o.air > 0) q += 5;
     if (o.pet === 'golem' && !w.duel && !(o.wait > 0) && -(o.fx * f.ux + o.fz * f.uz) > PET.golem.front) q += 2 * k; // it would only wake the golem

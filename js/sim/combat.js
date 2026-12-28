@@ -169,6 +169,7 @@ export function status(w, m, el, own, wild) {
       });
       m.slow = 0;
       m.imm = Math.max(m.imm, 1.5);
+      m.cold = Math.max(m.cold, 1.5);
       return;
     } // water on fire: a steam burst that also clears slows
     m.slow = Math.max(m.slow, 1.5);

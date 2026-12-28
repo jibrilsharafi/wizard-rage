@@ -116,9 +116,11 @@ export function zones(w, dt) {
         hurt(w, m, o.dmg * (m.id === o.own ? 0.5 : 1), o.own);
         m.kx += (dx / d) * o.kn * 1.5;
         m.kz += (dz / d) * o.kn * 1.5;
-        if (o.frz && m.imm <= 0 && (o.frz > 1 || d < o.r * 0.6)) {
-          m.stun = m.frz = o.frz > 1 ? 0.8 : 0.6;
-          m.imm = 4.5;
+        // The ice stays longer than the stun, so there is time to shatter it. A stone that stunned before does not stop it
+        if (o.frz && m.cold <= 0 && (o.frz > 1 || d < o.r * TUNE.ice.middle)) {
+          m.stun = o.frz > 1 ? 0.8 : 0.6;
+          m.frz = TUNE.ice.stay;
+          m.imm = m.cold = 4.5;
           m.slow = 1.8;
         } else status(w, m, o.el, o.own);
       }

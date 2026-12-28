@@ -182,6 +182,7 @@ export function step(w, inputs, dt) {
     if (m.shcd > 0) m.shcd -= dt;
     if (m.heatT > 0) m.heatT -= dt;
     if (m.imm > 0) m.imm -= dt;
+    if (m.cold > 0) m.cold -= dt;
     if (m.stun > 0) m.stun -= dt;
     if (m.slow > 0) m.slow -= dt;
     if (m.frz > 0) m.frz -= dt;

@@ -322,6 +322,7 @@ export function create({
       slow: 0,
       stun: 0,
       frz: 0,
+      cold: 0, // before it can be frozen again
       imm: 0,
       burn: 0,
       wild: 0,

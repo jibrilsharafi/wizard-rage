@@ -15,7 +15,7 @@ export const TUNE = {
   },
   // Damage of each spell piece, before `power`
   dmg: {
-    hit: { F: 9, W: 28, E: 24 }, // the shot itself
+    hit: { F: 9, W: 29, E: 24 }, // the shot itself
     burst: { F: 22, E: 10 }, // first blast or quake
     second: { F: 11, W: 2.6, E: 27 }, // each chain blast, each vortex tick, meteor
     third: { F: 4, W: 15, E: 8 }, // each wildfire tick, deep freeze, each aftershock
@@ -40,6 +40,8 @@ export const TUNE = {
   },
   // Per element owned: damage per heat stack, healing in own water, shield points
   style: { heat: 0.055, flow: 10, shield: 28 },
+  // Deep freeze: the part of its circle that freezes, and how long the ice stays, in seconds
+  ice: { middle: 0.6, stay: 2.5 },
   // The stream a wave leaves: half its width and how long it stays, in meters and seconds. How much faster its mage walks on it
   stream: { r: 1.4, stay: 2.6, speed: 0.3 },
   // Duels: falls before a round is lost, seconds before a mage comes back, and what each spell does to the damage there.
@@ -49,9 +51,9 @@ export const TUNE = {
     back: 2,
     // prettier-ignore
     spell: {
-      FFF: 0.81, FFW: 1.17, FFE: 1.01, FWF: 0.95, FWW: 0.87, FWE: 0.86, FEF: 1.02, FEW: 0.99, FEE: 0.91,
-      WFF: 0.96, WFW: 0.96, WFE: 0.76, WWF: 0.77, WWW: 0.74, WWE: 0.85, WEF: 0.83, WEW: 0.75, WEE: 0.78,
-      EFF: 0.76, EFW: 1.08, EFE: 0.92, EWF: 0.73, EWW: 1.02, EWE: 1.01, EEF: 0.73, EEW: 0.92, EEE: 0.79,
+      FFF: 0.97, FFW: 1.25, FFE: 1.05, FWF: 1.06, FWW: 1.01, FWE: 0.86, FEF: 1.17, FEW: 1.12, FEE: 0.9,
+      WFF: 0.86, WFW: 0.8, WFE: 0.71, WWF: 0.68, WWW: 0.68, WWE: 0.79, WEF: 0.73, WEW: 0.68, WEE: 0.65,
+      EFF: 0.87, EFW: 1.16, EFE: 0.92, EWF: 0.77, EWW: 1.08, EWE: 1.03, EEF: 0.73, EEW: 0.88, EEE: 0.77,
     },
   },
   // Gain per upgrade level. Range also speeds spells up and widens the view; area also makes effects last longer.
