@@ -235,6 +235,13 @@ export function readSnap(s) {
       t === 's' ? { t, k, el, x, z, r: ra, d: a, d0: b || 0.01, own: o } : { t, el, x, z, r: ra, l: a, l0: b, own: o },
     );
   }
+  if (r.more())
+    for (let c = r.a(); c--;) {
+      const z = w.zones[r.a()],
+        x0 = r.x(),
+        z0 = r.x();
+      if (z) Object.assign(z, { x0, z0 });
+    }
 }
 
 export function puppet(i, dt) {

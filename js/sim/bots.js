@@ -1,5 +1,6 @@
 import { clear, inside, inward } from './arena.js';
 import { landing, look, safest, steer } from './brain-danger.js';
+import { drinks, prey, space, surfs, tired } from './brain-element.js';
 import { ahead, distance, power, reaction, toughness, ultHits } from './brain-fight.js';
 import { ghost, noticeShot, remember, searchBush, sightOf } from './brain-memory.js';
 import { MIND } from './brain-mind.js';
@@ -94,7 +95,7 @@ export function think(w, m, dt) {
     if (d < 11) crowd++;
     if (o.stun <= 0 && o.cd < 0.4 && d < 13) f.aims = Math.max(0, -(o.fx * f.ux + o.fz * f.uz)) * k;
     let q =
-      d - k * (8 * (1 - toughness(o) / o.max) + (o.stun > 0 || o.frz > 0 ? 4 : 0) + (o.cd > 0.6 ? 1.5 : 0) + 3 * reaction(m, o));
+      d - k * (8 * (1 - toughness(o) / o.max) + (o.stun > 0 || o.frz > 0 ? 4 : 0) + (o.cd > 0.6 ? 1.5 : 0) + 3 * reaction(m, o) + prey(m, o));
     if (q - 4 > best) continue;
     if (o.air > 0) q += 5;
     if (o.pet === 'golem' && !w.duel && !(o.wait > 0) && -(o.fx * f.ux + o.fz * f.uz) > PET.golem.front) q += 2 * k; // it would only wake the golem
@@ -195,6 +196,16 @@ export function think(w, m, dt) {
   }
   if (a.way && (!e || d > 9)) return walk(a.way.x * 1.8, a.way.z * 1.8);
 
+  // --- a drink from my own stream
+  if ((!e || d > 11) && drinks(m)) {
+    a.fire = out.fire = true;
+    if (R > w.ring - 14) {
+      const q = inward(w, m.x, m.z);
+      return face(q.x, q.z);
+    }
+    return face(m.fx, m.fz);
+  }
+
   // --- where to go
   const pick = (l, r, val, ok) => {
     const c = [];
@@ -224,7 +235,8 @@ export function think(w, m, dt) {
       pick(w.hearts, 18 + 14 * k, k > 0.4 ? (o, g) => -g - (e && !lost && H(o.x - e.x, o.z - e.z) < g ? 8 : 0) : null);
   const mine = e ? power(m) / power(e) : 9,
     weak = e && toughness(e) < e.max * 0.35,
-    brave = w.duel || (mine > MIND.brave - 0.3 * a.mood * k + (1 - k) * 0.2 && crowd < 3) || (weak && !low);
+    rest = e && !lost && k > 0.3 && R < w.ring - 10 && d > spell(e.picks, e.up).range * 0.75 && tired(m, e),
+    brave = !rest && (w.duel || (mine > MIND.brave - 0.3 * a.mood * k + (1 - k) * 0.2 && crowd < 3) || (weak && !low));
   if (e && !lost && low && d < 14 && !w.duel && !(weak && mine > 1) && !(heart && heart.d < d * 1.2)) {
     const pad =
       k > 0.4 &&
@@ -234,13 +246,22 @@ export function think(w, m, dt) {
       );
     if (pad) return walk((pad.x - m.x) / 3, (pad.z - m.z) / 3);
     const q = inward(w, m.x, m.z);
+    if (surfs(m, d)) {
+      const x = -ex + q.x * 0.4,
+        z = -ez + q.z * 0.4,
+        l = H(x, z) || 1;
+      if (R < w.ring - 12 && risk(x / l, z / l) < 2) {
+        a.fire = out.fire = true;
+        return face(x / l, z / l);
+      }
+    }
     return walk(-ex * 1.5 - ez * a.side * 0.5 + q.x * 0.3 + sx, -ez * 1.5 + ex * a.side * 0.5 + q.z * 0.3 + sz);
   }
   if (heart && !(w.duel || (weak && d < 7))) return go(heart, 1.4);
   if (lost && brave && !green && d < MIND.hunt) return walk(ex * 1.1 + sx, ez * 1.1 + sz);
   if (e && !lost && d < MIND.hunt + (w.duel ? 99 : 0) && (d < 9 || ((!green || weak) && brave && clear(w, m, e, 1)))) {
     const er = spell(e.picks, e.up),
-      want = brave ? distance(m, e, s, er) : er.range + 2,
+      want = brave ? Math.max(1.5, distance(m, e, s, er) + space(m, e) * k) : er.range + 2,
       f = Math.max(-1, Math.min(1, (d - want) / 3)) * MIND.push;
     let cx = 0,
       cz = 0;

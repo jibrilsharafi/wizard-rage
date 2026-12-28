@@ -1,7 +1,7 @@
 // How bad each way to walk would be in the next second.
 import { hitWall, inside } from './arena.js';
 import { TURN } from './constants.js';
-import { H } from './math.js';
+import { away, H } from './math.js';
 import { areasNear, rocksNear } from './near.js';
 import { MIND } from './brain-mind.js';
 
@@ -87,7 +87,10 @@ export function look(w, m, v, foes) {
     L = areasNear(w, m).filter(o => o.t === 'lava'),
     J = w.pads.filter(o => near(o, 4)),
     R = H(m.x, m.z),
-    busy = S.length || Z.length;
+    busy = S.length || Z.length,
+    // My own streams: they heal and they are fast
+    mine = m.picks.includes('W') ? w.zones.filter(o => o.wave && o.own === m.id && o.l > 0.4) : [],
+    thirst = foes.some(f => f.aims > 0.4) ? 0 : MIND.water * (m.hp < m.max ? 1 + 2 * (1 - m.hp / m.max) : 0.5) * k;
 
   return (dx, dz) => {
     let g = 0;
@@ -132,11 +135,13 @@ export function look(w, m, v, foes) {
         } else {
           const bad = o.t === 'v' ? 0.45 : o.el === 'F' ? 0.5 : 0.12;
           for (const i of [2, 4, 8])
-            if (o.l > i * STEP && H(o.x + (o.vx || 0) * i * STEP - PX[i], o.z + (o.vz || 0) * i * STEP - PZ[i]) < o.r + 0.4)
+            if (o.l > i * STEP && (o.x0 === undefined ? H(o.x + (o.vx || 0) * i * STEP - PX[i], o.z + (o.vz || 0) * i * STEP - PZ[i]) : away(o, PX[i], PZ[i])) < o.r + 0.4)
               g += bad;
         }
       }
     }
+    if (mine.length && (dx || dz))
+      for (const f of [1.5, 3]) if (mine.some(o => away(o, m.x + dx * f, m.z + dz * f) < o.r)) g -= thirst;
     // The ground
     if (dx || dz) {
       for (const f of [1.2, 2.5]) {

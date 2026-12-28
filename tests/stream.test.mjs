@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as SIM from '../js/sim/index.js';
+import { away } from '../js/sim/math.js';
+
+const field = picks => {
+  const w = SIM.create({ seed: 4, map: 3, humans: [picks[0], 'F'] });
+  w.mages.length = 2;
+  for (const k of ['rocks', 'areas', 'walls', 'pads', 'gems', 'hearts', 'shrines']) w[k] = [];
+  Object.assign(w.mages[0], { x: 0, z: 0, fx: 1, fz: 0, picks, pet: '', hp: 100, sh: 0, cd: 0, rec: 0 });
+  Object.assign(w.mages[1], { x: 0, z: 25, pet: '' });
+  return w;
+};
+const run = (w, input, seconds) => {
+  for (let i = 0; i < seconds * 60; i++) SIM.step(w, { 0: input }, 1 / 60);
+};
+
+test('a wave leaves one stream along its whole way, and it heals who walks on it', () => {
+  const w = field('W');
+  run(w, { x: 1, z: 0, fire: true }, 0.8);
+  const list = w.zones.filter(o => o.wave);
+  assert.equal(list.length, 1);
+  assert.ok(list[0].x - list[0].x0 > 7);
+  for (let x = list[0].x0; x < list[0].x; x += 0.5) assert.ok(away(list[0], x, 0) < list[0].r, 'no gaps');
+  const before = w.mages[0].hp;
+  run(w, { x: 1, z: 0 }, 1);
+  assert.ok(w.mages[0].hp > before + SIM.TUNE.style.flow * 0.9);
+});
+
+test('a stream dries, and does not heal the others', () => {
+  const w = field('W');
+  run(w, { x: 1, z: 0, fire: true }, 0.2);
+  Object.assign(w.mages[1], { x: 3, z: 0, hp: 100 });
+  w.shots = [];
+  run(w, { x: 0, z: 0 }, 1);
+  assert.ok(w.mages[1].hp <= 100 && w.mages[1].slow > 0);
+  run(w, { x: 0, z: 0 }, 3);
+  assert.equal(w.zones.filter(o => o.wave).length, 0);
+});
+
+test('a bot that is hurt and alone drinks from its stream', () => {
+  const w = SIM.create({ seed: 4, map: 3, skill: 3 });
+  w.mages.length = 2;
+  for (const k of ['rocks', 'areas', 'walls', 'pads', 'gems', 'hearts', 'shrines']) w[k] = [];
+  w.practice = true;
+  Object.assign(w.mages[0], { x: 0, z: 0, picks: 'W', hp: 150, pet: '' });
+  Object.assign(w.mages[1], { x: 30, z: 0, dummy: true, pet: '' });
+  run(w, {}, 6);
+  assert.ok(w.mages[0].hp > 165, `${w.mages[0].hp}`);
+});

@@ -20,6 +20,7 @@ const SECTIONS = [
     /^style\./,
     ([, k]) => ({ heat: 'Damage per heat stack', flow: 'Healing in own water', shield: 'Shield points' })[k],
   ],
+  ['Water stream', /^stream\./, ([, k]) => ({ r: 'Half width, m', stay: 'Stays, s', speed: 'Extra speed on it' })[k]],
   ['Gain per upgrade level', /^up\.(?!hp)/, ([, k]) => (k === 'style' ? 'Style' : UPS[k][0])],
   ['Ultimate damage, 1 is normal', /^ult\./, ([, k]) => `${ULT[k]}`],
 ];

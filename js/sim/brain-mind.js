@@ -16,5 +16,16 @@ export const MIND = {
   brave: 1.2, // strength against the enemy's to attack
   flee: 0.2, // share of health to run at
   green: 6, // meters to fight at before level 3
+  water: 0.2, // pull toward its own stream, stronger when it is hurt
+  // The style of each element, see brain-element.js. In meters: how much nearer a target seems when a kill would heal me,
+  // when it is slow, when its shield is down. Then how much closer or farther I fight for my own shield
+  finish: 5,
+  slowed: 2,
+  bare: 3,
+  erupt: 1.5,
+  wait: 6,
+  drink: 0.85, // share of health under which it casts a wave to heal
+  escape: 1, // 1 when it runs away on its own stream
+  rest: 0.08, // share of health it could get back by itself, from which it stays out of fights
   hunt: 17, // meters it goes for an enemy
 };

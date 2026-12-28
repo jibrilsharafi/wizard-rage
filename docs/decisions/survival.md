@@ -12,6 +12,19 @@
 - Why: In 960 Master matches the wisp was worth 0.83 of the fair share, and its healing stops at every hit. Earth with the plating upgrade was worth 0.89, on little data, because bots take only 1.3 levels of it.
 - Instead of: Weaker healing or stronger plating.
 - When: 26 Dec 2026
+- Status: replaced by "A bigger shield" and "One stream of water"
+
+### A bigger shield
+- Decided: The shield of earth is 28 for each earth, before it was 16.
+- Why: One earth gave 5% of the health, less than a third of one hit, and nobody noticed it. In matches it took only 12% of the damage.
+- Instead of: 45, with which earth won 1.27 times its fair share. 24, which is hard to notice.
+- When: 28 Dec 2026, version 1.3.0
+
+### One stream of water
+- Decided: A wave leaves one stream along its whole way. It is 2.8 m wide and stays 2.6 s after the wave is over. Its mage heals 10 health per second for each water on it, before it was 6, and walks 30% faster, before it was 18%. Enemies on it are slow. The direct hit of a wave went from 27 to 28.
+- Why: The old circles were 3.4 m apart, so who walked along them went in and out of the healing. Water was also the weakest element: with the new bots it won 0.5 to 0.6 times its fair share, and fire 1.3 to 1.4. With a direct hit of 30, in 822 matches on three maps, fire won 0.95, water 1.15 and earth 0.90, so the hit was lowered to 28.
+- Instead of: Healing of 16, which is 48 per second with three waters. A trail behind the mage, which heals who has already left.
+- When: 28 Dec 2026, version 1.3.0
 
 ### The storm
 - Decided: The storm waits 25 to 35 s and then closes in 130 s on the Courtyard, 160 s on the Frozen Lake and 195 s on the other maps. It hurts more as the match goes on.

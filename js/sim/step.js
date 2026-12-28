@@ -6,7 +6,7 @@ import { ARENA, TURN, WR, TIMES } from './constants.js';
 import { comeBack } from './duel.js';
 import { LAW, law, speedOf } from './laws.js';
 import { TUNE } from './tuning.js';
-import { H, rnd } from './math.js';
+import { away, H, rnd } from './math.js';
 import { areasNear, keep, rocksNear } from './near.js';
 import { petStep } from './pets.js';
 import { gem, heart } from './pickups.js';
@@ -38,7 +38,7 @@ export function walk(w, m, i, dt) {
     wet =
       fl > 0 &&
       (on === 'ice' ||
-        w.zones.some(o => o.t === 'p' && o.el === 'W' && o.own === m.id && H(o.x - m.x, o.z - m.z) < o.r));
+        w.zones.some(o => o.t === 'p' && o.el === 'W' && o.own === m.id && away(o, m.x, m.z) < o.r));
   m.hid = (on === 'bush' && m.cd < 0.8) || m.mist > 0;
   const sp =
       4.7 *
@@ -46,7 +46,7 @@ export function walk(w, m, i, dt) {
       (1 + (m.up.move || 0) * TUNE.up.move) *
       (m.slow > 0 ? (er > 1 ? 0.85 : 0.65) : 1) *
       (1 + 0.035 * fl * pw(m)) *
-      (wet ? 1.18 : 1) *
+      (wet ? 1 + TUNE.stream.speed : 1) *
       (m.mist > 0 ? 1.3 : 1) *
       (m.stun > 0 ? 0 : 1) *
       (on === 'ice' ? 1.35 : 1) *

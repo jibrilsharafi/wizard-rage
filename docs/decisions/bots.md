@@ -73,3 +73,14 @@
 - Decided: `node tools/bots.mjs` plays the bots of now against those of another commit, each difficulty against the next, and simple players with one habit against all of them.
 - Why: To know that a change makes them better, and not only different.
 - When: 28 Dec 2026
+
+### Bots use their elements
+- Decided: A bot with an empty shield, or with health that its own water can heal, stays out of reach and rests before the next fight. With water it casts a wave to heal when nobody is near, and runs away on its own stream. With earth it keeps farther away while the shield is down, and with three it goes close so that the ground erupts near the enemy. With two fires it looks for who is about to fall, with two waters for who is slow.
+- Why: Bots picked elements but did not play them. The new rules win 54.5% of 2,000 Master duels against the same bot without them. In 230 matches with half and half they made no difference, because most mages fall before they have many elements.
+- Instead of: Following the stream at all costs, which made them easy to hit and won less. Taking more risks with heat or with a full shield, and taking the style upgrade earlier, which won nothing.
+- When: 28 Dec 2026, version 1.3.0
+
+### No neural networks
+- Decided: Bots follow rules that can be read, with numbers found by letting versions of them fight each other.
+- Why: Up to 120 of them think on a phone. A network would have to be trained again after every change of the balance, and it learns to win, not to be a fair rival at four levels.
+- When: 28 Dec 2026

@@ -57,6 +57,8 @@ The reasons are in the entry named after each one.
 - [Bots take speed and damage first](bots.md#bots-take-speed-and-damage-first)
 - [Bots do not wait for the perfect shot](bots.md#bots-do-not-wait-for-the-perfect-shot)
 - [Bots are measured with a tool](bots.md#bots-are-measured-with-a-tool)
+- [Bots use their elements](bots.md#bots-use-their-elements)
+- [No neural networks](bots.md#no-neural-networks)
 
 ### [Controls, aiming and camera](controls.md)
 
@@ -235,6 +237,8 @@ The reasons are in the entry named after each one.
 
 - [Health does not come back by itself](survival.md#health-does-not-come-back-by-itself)
 - [Healing and shields left as they are](survival.md#healing-and-shields-left-as-they-are)
+- [A bigger shield](survival.md#a-bigger-shield)
+- [One stream of water](survival.md#one-stream-of-water)
 - [The storm](survival.md#the-storm)
 - [Bushes hide you until you cast](survival.md#bushes-hide-you-until-you-cast)
 - [Jump pads, ice and lava](survival.md#jump-pads-ice-and-lava)

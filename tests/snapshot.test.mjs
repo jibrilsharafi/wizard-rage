@@ -23,7 +23,7 @@ for (const map of SIM.BY_SIZE)
     const hostNet = { ids: ['host', 'g1'], ack: {}, gone: {}, lines: [], look: {}, said: {}, saidAt: {}, sq: 0, rocks },
       guestNet = { rocks, hist: [], lastSq: -1, lastEv: 7999, pend: null };
     let biggest = 0;
-    const seen = { shot: false, zone: false, event: false };
+    const seen = { shot: false, zone: false, stream: false, event: false };
     for (let i = 0; i < 900; i++) {
       setWorld(host);
       setNet(hostNet);
@@ -43,6 +43,13 @@ for (const map of SIM.BY_SIZE)
       readSnap(s);
       seen.shot ||= guest.shots.some(p => p.own === last);
       seen.zone ||= guest.zones.some(z => z.own === last);
+      // A stream keeps both of its ends, also for who sees only one of them
+      for (const z of guest.zones)
+        if (z.x0 !== undefined) {
+          const real = host.zones.find(o => o.wave && o.own === z.own && Math.hypot(o.x - z.x, o.z - z.z) < 0.05);
+          assert.ok(real && Math.hypot(real.x0 - z.x0, real.z0 - z.z0) < 0.05);
+          seen.stream = true;
+        }
       seen.event ||= guest.ev.some(e => e.t === 'cast' && e.id === last);
       guest.ev.length = 0;
       host.mages.forEach((m, k) => {
@@ -57,7 +64,7 @@ for (const map of SIM.BY_SIZE)
       });
       assert.equal(guest.rocks.length, host.rocks.length);
     }
-    assert.deepEqual(seen, { shot: true, zone: true, event: true });
+    assert.deepEqual(seen, { shot: true, zone: true, stream: true, event: true });
     assert.ok(biggest < 8000, `${biggest} characters`);
   });
 

@@ -191,9 +191,9 @@ export function snap(i) {
   s += e1(he.length) + he.map(h => ex(h.x) + ex(h.z)).join('');
   const ge = w.gems.filter(g => close(g)).slice(0, 75);
   s += e1(ge.length) + ge.map(g => ex(g.x) + ex(g.z)).join('');
-  const room = Math.floor((5000 - s.length) / 12),
+  const room = Math.floor((4900 - s.length) / 12),
     zo = w.zones
-      .filter(z => close(z, z.r))
+      .filter(z => close(z, z.r) || (z.wave && close({ x: z.x0, z: z.z0 }, z.r)))
       .sort((a, b) => (a.t === 'p') - (b.t === 'p'))
       .slice(0, Math.max(0, Math.min(90, room))); // warnings first, puddles last
   s += e1(zo.length);
@@ -206,5 +206,8 @@ export function snap(i) {
       e2((z.t === 's' ? z.d : z.l) * 100) +
       e2((z.t === 's' ? z.d0 : z.l0) * 100) +
       e2(z.own);
+  // Where each stream starts. It is at the end, so a device that does not know streams can leave it out
+  const streams = zo.filter(z => z.wave).slice(0, 18);
+  s += e1(streams.length) + streams.map(z => e1(zo.indexOf(z)) + ex(z.x0) + ex(z.z0)).join('');
   return s;
 }

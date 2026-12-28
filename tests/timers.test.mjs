@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { timers } from '../js/render/timers.js';
-import { create, step } from '../js/sim/index.js';
+import { create, step, TUNE } from '../js/sim/index.js';
 
 const mage = (picks, pet, more = {}) => {
   const m = create({ seed: 1, map: 3, humans: ['F'], pets: [pet] }).mages[0];
@@ -35,8 +35,8 @@ test('fury counts down to the moment the last stack is gone', () => {
 test('a shield shows the wait after a hit, then how full it is', () => {
   const hit = by(mage('E', 'owl', { last: 1, sh: 0 }), 'E');
   assert.deepEqual([hit.on, hit.left], [false, 2]);
-  assert.equal(by(mage('E', 'owl', { last: 1, sh: 16 }), 'E').on, true, 'a full shield has nothing to wait for');
-  assert.equal(by(mage('E', 'owl', { last: 4, sh: 8 }), 'E').share, 0.5);
+  assert.equal(by(mage('E', 'owl', { last: 1, sh: TUNE.style.shield }), 'E').on, true, 'a full shield has nothing to wait for');
+  assert.equal(by(mage('E', 'owl', { last: 4, sh: TUNE.style.shield / 2 }), 'E').share, 0.5);
 });
 
 test('the rescues of three equal elements show their cooldown', () => {

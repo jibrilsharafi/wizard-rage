@@ -3,11 +3,17 @@ import { w } from '../core/state.js';
 import { float1 } from './effects.js';
 import { R3 } from './scene.js';
 
+const SHORE = 24; // points around a stream
+
 // Pools, vortexes and warnings for strikes about to land
 export function drawZones(dt, now) {
   const { T, sc, M } = R3,
-    use = { disc: 0, rim: 0, met: 0, swirl: 0 },
-    inview = z => Math.abs(z.x - R3.cx) < R3.wide + z.r && Math.abs(z.z - R3.cz) < R3.deep + z.r;
+    use = { stream: 0, foam: 0, disc: 0, rim: 0, met: 0, swirl: 0 },
+    inview = z => {
+      const { x0 = z.x, z0 = z.z } = z,
+        half = [Math.abs(z.x - x0) / 2, Math.abs(z.z - z0) / 2];
+      return Math.abs((z.x + x0) / 2 - R3.cx) < R3.wide + z.r + half[0] && Math.abs((z.z + z0) / 2 - R3.cz) < R3.deep + z.r + half[1];
+    };
   const get = (k, mk) => {
     let o = R3.zp[k][use[k]];
     if (!o) {
@@ -35,6 +41,53 @@ export function drawZones(dt, now) {
     o.scale.set(r, 1, r);
     o.material.color.setHex(hex);
     o.material.opacity = op;
+  };
+  // A strip of water with round ends. Its points are moved to fit, so nothing overlaps and it looks like one stream
+  const stream = (z, f) => {
+    const o = get('stream', () => {
+        const g = new T.BufferGeometry(),
+          edge = [],
+          water = [];
+        g.setAttribute('position', new T.BufferAttribute(new Float32Array(SHORE * 6), 3));
+        for (let i = 0; i < SHORE; i++) {
+          const j = (i + 1) % SHORE;
+          edge.push(SHORE + i, i, j, SHORE + i, j, SHORE + j);
+          if (i > 0 && i < SHORE - 1) water.push(SHORE, SHORE + i + 1, SHORE + i);
+        }
+        g.setIndex([...edge, ...water]);
+        g.addGroup(0, edge.length, 0);
+        g.addGroup(edge.length, water.length, 1);
+        const paint = color => new T.MeshBasicMaterial({ color, transparent: true, depthWrite: false, side: T.DoubleSide });
+        const mesh = new T.Mesh(g, [paint(0xffffff), paint(0x7fd8ff)]);
+        mesh.frustumCulled = false;
+        return mesh;
+      }),
+      at = o.geometry.attributes.position,
+      a = Math.atan2(z.z - z.z0, z.x - z.x0);
+    for (let i = 0; i < SHORE; i++) {
+      const head = i < SHORE / 2,
+        b = a - Math.PI / 2 + ((head ? i : i - 1) * Math.PI) / (SHORE / 2 - 1),
+        [x, y] = head ? [z.x, z.z] : [z.x0, z.z0],
+        c = Math.cos(b),
+        s = Math.sin(b);
+      at.setXYZ(i, x + c * z.r, 0.07, y + s * z.r);
+      at.setXYZ(SHORE + i, x + c * (z.r - 0.14), 0.07, y + s * (z.r - 0.14));
+    }
+    at.needsUpdate = true;
+    o.material[0].opacity = 0.75 * f;
+    o.material[1].opacity = 0.5 * f;
+    // Foam that runs with the current
+    const long = Math.hypot(z.x - z.x0, z.z - z.z0),
+      n = Math.ceil(long / 1.6);
+    for (let i = 0; i < n; i++) {
+      const at = ((i / n + (now * 5) / Math.max(long, 1)) % 1) * long,
+        side = Math.sin(i * 2.4 + 1) * z.r * 0.6,
+        foam = get('foam', () => new T.Mesh(R3.G.unit, new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false })));
+      foam.position.set(z.x0 + Math.cos(a) * at - Math.sin(a) * side, 0.1, z.z0 + Math.sin(a) * at + Math.cos(a) * side);
+      foam.rotation.y = -a;
+      foam.scale.set(0.55, 1, 0.07);
+      foam.material.opacity = 0.7 * f * Math.min(1, at, long - at);
+    }
   };
   for (const z of w.zones) {
     if (!inview(z)) continue;
@@ -90,7 +143,8 @@ export function drawZones(dt, now) {
             0.55,
           );
         }
-      } else {
+      } else if (z.x0 !== undefined) stream(z, f);
+      else {
         disc(z.x, z.z, z.r, 0xbfeeff, 0.42 * f);
         rim(z.x, z.z, z.r, 0xffffff, 0.5 * f);
         if (Math.random() < dt * 5)

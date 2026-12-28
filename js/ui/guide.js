@@ -70,10 +70,10 @@ const styles = () => {
     card(
       `${ic('W')}${t('Flow')}<small>${t('Hit and run')}</small>`,
       facts([
-        fact(ic('W'), t('Your own water heals you'), t('Stand where your spells left water. You also walk faster.'), [
+        fact(ic('W'), t('Your own water heals you'), t('Walk along the stream your waves leave.'), [
           heal(t('+{n} health per s, per water', { n: flow })),
           pill(t('+3.5% speed per water')),
-          pill(t('+18% speed in your water')),
+          pill(t('{n} speed in your water', { n: pct(SIM.TUNE.stream.speed) })),
         ]),
         fact(icons('WW'), t('Slowed and frozen enemies take more'), '', [pill(t('+20% damage'), 'dmg')]),
         fact(icons('WWW'), t('Near death you turn to mist'), t('Nobody sees you, and you walk faster.'), [pill(t('Under 35% health')), time(t('For 1.8 s')), time(t('Every {n} s', { n: 14 }))]),

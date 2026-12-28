@@ -3,7 +3,7 @@ import { aim } from './aim.js';
 import { hitWall } from './arena.js';
 import { breakRocks, hurt, safe, status } from './combat.js';
 import { LAW, law } from './laws.js';
-import { H, rnd } from './math.js';
+import { away, H, rnd } from './math.js';
 import { petGuards } from './pets.js';
 import { pw, spell } from './rules.js';
 import { TUNE } from './tuning.js';
@@ -34,6 +34,11 @@ export function cast(w, m, device) {
     tr: 0,
     done: false,
   });
+  const { r, stay } = TUNE.stream,
+    p = w.shots.at(-1);
+  // One stream along the whole way of the wave. It grows with the wave and starts to dry when that is over
+  if (s.form === 'W')
+    w.zones.push({ t: 'p', el: 'W', own: m.id, wave: p.id, x0: p.x, z0: p.z, x: p.x, z: p.z, r: r * s.size, l: stay * s.dur, l0: stay * s.dur, tk: 0, dmg: 0 });
   w.ev.push({ t: 'cast', x: m.x, z: m.z, f: s.form, id: m.id, a: Math.atan2(az, ax) });
 }
 
@@ -64,7 +69,6 @@ function impact(w, p, x, z) {
     S('blast', 'F', x, z, 2.7, 0, burst.F, 6);
     P('F', 2, 1.8);
   }
-  if (p.form === 'W') P('W', 2.6, 2.4);
   if (p.form === 'E') S('quake', 'E', x, z, 2.6, 0.12, burst.E, 3);
   if (p.p[1] === 'F')
     for (let i = 1; i < 5; i++) {
@@ -133,7 +137,7 @@ export function zones(w, dt) {
       if (!m.alive || m.id === o.own || safe(m)) continue;
       const dx = o.x - m.x,
         dz = o.z - m.z,
-        d = H(dx, dz) || 0.01;
+        d = away(o, m.x, m.z) || 0.01;
       if (d > o.r + 0.3) continue;
       if (o.t === 'v') {
         const f = m.stun > 0 ? 1 : 2.1;
@@ -180,21 +184,8 @@ export function shots(w, dt) {
       guarded = false; // stopped by a golem, so it does not even explode
     if (p.form === 'W') {
       p.r = p.r0 * (1 + 0.7 * (1 - p.left / p.range));
-      if (p.tr > 3.4) {
-        p.tr = 0;
-        w.zones.push({
-          t: 'p',
-          el: 'W',
-          own: p.own,
-          x: p.x,
-          z: p.z,
-          r: p.r * 0.9,
-          l: 1.5 * p.dur,
-          l0: 1.5 * p.dur,
-          tk: 0,
-          dmg: 0,
-        });
-      }
+      const s = w.zones.find(o => o.wave === p.id);
+      if (s) Object.assign(s, { x: p.x, z: p.z, l: s.l0 });
     }
     if (p.form === 'E' && p.tr > 1.5) {
       p.tr = 0;

@@ -226,7 +226,7 @@ export function initScene() {
     hearts,
     spikes,
     si: 0,
-    zp: { disc: [], rim: [], met: [], swirl: [] },
+    zp: { stream: [], foam: [], disc: [], rim: [], met: [], swirl: [] },
     rk: new Map(),
     sh: [],
     glow,

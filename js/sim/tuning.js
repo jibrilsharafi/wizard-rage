@@ -15,7 +15,7 @@ export const TUNE = {
   },
   // Damage of each spell piece, before `power`
   dmg: {
-    hit: { F: 9, W: 27, E: 24 }, // the shot itself
+    hit: { F: 9, W: 28, E: 24 }, // the shot itself
     burst: { F: 22, E: 10 }, // first blast or quake
     second: { F: 11, W: 2.6, E: 27 }, // each chain blast, each vortex tick, meteor
     third: { F: 4, W: 15, E: 8 }, // each wildfire tick, deep freeze, each aftershock
@@ -39,7 +39,9 @@ export const TUNE = {
     EEEE: 1,
   },
   // Per element owned: damage per heat stack, healing in own water, shield points
-  style: { heat: 0.055, flow: 6, shield: 16 },
+  style: { heat: 0.055, flow: 10, shield: 28 },
+  // The stream a wave leaves: half its width and how long it stays, in meters and seconds. How much faster its mage walks on it
+  stream: { r: 1.4, stay: 2.6, speed: 0.3 },
   // Duels: falls before a round is lost, seconds before a mage comes back, and what each spell does to the damage there.
   // A blast is worth less with one rival than in a crowd. Why and how: docs/decisions/duel.md
   duel: {

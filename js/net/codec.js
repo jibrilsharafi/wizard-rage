@@ -50,7 +50,7 @@ export const reader = s => {
       return v;
     },
     b = () => a() * 91 + a();
-  return { a, b, x: () => b() / 40 - 103 };
+  return { a, b, more: () => i < s.length, x: () => b() / 40 - 103 };
 };
 
 export const pc = p => {
