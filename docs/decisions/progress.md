@@ -44,7 +44,56 @@
 - Why: From the home you choose map, difficulty and element again. Online the group stays together.
 - Instead of: Buttons to play again with the same choices.
 - When: 25 Dec 2026 (86ed4e4)
-- Note: A button to play again was proposed once more on 26 Dec 2026, and left for later.
+- Status: replaced by "Play again at the end of a match"
+
+### Play again at the end of a match
+- Decided: The gold button starts the same map, difficulty and element again. After a win that opened something harder it says "Try Hard" or "Try Rage 4" and starts that. Home and Share result are next to it. Online there is still only Back to lobby.
+- Why: With Rage the same map is played many times, and going through the home each time is three taps for nothing. The new reason against the old choice is the ladder.
+- Instead of: Only Home, as before.
+- When: 28 Dec 2026, version 1.3.0
+
+### Longer life without equipment
+- Decided: What keeps the game going after Master is Rage, the daily challenge and the medals of the spells. None of them makes a mage stronger.
+- Why: The game was finished once Master was won on every map. A match must still be won by how you play.
+- Instead of: Equipment, levels of the player or anything else that carries strength from one match to the next.
+- When: 28 Dec 2026, version 1.3.0
+
+### A medal for every spell
+- Decided: The Spells tab of the trophies shows the spell tree. A win lights up the spell you finished with: bronze for any win, silver on Hard, gold on Master, and the best one stays. Duels and drawn arenas do not count. Wins still in the match history are counted the first time.
+- Why: 27 spells with three medals each are a long goal, and it sends people to spells they never tried.
+- Instead of: A trophy for each spell, 27 more lines in a list that is already long.
+- When: 28 Dec 2026, version 1.3.0
+
+### Three trophies for the long run
+- Decided: Seven daily challenges in a row (silver), a win with each spell (gold) and a win on Rage 5 (gold). The platinum asks for them too, and who already has it keeps it.
+- Why: They point to the new things. Rage 5 and not 10, because the platinum must stay within reach.
+- When: 28 Dec 2026, version 1.3.0
+
+## Daily challenge
+
+### One challenge a day, the same for everybody
+- Decided: Every day there is one match or duel with the same map, element, pet, bots and one or two extra rules for everybody. It changes at midnight UTC. Number 1 is 28 Dec 2026.
+- Why: A reason to come back every day, and a result that can be compared with friends. It is made from the number of the day, so no server is needed.
+- Instead of: A ranking online, which needs a server and could be cheated, since matches run on the device.
+- When: 28 Dec 2026, version 1.3.0
+- Note: Changing the code that makes the challenges, or the rules of a match, changes the challenge of the day for who has the new version.
+
+### The week gets harder
+- Decided: Easy on Monday, Normal until Thursday, Hard on Friday and Saturday, Master on Sunday. Wednesday and Saturday are duels. A week has every map once and never the same extra rule twice in its matches.
+- Why: Everybody can win something, also who has just started, and the end of the week is for who is good.
+- Instead of: A random difficulty, or the one you have opened, which could not be compared.
+- When: 28 Dec 2026, version 1.3.0
+
+### Only the first try counts
+- Decided: The first result is the one that is kept and shared. The challenge can be played again, and it changes nothing. Leaving a match counts as a loss, closing the page does not.
+- Why: Everybody has the same single chance, so the result says something.
+- Instead of: The best of many tries, which rewards who has more time.
+- When: 28 Dec 2026, version 1.3.0
+
+### Everything is open in the daily challenge
+- Decided: Map, element and pet are those of the day, also when you have not opened them. It opens no map and no difficulty. Trophies count.
+- Why: It must be the same for everybody, and it lets new players see maps they do not have yet.
+- When: 28 Dec 2026, version 1.3.0
 
 ## Looks
 

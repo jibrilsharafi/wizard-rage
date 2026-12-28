@@ -2,9 +2,11 @@
 // Online the device that created the game decides everything, the other one follows what it says.
 import { beep } from '../core/audio.js';
 import { EL, SKILL, STEP } from '../core/content.js';
+import { dice, resultOf } from '../core/daily.js';
 import { $, esc, face, ic, show } from '../core/dom.js';
 import { t } from '../core/lang.js';
 import { save, store } from '../core/save.js';
+import { signs } from '../core/share.js';
 import { floats, fresh, me, net, seed, setEnded, setMeId, setMode, setSeed, setWait, setWorld, w } from '../core/state.js';
 import { tally } from '../core/trophies.js';
 import { ultIcon } from '../core/ult-icons.js';
@@ -16,6 +18,7 @@ import { seen } from '../net/room.js';
 import { buildWorld } from '../render/world.js';
 import { DUEL_MAP } from '../sim/constants.js';
 import * as SIM from '../sim/index.js';
+import { dailyText, settleDailyDuel, twistText } from './daily.js';
 import { demo } from './flow.js';
 import { hud } from './hud.js';
 import { drop } from './input.js';
@@ -70,8 +73,8 @@ const foe = () => seen().find(p => !p.sameTab && p.presence.r === (net.host ? 'c
 
 /* ---- rounds, on the device that decides ---- */
 function newDuel() {
-  Object.assign(D, start({}, D.side), { id: 1 + ((Math.random() * 8e8) | 0), online: D.online, name: D.name, skill: D.skill, code: D.code, open: D.open });
-  if (!D.online) D.deal = SIM.dealBot(D.skill);
+  Object.assign(D, start({}, D.side), { id: 1 + ((Math.random() * 8e8) | 0), online: D.online, name: D.name, skill: D.skill, code: D.code, open: D.open, day: D.day });
+  if (!D.online) D.deal = SIM.dealBot(D.skill, D.day ? dice(D.day.seed) : undefined);
   nextRound();
 }
 function nextRound() {
@@ -99,7 +102,7 @@ function fight() {
     fresh();
     setMode('match');
     setWait(0);
-    setWorld(SIM.createDuel({ seed: setSeed(seed + 1), hands: D.hands, skill: D.skill, pets: [myPet()] }));
+    setWorld(SIM.createDuel({ seed: D.day ? D.day.seed + D.round : setSeed(seed + 1), hands: D.hands, skill: D.skill, pets: [myPet()], laws: D.day?.laws }));
     if (save.nick) me().name = save.nick;
     w.mages[1].name = D.name;
     floats.length = 0;
@@ -112,7 +115,8 @@ function fight() {
   publish();
   announce();
 }
-const announce = () => (D.round === 1 && newcomer() ? controlsTip() : toast(t('Round {n}', { n: D.round })));
+const announce = () =>
+  D.day ? toast(`${t('Round {n}', { n: D.round })}. ${twistText(D.day)}`, 3) : D.round === 1 && newcomer() ? controlsTip() : toast(t('Round {n}', { n: D.round }));
 
 function score() {
   const { hands } = D,
@@ -145,16 +149,21 @@ function finish(winner, why = '') {
   beep(winner === D.side ? 520 : 300, winner === D.side ? 1040 : 150, 0.6, 'triangle', 0.1);
 }
 
+/** The first result of the duel of the day is the one that counts. */
+const settleDay = won =>
+  D.day && settleDailyDuel(D.day.n, { rounds: D.log.map(r => r.winner === D.side), won, time: D.time, picks: D.log.at(-1)?.hands[D.side] || D.hands[D.side] || D.day.element });
+
 /** Duels are in the match history and have their own count. They open no maps and give no trophies. */
 function record(won) {
   const c = tally(),
     hand = D.log.at(-1)?.hands[D.side] || D.hands[D.side] || 'F';
   c.duels++;
   if (won) c.duelWins++;
+  settleDay(won);
   save.runs = [
     {
       at: Date.now(), pl: won ? 1 : 2, of: 2, hu: D.online ? 2 : 1, k: D.wins[D.side], dd: Math.round(D.dealt), t: Math.round(D.time),
-      lv: 13, pk: hand, up: {}, mp: DUEL_MAP, sk: D.online ? -1 : D.skill, by: '', duel: [D.wins[D.side], D.wins[1 - D.side]], foe: foeName(),
+      lv: 13, pk: hand, up: {}, mp: DUEL_MAP, sk: D.online ? -1 : D.skill, by: '', duel: [D.wins[D.side], D.wins[1 - D.side]], foe: foeName(), ...(D.day ? { daily: D.day.n } : {}),
     },
     ...save.runs,
   ].slice(0, 60);
@@ -219,7 +228,7 @@ export function endDuel() {
   if (D.online && running() && D.gone < GONE) {
     D.phase = 'over';
     record(false);
-  }
+  } else if (running()) settleDay(false); // leaving the duel of the day is a result too
   D = null;
 }
 
@@ -358,7 +367,7 @@ function ending() {
 ${D.why === 'left' ? `<p class="say">${t('{name} left the duel', { name: esc(foeName()) })}</p>` : ''}
 <ol class="rounds">${D.log.map(r => `<li class="${r.winner === D.side ? 'won' : ''}">${icons(r.hands[D.side])}<span>${spellOf(r.hands[D.side])}</span>${ic(r.winner === D.side ? 'check' : 'skull')}<span>${spellOf(r.hands[1 - D.side])}</span>${icons(r.hands[1 - D.side])}</li>`).join('')}</ol>
 <p class="note">${Math.round(D.dealt)} ${t('damage')}, ${mmss(D.time)}</p>
-${alone ? '' : me1 ? `<p class="coming">${t('Waiting for {name}', { name: esc(foeName()) })}<i>.</i><i>.</i><i>.</i></p>` : `${them ? `<p class="say">${t('{name} wants a rematch', { name: esc(foeName()) })}</p>` : ''}${button('duelAgain', 'start', t('Rematch'), 'big')}`}
+${alone ? '' : me1 ? `<p class="coming">${t('Waiting for {name}', { name: esc(foeName()) })}<i>.</i><i>.</i><i>.</i></p>` : `${them ? `<p class="say">${t('{name} wants a rematch', { name: esc(foeName()) })}</p>` : ''}${button('duelAgain', 'start', D.day ? t('Play again') : t('Rematch'), 'big')}`}
 <button class="plain wide" id="duelShare"></button>`;
 }
 
@@ -381,7 +390,7 @@ function draw() {
     if (D.phase !== 'over') face($('duelBack'), 'leave', t('Leave duel'));
     else face($('duelBack'), 'house', t('Home'));
     if ($('duelInvite')) shareButton($('duelInvite'), t('Share invite link'), invitation, () => {});
-    if ($('duelShare')) shareButton($('duelShare'), t('Share result'), () => ({ text: resultText() }));
+    if ($('duelShare')) shareButton($('duelShare'), t('Share result'), () => ({ text: D.day && resultOf(D.day.n) ? dailyText(resultOf(D.day.n)) : resultText() }));
   }
   if ($('duelTime')) {
     $('duelTime').textContent = time;
@@ -389,8 +398,6 @@ function draw() {
   }
 }
 
-const SIGN = { F: '🔥', W: '💧', E: '⛰️' };
-const signs = hand => [...hand].map(e => SIGN[e]).join('');
 const resultText = () =>
   [
     `${D.winner === D.side ? '🏆' : '🧙'} ${t(D.winner === D.side ? 'I won a duel in Wizard Rage, {score}' : 'I lost a duel in Wizard Rage, {score}', { score: `${D.wins[D.side]} : ${D.wins[1 - D.side]}` })}`,
@@ -398,6 +405,14 @@ const resultText = () =>
     '',
     `${t('Can you do better?')} https://jibrilsharafi.github.io/wizard-rage/`,
   ].join('\n');
+
+/** The duel of the daily challenge: its bot plays the same hands against everybody. */
+export function startDailyDuel(day) {
+  leaveNet();
+  D = start({ online: false, skill: day.skill, name: day.foe, day }, 0);
+  show('duel');
+  newDuel();
+}
 
 export function initDuel() {
   $('duelBack').onclick = () => {

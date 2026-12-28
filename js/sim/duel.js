@@ -79,8 +79,8 @@ export function comeBack(w, m) {
 }
 
 /** A round: both mages complete, face to face, and the same ground on both sides. */
-export function createDuel({ seed, hands, humans = 1, skill = 1, pets = [] }) {
-  const w = create({ seed, map: DUEL_MAP, humans: hands.slice(0, humans).map(h => h[0]), skill, pets });
+export function createDuel({ seed, hands, humans = 1, skill = 1, pets = [], laws = null }) {
+  const w = create({ seed, map: DUEL_MAP, humans: hands.slice(0, humans).map(h => h[0]), skill, pets, laws });
   w.duel = true;
   w.shrines = [];
   w.gems = [];

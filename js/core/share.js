@@ -1,16 +1,18 @@
 // The message a player sends to friends after a match.
 import * as SIM from '../sim/index.js';
-import { MAPS, SKILL } from './content.js';
+import { levelName, MAPS } from './content.js';
 import { t } from './lang.js';
 import { crowd, humansIn, ordinal } from './place.js';
 
 const GAME = 'https://jibrilsharafi.github.io/wizard-rage/'; // friends need the public page, wherever this one is open
 const SIGN = { F: '🔥', W: '💧', E: '⛰️' };
+/** The elements of a mage, as emojis. */
+export const signs = picks => [...picks].map(e => SIGN[e]).join('');
 const time = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 /** Tells how the match of mage p went, after T seconds in it. */
 export function shareText(w, p, T, online) {
-  const where = `${w.custom ? w.custom.name : MAPS[w.map]}, ${online ? t('online') : SKILL[w.skill]}`,
+  const where = `${w.custom ? w.custom.name : MAPS[w.map]}, ${online ? t('online') : levelName(w.skill, w.rage)}`,
     rivals = w.mages.length - 1,
     spell = SIM.NAMES[p.picks.slice(0, 3)] && t(SIM.NAMES[p.picks.slice(0, 3)]),
     ultimate = p.picks.length > 3 && SIM.ULT[SIM.recipe(p.picks)];
@@ -19,7 +21,7 @@ export function shareText(w, p, T, online) {
       ? `🏆 ${t('I beat {n} mages in Wizard Rage! ({where})', { n: rivals, where })}`
       : `🧙 ${t('I placed {place} in Wizard Rage ({where}, {rivals})', { place: ordinal(p.place), where, rivals: crowd(w.mages.length, humansIn(w)) })}`,
     `⚔️ ${t(p.kills === 1 ? '{n} kill, {damage} damage, {time} survived' : '{n} kills, {damage} damage, {time} survived', { n: p.kills, damage: Math.round(p.dealt), time: time(T) })}`,
-    `${[...p.picks].map(e => SIGN[e]).join('')} ${[spell, t('level {n}', { n: p.lvl }), ultimate && t('ultimate {name}', { name: t(ultimate) })].filter(Boolean).join(', ')}`,
+    `${signs(p.picks)} ${[spell, t('level {n}', { n: p.lvl }), ultimate && t('ultimate {name}', { name: t(ultimate) })].filter(Boolean).join(', ')}`,
     '',
     `${t('Can you do better?')} ${GAME}`,
   ].join('\n');

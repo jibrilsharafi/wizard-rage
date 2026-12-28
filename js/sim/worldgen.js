@@ -2,6 +2,7 @@
 import { biome, hitWall, inside } from './arena.js';
 import { ARENA, BOTS } from './constants.js';
 import { cleanCustom, CUSTOM_BASE, placeTiles } from './custom.js';
+import { cleanLaws, crowdOf, LAW, law } from './laws.js';
 import { H, rnd } from './math.js';
 import { gem, heart } from './pickups.js';
 import { cleanPet, PET_KINDS } from './pets.js';
@@ -123,6 +124,27 @@ function rivers(w) {
   });
 }
 
+/** Pools of lava on open ground. They leave a way round, also next to walls and rivers. */
+function moreLava(w, spot, free) {
+  const { r, hx, hz } = ARENA[w.map],
+    many = Math.round(((r ? Math.PI : 4) * hx * hz * LAW.lava * law(w, 'lava')) / 1000);
+  for (let k = 0, c = 0; k < many * 40 && c < many; k++) {
+    const size = 1.8 + rnd(w) * 1.4,
+      p = spot(11, size + 3);
+    if (!free(p.x, p.z, size + 3.2) || hitWall(w, p.x, p.z, size + 1.6)) continue;
+    w.areas.push({ t: 'lava', ...p, r: size });
+    c++;
+  }
+}
+
+function lawsOnMages(w) {
+  const weak = LAW.frail ** law(w, 'frail');
+  for (const m of w.mages) {
+    if (weak < 1) m.hp = m.max = Math.round(m.max * weak);
+    if (law(w, 'ready')) while (m.picks.length < 3) m.picks += pickOf(w);
+  }
+}
+
 export function create({
   seed = 1,
   map = 0,
@@ -133,10 +155,13 @@ export function create({
   humans = null,
   custom = null,
   pets = [],
+  laws = null,
 } = {}) {
   custom = practice ? null : cleanCustom(custom);
   if (custom) map = CUSTOM_BASE;
   mages = custom ? custom.mages : mages ?? ARENA[map].mages;
+  laws = practice || custom ? null : cleanLaws(laws);
+  mages = crowdOf(laws, mages);
   const hs = humans || (player ? [player] : []);
   mages = Math.max(mages, hs.length); // a small map makes room for everyone
   const w = {
@@ -161,6 +186,7 @@ export function create({
     over: false,
   };
   if (custom) w.custom = custom;
+  if (laws) w.laws = laws;
   const A = ARENA[map],
     near = Math.min(1, A.hx / 77), // small maps keep less room free around the center
     spot = (min, g = 6) => {
@@ -208,6 +234,7 @@ export function create({
     c++;
   }
   if (!practice && !custom) layout(w, spot, free);
+  moreLava(w, spot, free);
   for (let k = 0; !custom && k < 2500 && w.rocks.length < A.rocks; k++) {
     const p = spot(8 * near, 3),
       b = biome(p.x, p.z, map),
@@ -240,6 +267,8 @@ export function create({
     )
       w.rocks.push({ id: w.nid++, ...p, r, k: kind, b, hp: kind === 2 ? 1 : r * 42 });
   }
+  if (law(w, 'crystal'))
+    for (const o of w.rocks) if (rnd(w) < LAW.crystal * law(w, 'crystal')) Object.assign(o, { k: 2, r: 0.8, hp: 1 });
   const n = practice ? 7 : mages,
     off = rnd(w) * 6;
   for (let i = 0; i < n; i++) {
@@ -333,7 +362,8 @@ export function create({
         b = w.mages[j];
       [a.x, a.z, b.x, b.z] = [b.x, b.z, a.x, a.z];
     } // the player does not always start in the middle
-  for (let i = 0; i < A.gems; i++) gem(w);
-  for (let i = 0; i < A.hearts; i++) heart(w);
+  lawsOnMages(w);
+  for (let i = 0; i < A.gems * (law(w, 'feast') ? LAW.feast : 1); i++) gem(w);
+  for (let i = 0; i < A.hearts * LAW.hearts ** law(w, 'hearts'); i++) heart(w);
   return w;
 }

@@ -32,7 +32,6 @@ The reasons are in the entry named after each one.
 - Always a pet from the start: "No pet at the start"
 - A tutorial of text pages: "A tutorial to play, not to read"
 - A tall spell tree: "The spell tree"
-- Buttons to play again at the end: "One way out at the end of a match"
 - Sharing only on WhatsApp: "Share how a match went"
 - Watching in matches with bots only: "Watch any mage"
 - Name and pet in the lobby: "One place for name, looks and pet"
@@ -93,6 +92,7 @@ The reasons are in the entry named after each one.
 - [A bot, a friend or anyone](duel.md#a-bot-a-friend-or-anyone)
 - [Who disappears loses](duel.md#who-disappears-loses)
 - [One switch between battle royale and duel](duel.md#one-switch-between-battle-royale-and-duel)
+- [Daily is the third choice of the switch](duel.md#daily-is-the-third-choice-of-the-switch)
 
 ### [The idea of the game](idea.md)
 
@@ -120,6 +120,7 @@ The reasons are in the entry named after each one.
 - [Rules of a drawn arena](maps.md#rules-of-a-drawn-arena)
 - [Your arena is the last card](maps.md#your-arena-is-the-last-card)
 - [Each map has its own ladder](maps.md#each-map-has-its-own-ladder)
+- [Rage, a ladder without end after Master](maps.md#rage-a-ladder-without-end-after-master)
 - [Old wins count](maps.md#old-wins-count)
 - [The arena editor opens with a Master win](maps.md#the-arena-editor-opens-with-a-master-win)
 - [Ten taps on Rage](maps.md#ten-taps-on-rage)
@@ -165,6 +166,8 @@ The reasons are in the entry named after each one.
 - [An invite is a link](online.md#an-invite-is-a-link)
 - [An invite goes straight into the game](online.md#an-invite-goes-straight-into-the-game)
 - [No list of friends](online.md#no-list-of-friends)
+- [A picture for the link](online.md#a-picture-for-the-link)
+- [Ideas and bugs go to GitHub](online.md#ideas-and-bugs-go-to-github)
 
 ### [Trophies, history, looks and pets](progress.md)
 
@@ -176,6 +179,14 @@ The reasons are in the entry named after each one.
 - [Who played before keeps what they wear](progress.md#who-played-before-keeps-what-they-wear)
 - [Match history, short and then long](progress.md#match-history-short-and-then-long)
 - [One way out at the end of a match](progress.md#one-way-out-at-the-end-of-a-match)
+- [Play again at the end of a match](progress.md#play-again-at-the-end-of-a-match)
+- [Longer life without equipment](progress.md#longer-life-without-equipment)
+- [A medal for every spell](progress.md#a-medal-for-every-spell)
+- [Three trophies for the long run](progress.md#three-trophies-for-the-long-run)
+- [One challenge a day, the same for everybody](progress.md#one-challenge-a-day-the-same-for-everybody)
+- [The week gets harder](progress.md#the-week-gets-harder)
+- [Only the first try counts](progress.md#only-the-first-try-counts)
+- [Everything is open in the daily challenge](progress.md#everything-is-open-in-the-daily-challenge)
 - [One place for name, looks and pet](progress.md#one-place-for-name-looks-and-pet)
 - [A real wardrobe](progress.md#a-real-wardrobe)
 - [The long beard is tied to the side](progress.md#the-long-beard-is-tied-to-the-side)

@@ -1,6 +1,7 @@
 // The trophies: what they ask for and how far you are. What happened in your matches is counted in tally.js.
 import { ULT } from '../sim/constants.js';
-import { beaten, MASTER } from './progress.js';
+import { mastered, SPELLS } from './mastery.js';
+import { beaten, MASTER, rageWon } from './progress.js';
 import { save, store } from './save.js';
 
 const HARD = 2;
@@ -58,6 +59,9 @@ const RULES = [
   ['hearts', 'bronze', 50, total('hearts')],
   ['walk', 'silver', 42195, total('meters')],
   ['manual', 'bronze', 1, once('manual')],
+  ['streak7', 'silver', 7, () => save.daily?.best || 0],
+  ['grimoire', 'gold', SPELLS.length, () => mastered()],
+  ['rage5', 'gold', 5, () => Math.max(...[0, 1, 2, 3, 4].map(rageWon))],
   ['friend', 'bronze', 1, once('friend')],
 ];
 export const TROPHIES = [

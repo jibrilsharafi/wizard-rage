@@ -53,6 +53,7 @@ The same action always has the same words, icon and style.
 | Quit something that is running | Leave match, Leave duel, Leave tutorial, Leave game | `leave` |
 | Share | Share result, Share invite link | `share` |
 | Start playing | Play, Start match, Try... | `start` |
+| Start the same again | Play again, Rematch in a duel | `start` |
 | Read the changes | What's new | `mark` |
 | Load a newer version | Reload for version... | `mark`, on both sides |
 | Delete or clear | Reset game, Clear | `bin` |
@@ -94,4 +95,6 @@ The same action always has the same words, icon and style.
 | XP | What fills the level bar | energy, experience |
 | health | What a mage loses when hit | HP, life |
 | lives | How many times a mage can fall in a round of a duel | health |
+| Rage | The levels after Master on a map, Rage 1 and up | endless, prestige |
+| daily challenge | The match or duel of the day | quest, mission |
 | device | What the player holds | phone, except for "phone on its side" |

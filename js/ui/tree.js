@@ -28,8 +28,9 @@ function twoLines(name) {
   return cuts.sort((a, b) => longest(a) - longest(b))[0] || words;
 }
 
-/** selected: a spell or an ultimate's four picks. seen: the spells already completed in matches. */
-export function tree(selected, seen) {
+/** selected: a spell or an ultimate's four picks. seen: the spells already completed in matches.
+    medal gives the step of each spell, for the tree of the spells you won with, which has nothing to tap. */
+export function tree(selected, seen, medal) {
   const on = k => selected.startsWith(k);
   // The chosen path goes last, so it is drawn over the others
   const lines = keys
@@ -49,7 +50,7 @@ export function tree(selected, seen) {
       words = name ? twoLines(name) : [],
       tx = x + r + 3;
     return (
-      `<g class="${e}${on(k) ? ' on' : ''}" data-k="${k}" role="button" tabindex="0" aria-pressed="${on(k)}" aria-label="${name || [...k].map(c => EL[c]).join(', ')}">` +
+      `<g class="${e}${on(k) ? ' on' : ''}${name && medal?.(k) ? ` step${medal(k)}` : ''}" ${medal ? 'role="img"' : `data-k="${k}" role="button" tabindex="0" aria-pressed="${on(k)}"`} aria-label="${name || [...k].map(c => EL[c]).join(', ')}">` +
       (name
         ? `<rect x="${x - r}" y="${y - ROW / 2}" width="${WIDE - 45 + r}" height="${ROW}"/>`
         : `<rect x="${x - 20}" y="${y - 20}" width="${k.length === 1 ? WIDE : 40}" height="40"/>`) +

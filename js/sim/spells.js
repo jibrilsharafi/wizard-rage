@@ -2,6 +2,7 @@
 import { aim } from './aim.js';
 import { hitWall } from './arena.js';
 import { breakRocks, hurt, safe, status } from './combat.js';
+import { LAW, law } from './laws.js';
 import { H, rnd } from './math.js';
 import { petGuards } from './pets.js';
 import { pw, spell } from './rules.js';
@@ -10,7 +11,7 @@ import { TUNE } from './tuning.js';
 export function cast(w, m, device) {
   const s = spell(m.picks, m.up),
     [ax, az] = aim(w, m, device);
-  m.cd = s.cd * (1 - Math.min(0.35, 0.03 * m.heat * pw(m)));
+  m.cd = s.cd * (law(w, 'quick') ? 1 - LAW.quick : 1) * (1 - Math.min(0.35, 0.03 * m.heat * pw(m)));
   w.shots.push({
     id: w.nid++,
     own: m.id,

@@ -157,62 +157,62 @@
   color: var(--dim);
   text-align: center;
 }
-#all {
+:is(#all, .tree) {
   max-width: 560px;
   margin: 8px auto 0;
 }
-#all svg {
+:is(#all, .tree) svg {
   display: block;
   width: 100%;
 }
-#all path {
+:is(#all, .tree) path {
   fill: none;
   stroke: var(--c);
   stroke-width: 2;
   opacity: 0.4;
 }
-#all path.on {
+:is(#all, .tree) path.on {
   stroke-width: 5;
   opacity: 1;
 }
-#all g {
+:is(#all, .tree) g {
   cursor: pointer;
   outline: none;
 }
-#all rect {
+:is(#all, .tree) rect {
   fill: transparent;
 }
-#all circle {
+:is(#all, .tree) circle {
   fill: var(--sky);
   stroke: var(--c);
   stroke-width: 2;
 }
-#all use {
+:is(#all, .tree) use {
   fill: var(--c);
 }
-#all .on circle {
+:is(#all, .tree) .on circle {
   fill: var(--c);
   stroke: var(--ink);
 }
-#all .on use {
+:is(#all, .tree) .on use {
   fill: #14110c;
 }
-#all text {
+:is(#all, .tree) text {
   fill: var(--ink);
   font-size: 13.5px;
   font-weight: 500;
 }
-#all .big {
+:is(#all, .tree) .big {
   font-size: 20px;
   font-weight: 800;
 }
-#all .on text {
+:is(#all, .tree) .on text {
   font-weight: 800;
 }
-#all .seen {
+:is(#all, .tree) .seen {
   fill: var(--gold);
 }
-#all g:focus-visible circle {
+:is(#all, .tree) g:focus-visible circle {
   stroke: var(--gold);
   stroke-width: 4;
 }

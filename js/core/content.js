@@ -134,6 +134,28 @@ export const MAPS = SIM.ARENA.map(a => t(a.name));
 /** What to expect on each map, by map number. */
 export const MAP_NOTE = [t('Fire, snow and canyon'), t('Maze of walls'), t('Lava rivers'), t('Rings of hedge'), t('Slippery ice')];
 export const SKILL = [t('Easy'), t('Normal'), t('Hard'), t('Master')];
+/** "Hard", or "Rage 3" for the levels after Master. */
+export const levelName = (skill, rage) => (rage ? t('Rage {n}', { n: rage }) : SKILL[skill]);
+
+/** The extra rules of the Rage levels and of the daily challenge, by their name in js/sim/laws.js. */
+export const LAWS = {
+  storm: ['cloud', t('The storm closes faster')],
+  hearts: ['hp', t('Half the hearts')],
+  crystal: ['gem', t('More rocks that explode')],
+  power: ['dmg', t('Spells hit harder')],
+  lava: ['F', t('More lava')],
+  crowd: ['friends', t('More mages')],
+  boom: ['skull', t('Fallen mages explode')],
+  bite: ['cloud', t('The storm hurts more')],
+  ult: ['rate', t('Ultimates come back in half the time')],
+  frail: ['hp', t('Everyone starts with less health')],
+  swift: ['move', t('Everyone walks faster')],
+  quick: ['rate', t('Spells come back faster')],
+  feast: ['gem', t('Twice the crystals')],
+  ready: ['check', t('Everyone starts with a complete spell')],
+};
+/** "Spells hit harder ×2" */
+export const lawText = (kind, n = 1) => `${LAWS[kind][1]}${n > 1 ? ` ×${n}` : ''}`;
 
 /* Looks for your own mage. Saves keep the position in these lists, so only add at the end.
    The shapes of hats and beards are in js/render/gear.js. */

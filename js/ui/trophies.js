@@ -6,9 +6,11 @@ import { number } from '../core/place.js';
 import { save, store } from '../core/save.js';
 import { TROPHY_TEXT } from '../core/trophy-content.js';
 import { trophyIcon } from '../core/trophy-icons.js';
+import { mastered, mastery, SPELLS } from '../core/mastery.js';
 import { award, reached, TROPHIES, won } from '../core/trophies.js';
 import { prizes } from '../core/unlocks.js';
 import { history } from './history.js';
+import { tree } from './tree.js';
 
 const TIERS = { bronze: t('Bronze'), silver: t('Silver'), gold: t('Gold') };
 const NEXT = 3; // how many of the closest ones to show first
@@ -57,6 +59,13 @@ function trophies() {
   );
 }
 
+/** The spells you won with, on the same tree as in the guide. */
+const spells = () =>
+  `<div class="complete"><b>${mastered()}</b><span>${t('of {all} spells won with', { all: SPELLS.length })}</span><div class="far"><i style="width:${(mastered() / SPELLS.length) * 100}%"></i></div></div>
+<p class="note">${t('Win a match with a spell to light it up. A win on Hard makes it silver, one on Master makes it gold.')}</p>
+<div class="medals">${[t('Any win'), t('Hard'), t('Master')].map((name, i) => `<span class="step${i + 1}"><i></i>${name} <b>${mastered(i + 1)}</b></span>`).join('')}</div>
+<div class="tree won-with">${tree('', [], mastery)}</div>`;
+
 /** One line for each trophy just won, for the last screen of a match. */
 export const trophyLines = got =>
   got
@@ -75,7 +84,7 @@ export function drawTrophyButton() {
 
 function draw(tab) {
   for (const b of $('runTabs').children) b.setAttribute('aria-pressed', b.dataset.tab === tab);
-  $('runsBody').innerHTML = tab === 'trophies' ? trophies() : history();
+  $('runsBody').innerHTML = { trophies, spells, matches: history }[tab]();
   $('runs').scrollTop = 0;
 }
 

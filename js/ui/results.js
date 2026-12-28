@@ -2,18 +2,21 @@
 import { label } from '../core/label.js';
 import * as SIM from '../sim/index.js';
 import { beep } from '../core/audio.js';
-import { MAPS, SKILL, upIcon, upName } from '../core/content.js';
+import { levelName, MAPS, SKILL, upIcon, upName } from '../core/content.js';
 import { $, face, ic, show } from '../core/dom.js';
 import { t } from '../core/lang.js';
 import { crowd, humansIn, ordinal } from '../core/place.js';
 import { deathLine, winLine } from '../core/quips.js';
-import { recordWin } from '../core/progress.js';
+import { mastered, recordSpell, SPELLS } from '../core/mastery.js';
+import { MASTER, recordWin } from '../core/progress.js';
 import { shareText } from '../core/share.js';
-import { save } from '../core/save.js';
+import { resultOf } from '../core/daily.js';
+import { save, store } from '../core/save.js';
 import { death, hits, me, net, setEnded, w, watchNext } from '../core/state.js';
 import { renderLobby, setLobKey } from '../net/lobby.js';
 import { settle } from '../core/tally.js';
-import { demo } from './flow.js';
+import { dailyText, settleDaily } from './daily.js';
+import { again, demo } from './flow.js';
 import { spellName } from './hud.js';
 import { drop } from './input.js';
 import { drawTrophyButton, trophyLines } from './trophies.js';
@@ -43,10 +46,13 @@ function addRun(p, T, by) {
       mp: w.map,
       sk: net ? -1 : w.skill,
       ...(w.custom ? { custom: w.custom.name } : {}),
+      ...(w.rage ? { rage: w.rage } : {}),
+      ...(w.daily ? { daily: w.daily } : {}),
       by,
     },
     ...save.runs,
   ].slice(0, 60);
+  settleDaily(w, p, T);
   p.got = settle(w, p);
   drawTrophyButton();
   return first
@@ -94,6 +100,7 @@ function unlocks(got) {
   return [
     got.map !== null && t('{map} is open.', { map: MAPS[got.map] }),
     got.skill !== null && t('{skill} is open on {map}.', { skill: SKILL[got.skill], map: MAPS[w.map] }),
+    got.rage !== null && t('{skill} is open on {map}.', { skill: levelName(MASTER, got.rage), map: MAPS[w.map] }),
     got.custom && t('You can build your own arena, it is after the last map.'),
   ]
     .filter(Boolean)
@@ -101,11 +108,34 @@ function unlocks(got) {
     .join('');
 }
 
-const drawGo = id => (net ? face($(id), 'arrow', t('Back to lobby')) : face($(id), 'house', t('Home')));
+/** Which medal a spell has after this win. */
+const spellLine = got =>
+  got
+    ? `<p class="opened step${got.step}">${ic('cup')}${
+        got.step < 2
+          ? t('First win with {spell}. {n} of {all} spells.', { spell: t(SIM.NAMES[got.spell]), n: mastered(), all: SPELLS.length })
+          : t('First win with {spell} on {skill}.', { spell: t(SIM.NAMES[got.spell]), skill: SKILL[got.step] })
+      }</p>`
+    : '';
+
+/** Play again, or the harder match that this win has opened. The next click plays it. */
+function drawAgain(id, got) {
+  $(id).hidden = !!net || !!w.practice;
+  const harder = got && (got.rage ? levelName(MASTER, got.rage) : got.skill !== null && SKILL[got.skill]);
+  if (harder) {
+    if (got.rage) save.rageLevel = got.rage;
+    else save.skill = got.skill;
+    store();
+  }
+  face($(id), 'start', harder ? t('Try {skill}', { skill: harder }) : t('Play again'));
+}
+
+const drawGo = id => ($(id).className = net || w.practice ? 'big' : 'plain') && (net ? face($(id), 'arrow', t('Back to lobby')) : face($(id), 'house', t('Home')));
 
 function drawShare(id, p, T) {
   $(id).hidden = !!w.practice;
-  const text = shareText(w, p, T, !!net);
+  const daily = w.daily && resultOf(w.daily),
+    text = daily ? dailyText(daily) : shareText(w, p, T, !!net);
   shareButton($(id), t('Share result'), () => ({ text }));
 }
 
@@ -152,6 +182,7 @@ export function showDeath() {
     li.append(n, b, d);
     ul.append(li);
   }
+  drawAgain('deadAgain');
   drawGo('deadGo');
   drawShare('deadShare', p, T);
   show('dead');
@@ -160,14 +191,17 @@ export function showDeath() {
 export function finishMatch() {
   const p = me(),
     won = p.place === 1;
-  let news = '';
+  let news = '',
+    got = null;
   if (won && !w.practice && !p.saved) {
     save.wins++;
-    if (!net && !w.custom) news = unlocks(recordWin(w.map, w.skill));
+    if (!net && !w.custom && !w.daily) news = unlocks((got = recordWin(w.map, w.skill, w.rage)));
+    news += spellLine(recordSpell(p.picks, net || w.custom ? 0 : w.skill));
   }
   $('endT').textContent = won ? t('You won!') : t('You placed {place}', { place: ordinal(p.place) });
   $('endJoke').textContent = won ? winLine() : '';
   $('endD').innerHTML = news + report(p, death ? death.at : w.t, won ? addRun(p, w.t, '') : '');
+  drawAgain('endAgain', got);
   drawGo('endGo');
   drawShare('endShare', p, death ? death.at : w.t);
   setEnded(true);
@@ -201,6 +235,7 @@ export function drawWatch() {
 
 export function initResults() {
   $('deadGo').onclick = $('endGo').onclick = goOn;
+  $('deadAgain').onclick = $('endAgain').onclick = again;
   $('deadEye').onclick = () => openWatch('dead');
   $('watchX').onclick = () => (w.over || watchFrom === 'lobby' ? goOn() : show('dead'));
   for (const b of $('watch').querySelectorAll('[data-watch]')) b.onclick = () => watchNext(+b.dataset.watch);

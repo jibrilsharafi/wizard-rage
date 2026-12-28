@@ -1,5 +1,6 @@
 // Arena shape, biomes, walls, path to the center and the storm ring.
 import { ARENA, WR } from './constants.js';
+import { closeTime } from './laws.js';
 import { H } from './math.js';
 
 export const inside = (w, x, z, g = 0) => {
@@ -140,6 +141,6 @@ export function clear(w, a, b, feet) {
 }
 
 export const ringAt = (w, t) => {
-  const { r0, wait, close, duel } = ARENA[w.map];
-  return Math.max(duel ? 0 : 1, r0 - (Math.max(0, t - wait) * r0) / close);
+  const { r0, wait, duel } = ARENA[w.map];
+  return Math.max(duel ? 0 : 1, r0 - (Math.max(0, t - wait) * r0) / closeTime(w));
 };

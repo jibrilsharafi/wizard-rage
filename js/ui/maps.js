@@ -1,6 +1,6 @@
 // Map carousel and difficulty ladder, shared by the home screen and the lobby.
 import * as SIM from '../sim/index.js';
-import { MAPS, MAP_NOTE, SKILL } from '../core/content.js';
+import { lawText, levelName, MAPS, MAP_NOTE, SKILL } from '../core/content.js';
 import { $, esc, ic } from '../core/dom.js';
 import { t } from '../core/lang.js';
 import {
@@ -10,7 +10,9 @@ import {
   mapUnlocked,
   MASTER,
   ownChosen,
+  rageLimit,
   selectedMap,
+  selectedRage,
   selectedSkill,
   skillLimit,
 } from '../core/progress.js';
@@ -20,7 +22,8 @@ import { pickArena } from '../net/lobby.js';
 import { buildWorld } from '../render/world.js';
 import { arena, myArena, tileLook } from './custom.js';
 import { duelSkill } from './duel.js';
-import { duelMode } from './modes.js';
+import { openLadder } from './ladder.js';
+import { dailyMode, duelMode } from './modes.js';
 
 const OWN = 'own'; // the last card, the arena you draw
 const ORDER = [...SIM.BY_SIZE, OWN];
@@ -198,6 +201,9 @@ const usesCustom = d => {
 /** The difficulty of the bot you duel: every one is open. */
 const forDuel = d => duelMode() && !!d.closest('#home');
 
+/** The daily challenge has its own card, with everything already chosen. */
+const forDaily = d => dailyMode() && !!d.closest('#home');
+
 const onOwn = d => ORDER[reelOf(d.closest('.screen').id).at] === OWN;
 
 function hint(d, custom, locked) {
@@ -209,7 +215,7 @@ function hint(d, custom, locked) {
     limit = skillLimit(map);
   if (net) return t('Only solo wins open new maps and difficulties.');
   if (limit < MASTER) return t('Win on {skill} here to open {next}.', { skill: SKILL[limit], next: SKILL[limit + 1] });
-  if (!customUnlocked()) return t('Win on Master to build your own arena.');
+  if (beaten(map) < MASTER) return t('Win on {skill} here to open {next}.', { skill: SKILL[MASTER], next: levelName(MASTER, 1) });
   return beaten(map) === MASTER ? t('You mastered {map}.', { map: MAPS[map] }) : '';
 }
 
@@ -221,20 +227,34 @@ export function drawSkills() {
       map = selectedMap(),
       now = duel ? duelSkill() : custom ? customSkill() : selectedSkill(),
       limit = duel || custom ? MASTER : locked ? -1 : skillLimit(map);
-    d.hidden = isGuest();
+    d.hidden = isGuest() || forDaily(d);
     d.innerHTML = SKILL.map((name, k) => {
       const open = k <= limit,
         won = !duel && !custom && !locked && k <= beaten(map);
       return `<button data-k="${k}" aria-pressed="${!locked && k === now}" ${open ? '' : 'disabled'}>${open ? (won ? ic('check') : '') : ic('lock')}${name}</button>`;
     }).join('');
+    // After Master the ladder goes on, on the home screen only
+    const top = d.closest('#home') && !duel && !custom && !locked ? rageLimit(map) : 0,
+      rage = top ? selectedRage() : 0;
+    d.classList.toggle('five', !!top);
+    if (top) {
+      if (rage) d.children[MASTER].setAttribute('aria-pressed', false);
+      d.insertAdjacentHTML('beforeend', `<button data-k="rage" aria-pressed="${!!rage}">${levelName(MASTER, rage || top)}</button>`);
+    }
     const line = d.nextElementSibling;
-    if (line?.classList.contains('hint')) line.textContent = hint(d, custom, locked);
+    if (!line?.classList.contains('hint')) continue;
+    line.hidden = forDaily(d);
+    if (rage) {
+      const rule = SIM.rageRule(rage);
+      line.innerHTML = `<button class="more-rules">${lawText(rule, SIM.rageLaws(rage)[rule])} <u>${t('All rules')}</u></button>`;
+    } else line.textContent = hint(d, custom, locked);
   }
   const locked = onLocked('home') || (ownChosen() && ORDER[reelOf('home').at] === OWN && !myArena());
   for (const b of $('first').children) b.disabled = locked;
 }
 
 function drawTag() {
+  if (dailyMode()) return void ($('tag').textContent = t('One challenge a day, the same for everyone.'));
   if (duelMode()) return void ($('tag').textContent = t('Two mages, one ring. You cast where you walk.'));
   const { mages } = ownChosen() ? arena() : SIM.ARENA[selectedMap()];
   $('tag').textContent = t('{n} mages, one storm. You cast where you walk.', { n: mages });
@@ -252,8 +272,17 @@ export function drawMaps() {
 export function initMaps() {
   document.querySelectorAll('.carousel').forEach(build);
   addEventListener('click', e => {
+    if (e.target.closest('.more-rules')) return openLadder();
     const b = e.target.closest('.skill button');
     if (!b || isGuest()) return;
+    if (b.dataset.k === 'rage') {
+      if (selectedRage()) return openLadder();
+      save.skill = MASTER;
+      save.rageLevel = rageLimit(selectedMap());
+      store();
+      return drawSkills();
+    }
+    save.rageLevel = 0;
     const row = b.parentElement,
       k = Number(b.dataset.k);
     save[forDuel(row) ? 'duelSkill' : usesCustom(row) ? 'customSkill' : 'skill'] = k;

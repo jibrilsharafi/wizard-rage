@@ -5,6 +5,17 @@ import { t } from './lang.js';
 
 export const CHANGES = [
   {
+    version: '1.3.0',
+    title: t('This one never ends.'),
+    notes: [
+      ['day', t('A daily challenge'), t('The same match or duel for everyone. Only your first try counts, so no pressure.')],
+      ['eye', t('Smarter bots'), t('They remember where you hid, know which fights they can win, and take cover.')],
+      ['rise', t('Rage, after Master'), t('Beat Master on a map to open its ladder. Each level adds a rule, without end.')],
+      ['cup', t('A medal for every spell'), t('Win with all 27: bronze for any win, silver on Hard, gold on Master.')],
+      ['start', t('Play again'), t('One tap after a match, or straight into the harder one you have just opened.')],
+    ],
+  },
+  {
     version: '1.2.2',
     title: t('Bring a friend in one tap.'),
     notes: [['share', t('Invites go straight in'), t('Share the link, and who opens it is in your game or duel. No code, no waiting.')]],

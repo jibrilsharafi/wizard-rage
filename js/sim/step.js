@@ -4,6 +4,7 @@ import { botPick, think } from './bots.js';
 import { hurt, safe, status } from './combat.js';
 import { ARENA, TURN, WR, TIMES } from './constants.js';
 import { comeBack } from './duel.js';
+import { LAW, law, speedOf } from './laws.js';
 import { TUNE } from './tuning.js';
 import { H, rnd } from './math.js';
 import { areasNear, keep, rocksNear } from './near.js';
@@ -41,6 +42,7 @@ export function walk(w, m, i, dt) {
   m.hid = (on === 'bush' && m.cd < 0.8) || m.mist > 0;
   const sp =
       4.7 *
+      speedOf(w) *
       (1 + (m.up.move || 0) * TUNE.up.move) *
       (m.slow > 0 ? (er > 1 ? 0.85 : 0.65) : 1) *
       (1 + 0.035 * fl * pw(m)) *
@@ -212,7 +214,7 @@ export function step(w, inputs, dt) {
       m.st = (m.st || 0) + dt;
       if (m.st > 0.5) {
         m.st = 0;
-        hurt(w, m, 8 + w.t * 0.06, -1);
+        hurt(w, m, (8 + w.t * 0.06) * (1 + LAW.bite * law(w, 'bite')), -1);
       }
     }
     if (!m.alive || m.dummy) continue;
@@ -291,14 +293,16 @@ export function step(w, inputs, dt) {
       }
     } else if (!a.length) s.p = Math.max(0, s.p - dt * 0.4);
   }
-  const share = w.mages.length / 70; // more mages, more to pick up
-  if (!w.duel && w.hearts.length < Math.min(36, w.ring * w.ring * 0.0065) && rnd(w) < dt * 0.7 * share) heart(w);
+  const share = w.mages.length / 70, // more mages, more to pick up
+    fewer = LAW.hearts ** law(w, 'hearts'),
+    feast = law(w, 'feast') ? LAW.feast : 1;
+  if (!w.duel && w.hearts.length < Math.min(36, w.ring * w.ring * 0.0065) * fewer && rnd(w) < dt * 0.7 * share * fewer) heart(w);
   if (!w.practice) {
     w.hearts = keep(w.hearts, h => H(h.x, h.z) < w.ring + 1);
     w.gems = keep(w.gems, g => H(g.x, g.z) < w.ring + 1);
     w.rocks = keep(w.rocks, o => H(o.x, o.z) < w.ring + 45);
   }
-  if (!w.duel && w.gems.length < Math.min(330, w.ring * w.ring * 0.055) && rnd(w) < dt * 7 * share) gem(w);
+  if (!w.duel && w.gems.length < Math.min(330, w.ring * w.ring * 0.055 * feast) && rnd(w) < dt * 7 * share * feast) gem(w);
   if (!w.practice && !w.over) {
     const a = w.mages.filter(m => (w.duel ? m.lives > 0 : m.alive));
     if (a.length <= 1) {

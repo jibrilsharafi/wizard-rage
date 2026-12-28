@@ -1,14 +1,16 @@
 // Starts the demo, a match or a practice.
 import * as SIM from '../sim/index.js';
+import { lawText, levelName } from '../core/content.js';
 import { show } from '../core/dom.js';
 import { t } from '../core/lang.js';
-import { customSkill, ownChosen, selectedMap, selectedSkill } from '../core/progress.js';
+import { customSkill, MASTER, ownChosen, selectedMap, selectedRage, selectedSkill } from '../core/progress.js';
 import { save, store } from '../core/save.js';
-import { floats, fresh, me, seed, setMeId, setMode, setSeed, setWait, setWorld } from '../core/state.js';
+import { floats, fresh, me, mode, seed, setMeId, setMode, setSeed, setWait, setWorld, w } from '../core/state.js';
 import { leaveNet } from '../net/lobby.js';
 import { buildWorld } from '../render/world.js';
 import { hud } from './hud.js';
 import { arena, myArena } from './custom.js';
+import { drawDaily, playDaily, settleDaily, twistText } from './daily.js';
 import { endDuel } from './duel.js';
 import { drop, walkTip } from './input.js';
 import { drawMaps } from './maps.js';
@@ -18,6 +20,7 @@ import { beforeMatch } from './tutorial.js';
 import { start, toast, trio } from './widgets.js';
 
 export function demo() {
+  if (mode === 'match') settleDaily(w, me(), w.t); // leaving the challenge of the day is a result too
   store(); // what you picked up counts, even when you leave before the end
   endDuel();
   leaveNet();
@@ -25,34 +28,56 @@ export function demo() {
   setMode('demo');
   setWorld(SIM.create({ seed: setSeed(seed + 1), map: selectedMap(), custom: ownChosen() ? arena() : null }));
   drawMaps();
+  drawDaily();
   buildWorld();
   show('home');
 }
 
 function startMatch(element) {
-  const custom = ownChosen() ? myArena() : null;
-  leaveNet();
-  setMeId(0);
-  fresh();
-  setMode('match');
-  setWait(0);
-  setWorld(
-    SIM.create({
-      seed: setSeed(seed + 1),
+  const custom = ownChosen() ? myArena() : null,
+    rage = custom ? 0 : selectedRage();
+  begin(
+    {
       player: element,
       map: selectedMap(),
       skill: custom ? customSkill() : selectedSkill(),
       custom,
       pets: [myPet()],
-    }),
+      laws: SIM.rageLaws(rage),
+    },
+    rage ? { rage } : {},
   );
+  if (!rage) return toast(walkTip());
+  const rule = SIM.rageRule(rage); // the newest one, the others are in the menu of the match
+  toast(`${levelName(MASTER, rage)}: ${lawText(rule, w.laws[rule])}`, 3);
+}
+
+/** The match of the daily challenge, with its element and its pet. */
+export function startDaily(c) {
+  begin({ seed: c.seed, player: c.element, map: c.map, skill: c.skill, pets: [c.pet], laws: c.laws }, { daily: c.n });
+  toast(twistText(c), 4);
+}
+
+/** The same choices once more. After a win that opened something harder, that one. */
+export function again() {
+  if (w.daily) playDaily();
+  else startMatch(me().picks[0]);
+}
+
+/** A solo match. about is what the world has to remember: the Rage level, or the day of the challenge. */
+function begin(match, about) {
+  leaveNet();
+  setMeId(0);
+  fresh();
+  setMode('match');
+  setWait(0);
+  setWorld(Object.assign(SIM.create({ seed: setSeed(seed + 1), ...match }), about));
   if (save.nick) me().name = save.nick;
   floats.length = 0;
   drop();
   buildWorld();
   show('hud');
   hud(true);
-  toast(walkTip());
   played();
 }
 

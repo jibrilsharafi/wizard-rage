@@ -204,7 +204,7 @@ const world = () => {
         fact('', t('Jump pads'), t('Throw you far. Nothing hits you in the air.')),
       ]),
     ) +
-    card(t('Bots'), `<p>${t('They have your body, your speed and your spells. Difficulty only makes them think better.')}</p>`)
+    card(t('Bots'), `<p>${t('They have your body, your speed and your spells. Difficulty only makes them think better.')}</p><p>${t('Win on Master on a map to open Rage there: levels that add one rule each, and never end.')}</p>`)
   );
 };
 

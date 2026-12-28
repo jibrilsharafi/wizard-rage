@@ -87,3 +87,9 @@
 - Why: The Duel button mixed two questions, what to play and against whom.
 - Instead of: Moving Duel inside Play online, which would hide the duel against a bot.
 - When: 26 Dec 2026, version 1.2.1
+
+### Daily is the third choice of the switch
+- Decided: The switch on the home has "Battle royale", "Duel" and "Daily". A dot shows that today's challenge is still to play. Its card has the map, the rules, the week and the days in a row.
+- Why: It is a third answer to the same question, what to play.
+- Instead of: A button of its own on the home, which has no room left on a small phone.
+- When: 28 Dec 2026, version 1.3.0

@@ -135,3 +135,14 @@
 - Decided: There are no friends to add, only links to share.
 - Why: Without a server a friend can be seen only while they have the game open, nobody can be told that you are waiting, and the list goes away with the data of the browser. A link in a chat does it better.
 - When: 26 Dec 2026
+
+### A picture for the link
+- Decided: A link to the game shows a picture and two lines in chats and on social networks. The picture is `img/share.jpg`, published next to the page.
+- Why: A bare link looks like nothing, and this is how most people meet the game.
+- When: 28 Dec 2026, version 1.3.0
+
+### Ideas and bugs go to GitHub
+- Decided: Settings has a button to report a bug or share an idea, which opens the issues of the project.
+- Why: The link was only in the readme, which players never see.
+- Instead of: A form of our own, which needs a server.
+- When: 28 Dec 2026, version 1.3.0

@@ -26,7 +26,11 @@ You cast where you walk. Three elements, in the order you pick them, make one of
 | **Labyrinth** | **Wildlands** | **Your own arena** |
 | <img src="img/maps/1.webp" alt="Labyrinth from above" width="280"><br>Maze of walls | <img src="img/maps/0.webp" alt="Wildlands from above" width="280"><br>Fire, snow and canyon | <img src="docs/your-arena.webp" alt="An arena drawn by a player" width="280"><br>Beat Master, then draw it |
 
-Win to open the next map and a harder difficulty, from Easy to Master.
+Win to open the next map and a harder difficulty, from Easy to Master. Then comes **Rage**: every level adds a rule, such as faster storms, more lava or mages that explode when they fall. It never ends.
+
+## Come back tomorrow
+
+The **daily challenge** is one match or duel a day, the same for everyone, and only your first try counts. Share your squares and keep your days in a row. Win with each of the 27 spells to give all of them a gold medal.
 
 ## Make your mage, pick a pet
 

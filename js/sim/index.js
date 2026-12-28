@@ -8,6 +8,7 @@ export { create } from './worldgen.js';
 export { cardsLeft, createDuel, dealBot, DUEL_WINS, legalHand, newSeries, randomHand, scoreRound } from './duel.js';
 export { TIMES } from './constants.js';
 export { PET, cleanPet, nearestFoe } from './pets.js';
+export { cleanLaws, crowdOf, LAW, law, RAGE_RULES, rageLaws, rageRule } from './laws.js';
 export { fall } from './combat.js';
 export { aim } from './aim.js';
 export { step, walk } from './step.js';

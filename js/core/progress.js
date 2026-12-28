@@ -39,15 +39,26 @@ export const selectedSkill = () => Math.min(isSkill(save.skill) ? save.skill : 0
 export const ownChosen = () => !!save.playOwn && customUnlocked();
 export const customSkill = () => (isSkill(save.customSkill) ? save.customSkill : 1);
 
-/** Counts a solo win and returns what it opened: { skill, map, custom }. */
-export function recordWin(map, skill) {
+/* ---- Rage, the levels after Master: every map has its own, and they never end ---- */
+/** The highest Rage level won on a map, 0 before the first. */
+export const rageWon = map => (Number.isInteger(save.rage?.[map]) && save.rage[map] > 0 ? save.rage[map] : 0);
+/** The highest Rage level open on a map, 0 while Master has not been beaten there. */
+export const rageLimit = map => (save.rageUnlocked || beaten(map) === MASTER ? rageWon(map) + 1 : 0);
+/** The level you play now, 0 for a match without extra rules. */
+export const selectedRage = () =>
+  selectedSkill() === MASTER && Number.isInteger(save.rageLevel) ? Math.max(0, Math.min(save.rageLevel, rageLimit(selectedMap()))) : 0;
+
+/** Counts a solo win and returns what it opened: { skill, map, custom, rage }. rage is the next level, when it is new. */
+export function recordWin(map, skill, level = 0) {
   const next = BY_SIZE[rank(map) + 1],
-    before = { skill: skillLimit(map), next: next === undefined || mapUnlocked(next), custom: customUnlocked() };
+    before = { skill: skillLimit(map), next: next === undefined || mapUnlocked(next), custom: customUnlocked(), rage: rageLimit(map) };
   note(map, skill);
+  if (level > rageWon(map)) save.rage = { ...save.rage, [map]: level };
   return {
     skill: skillLimit(map) > before.skill ? skillLimit(map) : null,
     map: before.next ? null : next,
     custom: customUnlocked() && !before.custom,
+    rage: rageLimit(map) > before.rage ? rageLimit(map) : null,
   };
 }
 

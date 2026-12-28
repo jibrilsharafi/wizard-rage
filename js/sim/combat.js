@@ -1,5 +1,6 @@
 // Damage, status effects, reactions and breaking rocks.
 import { TIMES } from './constants.js';
+import { LAW, law } from './laws.js';
 import { H, rnd } from './math.js';
 import { keep } from './near.js';
 import { TUNE } from './tuning.js';
@@ -36,7 +37,7 @@ export function hurt(w, m, d, by, dot) {
   const src = w.mages[by],
     foe = src && src !== m;
   if (foe) {
-    d *= pure(src.picks) * (1 + TUNE.style.heat * src.heat * pw(src));
+    d *= pure(src.picks) * (1 + TUNE.style.heat * src.heat * pw(src)) * (1 + LAW.power * law(w, 'power'));
     if (w.duel) d *= duelDamage(src);
     if (cnt(src, 'W') > 1 && (m.slow > 0 || m.frz > 0)) d *= 1.2;
     src.dealt += Math.min(d, m.hp);
@@ -96,6 +97,8 @@ export function fall(w, m, by) {
     return;
   }
   m.alive = false;
+  if (law(w, 'boom'))
+    w.zones.push({ t: 's', k: 'blast', el: 'F', own: m.id, x: m.x, z: m.z, r: 4, d: 0.7, d0: 0.7, dmg: 60, kn: 9 });
   m.place = w.mages.filter(q => q.alive).length + 1;
   if (w.duel) {
     m.lives = by === -2 ? 0 : m.lives - 1;

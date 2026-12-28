@@ -133,9 +133,18 @@
 #end .low {
   margin: auto;
 }
-#dead .row {
-  grid-template-columns: 1fr 1fr;
+:is(#dead, #end) .row {
+  grid-auto-flow: column;
+  grid-template-columns: none;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: 0 0 8px;
+}
+:is(#dead, #end) .row button {
+  min-height: 54px;
   margin: 0;
+  padding: 8px;
+  font-size: 18px;
 }
 #watch {
   justify-content: flex-end;
@@ -199,6 +208,15 @@
   }
   #dead #deadL:empty {
     display: none;
+  }
+  :is(#dead, #end) .low > .row {
+    flex: 2 1 56%;
+    position: sticky;
+    bottom: 0;
+    margin: 0;
+  }
+  :is(#dead, #end) .row button {
+    min-height: 48px;
   }
   :is(#dead, #end) .low > button {
     flex: 1 1 28%;

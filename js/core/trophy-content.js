@@ -40,6 +40,9 @@ export const TROPHY_TEXT = {
   hearts: [t('Ate it off the floor'), t('Pick up 50 hearts in all.')],
   walk: [t('Could have taken the bus'), t('Walk 42,195 meters in all, the length of a marathon.')],
   manual: [t('Nobody will believe you'), t('Open the Guide.')],
+  streak7: [t('A healthy routine'), t('Play the daily challenge 7 days in a row.')],
+  grimoire: [t('Well read, badly behaved'), t('Win a match with each of the 27 spells.')],
+  rage5: [t('Anger management dropout'), t('Win on Rage 5.')],
   friend: [t('Team building exercise'), t('Finish a match with a friend.')],
   platinum: [t('Nothing left to rage about'), t('Win all the other trophies.')],
 };

@@ -6,7 +6,9 @@ import {
   customUnlocked,
   importWins,
   mapUnlocked,
+  rageLimit,
   recordWin,
+  selectedRage,
   selectedMap,
   selectedSkill,
   skillLimit,
@@ -32,14 +34,14 @@ test('a new player starts on Easy, on the first map only', () => {
 });
 
 test('each difficulty opens by beating the one before it, on that map', () => {
-  assert.deepEqual(recordWin(first, 0), { skill: 1, map: second, custom: false });
+  assert.deepEqual(recordWin(first, 0), { skill: 1, map: second, custom: false, rage: null });
   assert.equal(skillLimit(first), 1);
   assert.equal(skillLimit(second), 0, 'the next map starts again from Easy');
   assert.equal(skillUnlocked(second, 1), false);
   assert.equal(skillUnlocked(third, 0), false, 'a locked map has nothing open');
-  assert.deepEqual(recordWin(first, 1), { skill: 2, map: null, custom: false });
-  assert.deepEqual(recordWin(first, 2), { skill: 3, map: null, custom: false });
-  assert.deepEqual(recordWin(first, 3), { skill: null, map: null, custom: true });
+  assert.deepEqual(recordWin(first, 1), { skill: 2, map: null, custom: false, rage: null });
+  assert.deepEqual(recordWin(first, 2), { skill: 3, map: null, custom: false, rage: null });
+  assert.deepEqual(recordWin(first, 3), { skill: null, map: null, custom: true, rage: 1 });
   assert.equal(customUnlocked(), true);
   assert.equal(skillLimit(second), 0);
   assert.equal(mapUnlocked(third), false);
@@ -48,7 +50,7 @@ test('each difficulty opens by beating the one before it, on that map', () => {
 test('winning again on an easier difficulty takes nothing away and opens nothing', () => {
   recordWin(first, 0);
   recordWin(first, 1);
-  assert.deepEqual(recordWin(first, 0), { skill: null, map: null, custom: false });
+  assert.deepEqual(recordWin(first, 0), { skill: null, map: null, custom: false, rage: null });
   assert.equal(beaten(first), 1);
 });
 
@@ -102,4 +104,20 @@ test('ten quick taps on Rage open everything, slow ones never do', () => {
   assert.equal(tapRage(203800), true); // ten more go back to what was won
   assert.equal(customUnlocked(), false);
   assert.deepEqual(BY_SIZE.map(mapUnlocked), before);
+});
+
+test('Rage opens with Master on a map, one level after the other, without end', () => {
+  assert.equal(rageLimit(first), 0);
+  save.rageLevel = 4;
+  assert.equal(selectedRage(), 0);
+  recordWin(first, 3);
+  save.skill = 3;
+  assert.equal(rageLimit(first), 1);
+  assert.equal(rageLimit(second), 0);
+  assert.equal(selectedRage(), 1, 'never past what is open');
+  assert.equal(recordWin(first, 3, 1).rage, 2);
+  assert.equal(recordWin(first, 3, 1).rage, null, 'the same level again opens nothing');
+  for (let i = 2; i < 40; i++) assert.equal(recordWin(first, 3, i).rage, i + 1);
+  save.skill = 2;
+  assert.equal(selectedRage(), 0, 'only after Master');
 });
