@@ -10,10 +10,10 @@ export const CHANGES = [
     notes: [
       ['day', t('A daily challenge'), t('The same match or duel for everyone. Only your first try counts, so no pressure.')],
       ['eye', t('Smarter bots'), t('They remember where you hid, know which fights they can win, and take cover.')],
+      ['rate', t('Mixes pay off'), t('With all three elements, each reaction heals you and reloads your spell.')],
       ['rise', t('Rage, after Master'), t('Beat Master on a map to open its ladder. Each level adds a rule, without end.')],
       ['cup', t('A medal for every spell'), t('Win with all 27: bronze for any win, silver on Hard, gold on Master.')],
       ['W', t('Stronger water and earth'), t('Waves leave one long stream that heals you more. Earth shields are much bigger.')],
-      ['start', t('Play again'), t('One tap after a match, or straight into the harder one you have just opened.')],
     ],
   },
   {

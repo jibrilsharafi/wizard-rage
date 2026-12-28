@@ -64,3 +64,18 @@ test('earth first and water third: the spell freezes, and the next stone shatter
   }
   assert.ok(frozen && shattered);
 });
+
+test('with all three elements a reaction heals and reloads, with two it does not', () => {
+  const after = picks => {
+    const w = field(picks);
+    Object.assign(w.mages[0], { cd: 1 });
+    Object.assign(w.mages[1], { x: 6, z: 0, burn: 2, dummy: true });
+    w.zones.push({ t: 's', k: 'nova', el: 'W', own: 0, x: 6, z: 0, r: 2, d: 0, d0: 1, dmg: 1, kn: 0 });
+    SIM.step(w, {}, 1 / 60);
+    return w.mages[0];
+  };
+  const all = after('EFW'),
+    two = after('EWW');
+  assert.ok(Math.abs(all.hp - two.hp - SIM.TUNE.react.heal) < 0.01);
+  assert.ok(all.cd < two.cd * (1.05 - SIM.TUNE.react.reload));
+});

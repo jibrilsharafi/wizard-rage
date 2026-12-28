@@ -183,7 +183,8 @@ export default {
   'Flow': 'Fluss',
   'Hit and run': 'Zuschlagen und weg',
   'Your own water heals you': 'Dein eigenes Wasser heilt dich',
-  '+{n} health per s, per water': '+{n} Leben pro s, je Wasser',
+  '+{n} health per s': '+{n} Leben pro s',
+  '+{n} for each more water': '+{n} für jedes weitere Wasser',
   '+3.5% speed per water': '+3,5% Tempo je Wasser',
   'Slowed and frozen enemies take more': 'Gebremste und gefrorene Gegner stecken mehr ein',
   '+20% damage': '+20% Schaden',
@@ -219,7 +220,11 @@ export default {
   'Magma': 'Magma',
   'Earth on a burning enemy.': 'Erde auf brennende Gegner.',
   'Leaves lava': 'Hinterlässt Lava',
-  '+60% if you own both elements': '+60%, wenn du beide Elemente hast',
+  '{n} if you own both elements': '{n}, wenn du beide Elemente hast',
+  'All three elements: each reaction heals {n} and reloads your spell by {p}%': 'Alle drei Elemente: Jede Reaktion heilt {n} und lädt deinen Zauber um {p}% auf',
+  'All three elements': 'Alle drei Elemente',
+  'Each reaction you cause pays you back.': 'Jede Reaktion, die du auslöst, zahlt sich aus.',
+  'Next spell {p}% sooner': 'Nächster Zauber {p}% früher',
 
   // Guide, upgrades and ultimates
   'You choose one of three, and every fourth choice is a new element. Tap a level to see its numbers.':
@@ -996,7 +1001,8 @@ export default {
   'Beat Master on a map to open its ladder. Each level adds a rule, without end.': 'Schlage Meister auf einer Karte, um ihre Leiter zu öffnen. Jede Stufe bringt eine Regel, ohne Ende.',
   'A medal for every spell': 'Eine Medaille für jeden Zauber',
   'Win with all 27: bronze for any win, silver on Hard, gold on Master.': 'Gewinne mit allen 27: Bronze für jeden Sieg, Silber auf Schwer, Gold auf Meister.',
-  'One tap after a match, or straight into the harder one you have just opened.': 'Ein Tipp nach dem Match, oder direkt ins schwerere, das du gerade geöffnet hast.',
+  'Mixes pay off': 'Mischen lohnt sich',
+  'With all three elements, each reaction heals you and reloads your spell.': 'Mit allen drei Elementen heilt dich jede Reaktion und lädt deinen Zauber auf.',
   'Walk along the stream your waves leave.': 'Lauf den Strom entlang, den deine Wellen hinterlassen.',
   '{n} speed in your water': '{n} Tempo in deinem Wasser',
   'Stronger water and earth': 'Wasser und Erde stärker',

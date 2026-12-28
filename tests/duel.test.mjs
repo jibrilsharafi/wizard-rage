@@ -106,7 +106,7 @@ test('the third fall loses the round, and so does leaving', () => {
   assert.deepEqual([w.over, w.winner], [true, 0]);
 });
 
-test('every spell has its own damage in a duel, and only there', () => {
+test('every spell has one damage in a duel and another in a match', () => {
   assert.deepEqual(Object.keys(SIM.TUNE.duel.spell).sort(), Object.keys(SIM.NAMES).sort());
   const hit = duel => {
     const w = SIM.createDuel({ seed: 1, hands: ['FFWF', 'FEWF'], humans: 2 });
@@ -115,7 +115,7 @@ test('every spell has its own damage in a duel, and only there', () => {
     hurt(w, w.mages[1], 10, 0);
     return w.ev.find(e => e.t === 'dmg').d;
   };
-  assert.ok(Math.abs(hit(true) / hit(false) - SIM.TUNE.duel.spell.FFW) < 1e-9);
+  assert.ok(Math.abs(hit(true) / hit(false) - SIM.TUNE.duel.spell.FFW / SIM.TUNE.spell.FFW) < 1e-9);
 });
 
 test('no element is a mistake', () => {

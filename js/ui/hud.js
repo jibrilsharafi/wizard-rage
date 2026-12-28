@@ -1,6 +1,6 @@
 // In-match buttons, level menu and upgrade values.
 import * as SIM from '../sim/index.js';
-import { lawText, levelName, MAPS, PERK, pureText, ROM, SAY, SAY_NAME, STEP, STY, ULTD, UPS, upIcon, upName } from '../core/content.js';
+import { lawText, levelName, MAPS, PERK, pureText, trioText, ROM, SAY, SAY_NAME, STEP, STY, ULTD, UPS, upIcon, upName } from '../core/content.js';
 import { $, esc, face, ic } from '../core/dom.js';
 import { decimals, t } from '../core/lang.js';
 import { me, net, w } from '../core/state.js';
@@ -73,6 +73,7 @@ export function hud(force) {
       )
       .join('') +
     (SIM.pure(p.picks) > 1 ? `<li>${ic(p.picks[0])}<span>${pureText(p.picks)}</span><span></span></li>` : '') +
+    (SIM.trio(p) ? `<li><svg class="i" aria-hidden="true"><use href="#rate"/></svg><span>${trioText()}</span><span></span></li>` : '') +
     Object.keys(UPS)
       .map(k => {
         const n = p.up[k] || 0;
@@ -86,7 +87,7 @@ function stat(p, o, n) {
   const s = SIM.spell(p.picks, { ...p.up, [o]: n }),
     q = 1 + n * SIM.TUNE.up[o];
   return {
-    dmg: [s.dmg * SIM.hitDamage(p.picks[0]) * SIM.pure(p.picks) * (w.duel ? SIM.duelDamage(p) : 1), 0, '{n}'],
+    dmg: [s.dmg * SIM.hitDamage(p.picks[0]) * SIM.pure(p.picks) * SIM.spellDamage(p.picks, w.duel), 0, '{n}'],
     rate: [s.cd, 2, '{n} s'],
     range: [s.range, 0, '{n} m'],
     size: [s.size * 100, 0, '{n}%'],
@@ -94,7 +95,7 @@ function stat(p, o, n) {
     hp: [p.max + (n - (p.up.hp || 0)) * 22, 0, '{n}'],
     style: {
       F: [SIM.TUNE.style.heat * 100 * q, 1, t('{n}% per hit')],
-      W: [SIM.TUNE.style.flow * SIM.cnt(p, 'W') * q, 0, t('{n} HP/s')],
+      W: [SIM.flow({ ...p, up: { style: n } }), 0, t('{n} HP/s')],
       E: [SIM.TUNE.style.shield * SIM.cnt(p, 'E') * q, 0, t('{n} shield')],
     }[SIM.main(p)],
   }[o];
@@ -107,6 +108,7 @@ const val = (p, o, n) => {
 export const change = (p, o, a, b) => `${decimals(stat(p, o, a)[0].toFixed(stat(p, o, a)[1]))} → ${val(p, o, b)}`;
 /** Opens 'menu' (the match and your choices), 'opts' (sound, leave) or 'says' (emojis); anything else closes them. */
 export const menu = id => {
+  if (id) $('tip').hidden = true;
   for (const [panel, button] of [
     ['menu', 'lv'],
     ['opts', 'gear'],

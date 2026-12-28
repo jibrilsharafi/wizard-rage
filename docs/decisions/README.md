@@ -227,6 +227,8 @@ The reasons are in the entry named after each one.
 - [One character for each element](spells.md#one-character-for-each-element)
 - [Styles, a reason to stay with one element](spells.md#styles-a-reason-to-stay-with-one-element)
 - [Reactions, a reason to mix](spells.md#reactions-a-reason-to-mix)
+- [Pure, two or three elements](spells.md#pure-two-or-three-elements)
+- [The fourth element is worth it](spells.md#the-fourth-element-is-worth-it)
 - [Ice stays long enough to shatter](spells.md#ice-stays-long-enough-to-shatter)
 - [Three equal elements hit harder](spells.md#three-equal-elements-hit-harder)
 - [Elements left as they are](spells.md#elements-left-as-they-are)

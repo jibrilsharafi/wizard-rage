@@ -1,6 +1,6 @@
 // Upgrade and element choices during a match.
 import * as SIM from '../sim/index.js';
-import { PERK, pureText, ROM, STEP, STY, ULTD, upIcon, upName } from '../core/content.js';
+import { PERK, pureText, trioText, ROM, STEP, STY, ULTD, upIcon, upName } from '../core/content.js';
 import { $, ic } from '../core/dom.js';
 import { t } from '../core/lang.js';
 import { save, store } from '../core/save.js';
@@ -46,7 +46,7 @@ function explain(i) {
     l = p.up[o] || 0;
   const pure = el && n === 2 && SIM.pure(p.picks + o) > 1;
   $('tip').innerHTML = el
-    ? `<b>${u ? t(SIM.ULT[u]) : STEP[n][o]}</b><br>${u ? ULTD[u] : STEP[n]['d' + o]}.<br>${STY[o]} ${ROM[SIM.cnt(p, o)]}: ${PERK[o][SIM.cnt(p, o)]}.${pure ? `<br>${pureText(p.picks + o)}.` : ''}${n === 2 ? `<br>${t('Completes {name}.', { name: t(SIM.NAMES[p.picks + o]) })}` : ''}`
+    ? `<b>${u ? t(SIM.ULT[u]) : STEP[n][o]}</b><br>${u ? ULTD[u] : STEP[n]['d' + o]}.<br>${STY[o]} ${ROM[SIM.cnt(p, o)]}: ${PERK[o][SIM.cnt(p, o)]}.${pure ? `<br>${pureText(p.picks + o)}.` : ''}${el && !SIM.trio(p) && SIM.trio({ picks: p.picks + o }) ? `<br>${trioText()}.` : ''}${n === 2 ? `<br>${t('Completes {name}.', { name: t(SIM.NAMES[p.picks + o]) })}` : ''}`
     : `<b>${t('{name}, level {n} of {max}', { name: upName(p, o)[0], n: l, max: SIM.MAXUP })}</b><br>${upName(p, o)[1]}.<br>${change(p, o, l, l + 1)}`;
   // Under the cards when they are at the top, over them when they are beside the thumb
   const box = $('pick').firstElementChild.getBoundingClientRect(),

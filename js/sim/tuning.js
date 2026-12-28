@@ -3,7 +3,10 @@ export const TUNE = {
   power: 2.3, // multiplies all spell damage
   heal: 80, // health from a heart
   // Damage of three equal elements, against the reactions and styles that a mix has
-  pure: { F: 1.5, W: 1.15, E: 1.05 },
+  pure: { F: 1.6, W: 1.15, E: 1.05 },
+  // Damage of the spells that were too weak in a match, the others are 1. A duel has its own numbers
+  // prettier-ignore
+  spell: { FFW: 1.25, FFE: 1.08, FWF: 1.25, FWW: 1.25, FEF: 1.18, FEW: 1.15, FEE: 1.12, WFF: 1.08, WWF: 1.1, WWE: 1.2, EWE: 1.3 },
   ultCooldown: 16,
   // Degrees a player's spell may bend toward an enemy. Keys only have eight directions, 45 degrees apart
   aim: { keys: 15, touch: 6 },
@@ -38,8 +41,11 @@ export const TUNE = {
     WEEE: 1,
     EEEE: 1,
   },
-  // Per element owned: damage per heat stack, healing in own water, shield points
-  style: { heat: 0.055, flow: 10, shield: 28 },
+  // Damage of a reaction for who owns both its elements. With all three, each reaction also heals
+  // and takes away a share of the wait for the next spell
+  react: { own: 2, heal: 15, reload: 0.3 },
+  // Per element owned: damage per heat stack, healing in own water, shield points. Each water after the first heals `more`
+  style: { heat: 0.055, flow: 10, more: 5, shield: 28 },
   // Deep freeze: the part of its circle that freezes, and how long the ice stays, in seconds
   ice: { middle: 0.6, stay: 2.5 },
   // The stream a wave leaves: half its width and how long it stays, in meters and seconds. How much faster its mage walks on it
@@ -51,9 +57,9 @@ export const TUNE = {
     back: 2,
     // prettier-ignore
     spell: {
-      FFF: 0.98, FFW: 1.27, FFE: 1.08, FWF: 1.06, FWW: 1, FWE: 0.89, FEF: 1.2, FEW: 1.13, FEE: 0.93,
-      WFF: 0.87, WFW: 0.8, WFE: 0.72, WWF: 0.69, WWW: 0.68, WWE: 0.78, WEF: 0.73, WEW: 0.7, WEE: 0.66,
-      EFF: 0.89, EFW: 1.09, EFE: 0.93, EWF: 0.77, EWW: 0.89, EWE: 1.04, EEF: 0.76, EEW: 0.78, EEE: 0.78,
+      FFF: 0.97, FFW: 1.31, FFE: 1.09, FWF: 1.09, FWW: 1.01, FWE: 0.83, FEF: 1.24, FEW: 1.11, FEE: 0.95,
+      WFF: 0.88, WFW: 0.83, WFE: 0.63, WWF: 0.71, WWW: 0.78, WWE: 0.83, WEF: 0.72, WEW: 0.74, WEE: 0.7,
+      EFF: 0.87, EFW: 1.05, EFE: 0.92, EWF: 0.6, EWW: 0.86, EWE: 1.11, EEF: 0.73, EEW: 0.78, EEE: 0.84,
     },
   },
   // Gain per upgrade level. Range also speeds spells up and widens the view; area also makes effects last longer.

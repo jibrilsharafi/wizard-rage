@@ -18,8 +18,9 @@ const SECTIONS = [
   [
     'Styles, per element owned',
     /^style\./,
-    ([, k]) => ({ heat: 'Damage per heat stack', flow: 'Healing in own water', shield: 'Shield points' })[k],
+    ([, k]) => ({ heat: 'Damage per heat stack', flow: 'Healing in own water', more: 'Healing of each water after the first', shield: 'Shield points' })[k],
   ],
+  ['Reactions', /^react\./, ([, k]) => ({ own: 'Damage with both elements', heal: 'Health, with all three', reload: 'Reload, with all three' })[k]],
   ['Ice', /^ice\./, ([, k]) => ({ middle: 'Part that freezes', stay: 'Stays, s' })[k]],
   ['Water stream', /^stream\./, ([, k]) => ({ r: 'Half width, m', stay: 'Stays, s', speed: 'Extra speed on it' })[k]],
   ['Gain per upgrade level', /^up\.(?!hp)/, ([, k]) => (k === 'style' ? 'Style' : UPS[k][0])],

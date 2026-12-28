@@ -4,7 +4,7 @@ import { did } from '../core/tally.js';
 import { drawTrophyButton } from './trophies.js';
 import { trophyIcon } from '../core/trophy-icons.js';
 import { ultIcon } from '../core/ult-icons.js';
-import { PETS, pieces, pureText, ULTD } from '../core/content.js';
+import { PETS, pieces, pureText, trioText, ULTD } from '../core/content.js';
 import { $, ic, show } from '../core/dom.js';
 import { decimals, t } from '../core/lang.js';
 import { save } from '../core/save.js';
@@ -42,7 +42,7 @@ function book() {
     facts(
       pieces(three).map((q, i) => fact(ic(q.element), `<small>${q.part}</small>${q.name}`, q.line, [dmg(q.damage), ...(i ? [] : first), ...q.tags.map(tag => pill(tag))])),
       'steps-of',
-    ) + (SIM.pure(three) > 1 ? pills([pill(pureText(three), 'xp')]) : '');
+    ) + (SIM.pure(three) > 1 ? pills([pill(pureText(three), 'xp')]) : SIM.trio({ picks: three }) ? pills([pill(trioText(), 'xp')]) : '');
   $('steps').innerHTML =
     `<strong>${t('Ultimate')}</strong>${[...'FWE'].map(e => `<button class="${e}" data-e="${e}" aria-pressed="${sel[3] === e}">${ultIcon(SIM.recipe(three + e))}${t(SIM.ULT[SIM.recipe(three + e)])}</button>`).join('')}<p>${ULTD[ult]}</p>`;
   $('selN').textContent = t(SIM.NAMES[three]);
@@ -71,7 +71,8 @@ const styles = () => {
       `${ic('W')}${t('Flow')}<small>${t('Hit and run')}</small>`,
       facts([
         fact(ic('W'), t('Your own water heals you'), t('Walk along the stream your waves leave.'), [
-          heal(t('+{n} health per s, per water', { n: flow })),
+          heal(t('+{n} health per s', { n: flow })),
+          pill(t('+{n} for each more water', { n: SIM.TUNE.style.more })),
           pill(t('+3.5% speed per water')),
           pill(t('{n} speed in your water', { n: pct(SIM.TUNE.stream.speed) })),
         ]),
@@ -106,7 +107,11 @@ const styles = () => {
         fact(`${ic('W')}<i>${t('on')}</i>${ic('F')}`, t('Steam'), t('Water on a burning enemy.'), [dmg(22), pill(t('Area'))]),
         fact(`${ic('E')}<i>${t('on')}</i>${ic('W')}`, t('Shatter'), t('Earth on a frozen enemy. Water as third element freezes.'), [dmg(45)]),
         fact(`${ic('E')}<i>${t('on')}</i>${ic('F')}`, t('Magma'), t('Earth on a burning enemy.'), [dmg(20), pill(t('Area')), pill(t('Leaves lava'))]),
-      ]) + pills([pill(t('+60% if you own both elements'), 'xp')]),
+      ]) + pills([pill(t('{n} if you own both elements', { n: pct(SIM.TUNE.react.own - 1) }), 'xp')]),
+    ) +
+    card(
+      t('All three elements'),
+      `<p>${t('Each reaction you cause pays you back.')}</p>${pills([heal(t('+{n} health', { n: SIM.TUNE.react.heal })), pill(t('Next spell {p}% sooner', { p: Math.round(SIM.TUNE.react.reload * 100) }))])}`,
     )
   );
 };

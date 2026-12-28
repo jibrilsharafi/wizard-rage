@@ -31,7 +31,7 @@ export function botPick(w, m) {
   if (ptype(m) === 'el')
     return 'FWE'.indexOf(
       rnd(w) < 0.55
-        ? { F: 'E', W: 'E', E: 'F', FF: 'E', FE: 'F', FW: 'E', EE: 'F', EF: 'F', EW: 'F', WW: 'F', WE: 'E', WF: 'W' }[p] ||
+        ? { F: 'E', W: 'E', E: 'F', FF: 'E', FE: 'W', FW: 'E', EE: 'F', EF: 'F', EW: 'F', WW: 'F', WE: 'F', WF: 'W' }[p] ||
             (cnt(m, 'E') < 2 ? 'E' : 'F')
         : a,
     );

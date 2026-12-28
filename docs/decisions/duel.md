@@ -62,10 +62,10 @@
 - Status: the idea stays, the numbers are replaced by "Duel damage after the stream and the shield"
 
 ### Duel damage after the stream and the shield
-- Decided: The 27 factors now go from 0.66 to 1.27. Spells that start with water went down, those that start with fire went up.
-- Why: With the stream, the bigger shield and ice that can be shattered, water won 63 to 68% of the rounds on Normal and Hard. Now, in 5,000 rounds for each skill, fire, water and earth win 44, 53 and 53% on Normal, 43, 57 and 51% on Hard, 62, 42 and 46% at Master.
+- Decided: The 27 factors now go from 0.6 to 1.31. Spells that start with water went down, those that start with fire went up.
+- Why: With the stream, the bigger shield, ice that can be shattered and stronger reactions, water won 63 to 68% of the rounds on Normal and Hard. Now, in 5,000 rounds for each skill, fire, water and earth win 44, 53 and 53% on Normal, 43, 55 and 52% on Hard, 62, 41 and 46% at Master.
 - When: 28 Dec 2026, version 1.3.0
-- Note: Rounds between Master bots last about 39 s, because they rest to get their shield back.
+- Note: Rounds between Master bots last about 38 s, because they rest to get their shield back.
 
 ### Every round ends
 - Decided: The storm waits 30 s and closes the ring completely at 90 s. When both lose their last life together, the round is played again with the same cards.

@@ -10,7 +10,7 @@ import { away, H, rnd } from './math.js';
 import { areasNear, keep, rocksNear } from './near.js';
 import { petStep } from './pets.js';
 import { gem, heart } from './pickups.js';
-import { cnt, need, offer, ptype, pw, shCap } from './rules.js';
+import { cnt, flow, need, offer, ptype, pw, shCap } from './rules.js';
 import { cast, shots, zones } from './spells.js';
 import { ultimate } from './ultimates.js';
 
@@ -220,7 +220,7 @@ export function step(w, inputs, dt) {
     }
     if (!m.alive || m.dummy) continue;
     if (m.pet) petStep(w, m, dt);
-    if (wet) m.hp = Math.min(m.max, m.hp + TUNE.style.flow * cnt(m, 'W') * pw(m) * dt);
+    if (wet) m.hp = Math.min(m.max, m.hp + flow(m) * dt);
     if (m.heat > 0 && m.heatT <= 0) {
       m.heat--;
       m.heatT = TIMES.cool;

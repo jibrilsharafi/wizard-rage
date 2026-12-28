@@ -36,6 +36,18 @@
 - Decided: Water on fire makes steam, rock on ice shatters, rock on fire makes magma. A reaction hits 60% harder for who owns both elements.
 - Why: not recorded
 - When: first version (11ab602)
+- Status: the 60% is replaced by "Pure, two or three elements"
+
+### Pure, two or three elements
+- Decided: Pure is simple and steady, a mix plays with reactions. A reaction hits twice as hard for who owns both elements. Who owns all three also gets 15 health back at each reaction it causes, and its next spell comes 30% sooner. Pure fire goes from +50% to +60%. Eleven spells that were too weak hit 8 to 30% harder in a match.
+- Why: In 698 matches where every mage started with three elements and nobody leveled up, pure spells outlived 54.2% of the others and mixes 49.5%. The best spell outlived 59% and the worst 43%. Now, in 783 matches, pure is at 51.7%, two elements at 49.3%, three at 51.2%, and the spells go from 45 to 56%. In normal matches fire, water and earth win 1.02, 0.98 and 0.99 times their fair share.
+- Instead of: 27 equal spells. Some may be a little stronger, because defense, attack and speed win in different moments. A reload of 100% and 40 health, with which three elements won 2.9 times their fair share. Making the strong spells weaker.
+- When: 28 Dec 2026, version 1.3.0
+
+### The fourth element is worth it
+- Decided: Left as it is.
+- Why: In 290 matches where half the mages started with four elements and half with three, at the same level, those with four won 4 times as often. Without the ultimate they still won about twice as often, because the fourth element also makes its style stronger. A new element and one already owned are worth the same.
+- When: 28 Dec 2026, version 1.3.0
 
 ### Ice stays long enough to shatter
 - Decided: An enemy frozen by a third water stands still for 0.6 s as before, but the ice on it stays 2.5 s and any earth shatters it. The short stun of a stone no longer protects from the cold.

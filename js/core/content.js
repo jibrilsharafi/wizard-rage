@@ -125,7 +125,7 @@ export const pieces = p =>
       element: p[i],
       name: s[p[i]],
       line: s['d' + p[i]],
-      damage: Math.round(damage * SIM.TUNE.power * SIM.pure(p.slice(0, 3))),
+      damage: Math.round(damage * SIM.TUNE.power * SIM.pure(p.slice(0, 3)) * SIM.spellDamage(p)),
       tags,
     };
   });
@@ -225,6 +225,9 @@ export const pureText = picks => {
     E: t('Pure earth: +{n}% damage', { n }),
   }[picks[0]];
 };
+
+/** What owning all three elements gives. */
+export const trioText = () => t('All three elements: each reaction heals {n} and reloads your spell by {p}%', { n: SIM.TUNE.react.heal, p: Math.round(SIM.TUNE.react.reload * 100) });
 
 const { elf, wisp, golem } = SIM.PET;
 const arc = Math.round((Math.acos(golem.front) * 360) / Math.PI);

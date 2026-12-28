@@ -5,7 +5,7 @@ import { H, rnd } from './math.js';
 import { keep } from './near.js';
 import { TUNE } from './tuning.js';
 import { gem, heart } from './pickups.js';
-import { both, cnt, duelDamage, killXp, pure, pw, shCap } from './rules.js';
+import { both, cnt, killXp, pure, pw, shCap, spellDamage, trio } from './rules.js';
 
 export const safe = m => m.air > 0;
 
@@ -38,7 +38,7 @@ export function hurt(w, m, d, by, dot) {
     foe = src && src !== m;
   if (foe) {
     d *= pure(src.picks) * (1 + TUNE.style.heat * src.heat * pw(src)) * (1 + LAW.power * law(w, 'power'));
-    if (w.duel) d *= duelDamage(src);
+    d *= spellDamage(src.picks, w.duel);
     if (cnt(src, 'W') > 1 && (m.slow > 0 || m.frz > 0)) d *= 1.2;
     src.dealt += Math.min(d, m.hp);
     if (!dot && src.alive) {
@@ -154,6 +154,7 @@ export function status(w, m, el, own, wild) {
     if (m.burn > 0) {
       m.burn = m.wild = 0;
       w.ev.push({ t: 'steam', x: m.x, z: m.z, id: m.id, by: own });
+      reward(w.mages[own]);
       w.zones.push({
         t: 's',
         k: 'steam',
@@ -178,11 +179,13 @@ export function status(w, m, el, own, wild) {
     if (m.frz > 0) {
       m.frz = m.stun = 0;
       w.ev.push({ t: 'crack', x: m.x, z: m.z, id: m.id, by: own });
+      reward(w.mages[own]);
       hurt(w, m, 45 * both(w.mages[own], 'W', 'E'), own);
     } // rock on ice: shatter
     else if (m.burn > 0) {
       m.burn = m.wild = 0;
-      w.ev.push({ t: 'magma', x: m.x, z: m.z, id: m.id, by: own }); // rock on fire: the ground melts
+      w.ev.push({ t: 'magma', x: m.x, z: m.z, id: m.id, by: own });
+      reward(w.mages[own]); // rock on fire: the ground melts
       w.zones.push(
         {
           t: 's',
@@ -204,6 +207,13 @@ export function status(w, m, el, own, wild) {
       m.imm = 4;
     }
   }
+}
+
+/** A reaction pays back a mage with all three elements. */
+function reward(m) {
+  if (!m || !m.alive || !trio(m)) return;
+  m.hp = Math.min(m.max, m.hp + TUNE.react.heal);
+  m.cd *= 1 - TUNE.react.reload;
 }
 
 export function breakRocks(w, x, z, r, d, own) {

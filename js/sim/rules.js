@@ -12,7 +12,11 @@ export const cnt = (m, e) => {
 };
 export const pw = m => 1 + TUNE.up.style * (m.up.style || 0);
 export const shCap = m => TUNE.style.shield * cnt(m, 'E') * pw(m);
-export const both = (m, a, b) => (m && cnt(m, a) && cnt(m, b) ? 1.6 : 1);
+export const both = (m, a, b) => (m && cnt(m, a) && cnt(m, b) ? TUNE.react.own : 1);
+/** Owns all three elements. */
+export const trio = m => !!(cnt(m, 'F') && cnt(m, 'W') && cnt(m, 'E'));
+/** Health per second in its own water. */
+export const flow = m => (cnt(m, 'W') ? (TUNE.style.flow + TUNE.style.more * (cnt(m, 'W') - 1)) * pw(m) : 0);
 
 // Each level costs more, so crystals (1 XP) fade while kills keep paying.
 export const need = l => Math.round(4 + 1.2 * l + 0.27 * l * l);
@@ -20,8 +24,8 @@ export const need = l => Math.round(4 + 1.2 * l + 0.27 * l * l);
 export const killXp = (k, v) => Math.round((12 + 7 * v.lvl) * (1 + 0.2 * Math.max(0, Math.min(5, v.lvl - k.lvl))));
 /** Damage of a spell made of one element only, which gives up every mix. */
 export const pure = picks => (picks.length > 2 && /^(.)\1\1/.test(picks) ? TUNE.pure[picks[0]] : 1);
-/** What a spell does to the damage of its mage in a duel. */
-export const duelDamage = m => TUNE.duel.spell[m.picks.slice(0, 3)] || 1;
+/** What a spell does to the damage of its mage, in a match or in a duel. */
+export const spellDamage = (picks, duel) => (duel ? TUNE.duel.spell : TUNE.spell)[picks.slice(0, 3)] || 1;
 export const ptype = m => (m.n % 4 === 3 && m.picks.length < 4 ? 'el' : 'up');
 export const pickOf = w => 'FWE'[(rnd(w) * 3) | 0];
 export const main = m => {

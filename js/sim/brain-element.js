@@ -1,6 +1,6 @@
 // How a bot uses the style of its elements: heat, stream and shield.
 import { TIMES } from './constants.js';
-import { cnt, hitDamage, pw, shCap } from './rules.js';
+import { cnt, flow, hitDamage, pw, shCap } from './rules.js';
 import { TUNE } from './tuning.js';
 import { MIND } from './brain-mind.js';
 
@@ -31,7 +31,7 @@ export function space(m, e) {
 
 /** What a few quiet seconds would give back, as a share of my health: the shield of earth, and what my own water heals. */
 const back = m => {
-  const drink = m.picks[0] === 'W' ? Math.min(m.max - m.hp, TUNE.style.flow * cnt(m, 'W') * pw(m) * 4) : 0;
+  const drink = m.picks[0] === 'W' ? Math.min(m.max - m.hp, flow(m) * 4) : 0;
   return (Math.max(0, shCap(m) - m.sh) + drink) / m.max;
 };
 /** Tired: better to rest out of reach than to look for a fight. An enemy that is almost down is no reason to stop. */
