@@ -51,9 +51,9 @@ export const TUNE = {
     back: 2,
     // prettier-ignore
     spell: {
-      FFF: 0.97, FFW: 1.25, FFE: 1.05, FWF: 1.06, FWW: 1.01, FWE: 0.86, FEF: 1.17, FEW: 1.12, FEE: 0.9,
-      WFF: 0.86, WFW: 0.8, WFE: 0.71, WWF: 0.68, WWW: 0.68, WWE: 0.79, WEF: 0.73, WEW: 0.68, WEE: 0.65,
-      EFF: 0.87, EFW: 1.16, EFE: 0.92, EWF: 0.77, EWW: 1.08, EWE: 1.03, EEF: 0.73, EEW: 0.88, EEE: 0.77,
+      FFF: 0.98, FFW: 1.27, FFE: 1.08, FWF: 1.06, FWW: 1, FWE: 0.89, FEF: 1.2, FEW: 1.13, FEE: 0.93,
+      WFF: 0.87, WFW: 0.8, WFE: 0.72, WWF: 0.69, WWW: 0.68, WWE: 0.78, WEF: 0.73, WEW: 0.7, WEE: 0.66,
+      EFF: 0.89, EFW: 1.09, EFE: 0.93, EWF: 0.77, EWW: 0.89, EWE: 1.04, EEF: 0.76, EEW: 0.78, EEE: 0.78,
     },
   },
   // Gain per upgrade level. Range also speeds spells up and widens the view; area also makes effects last longer.

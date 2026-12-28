@@ -94,6 +94,7 @@ The reasons are in the entry named after each one.
 - [Kills pay as in a match](duel.md#kills-pay-as-in-a-match)
 - [Damage of its own for each of the 27 spells](duel.md#damage-of-its-own-for-each-of-the-27-spells)
 - [New damage for the spells of a duel](duel.md#new-damage-for-the-spells-of-a-duel)
+- [Duel damage after the stream and the shield](duel.md#duel-damage-after-the-stream-and-the-shield)
 - [Every round ends](duel.md#every-round-ends)
 - [The first ultimate after 8 seconds](duel.md#the-first-ultimate-after-8-seconds)
 - [An arrow to the rival](duel.md#an-arrow-to-the-rival)
