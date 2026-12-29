@@ -37,6 +37,12 @@
 - Why: not recorded
 - When: first version (11ab602)
 
+### A hidden mage is dark, not gone, for who watches
+- Decided: After dying you see the mages in the bushes too, in dark colors. Every hidden mage that you can see is dark, also your own and an enemy within 4 m.
+- Why: The mage you were watching vanished in every bush. Dark colors still tell that the others cannot see them.
+- Instead of: Showing them to who still plays, which would make bushes useless. In a duel nothing changes, because you come back.
+- When: 29 Dec 2026, version 1.4.0
+
 ### Jump pads, ice and lava
 - Decided: Pads throw a mage far and nothing hits it in the air. Ice is fast and slippery. Lava burns.
 - Why: not recorded

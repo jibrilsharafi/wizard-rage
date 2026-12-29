@@ -247,6 +247,7 @@ The reasons are in the entry named after each one.
 - [One stream of water](survival.md#one-stream-of-water)
 - [The storm](survival.md#the-storm)
 - [Bushes hide you until you cast](survival.md#bushes-hide-you-until-you-cast)
+- [A hidden mage is dark, not gone, for who watches](survival.md#a-hidden-mage-is-dark-not-gone-for-who-watches)
 - [Jump pads, ice and lava](survival.md#jump-pads-ice-and-lava)
 - [Kills pay more than crystals](survival.md#kills-pay-more-than-crystals)
 - [Shrines](survival.md#shrines)

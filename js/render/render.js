@@ -6,6 +6,7 @@ import { dress } from './gear.js';
 import { overlay } from './overlay.js';
 import { flyArrows } from './pet.js';
 import { R3 } from './scene.js';
+import { shade } from './shade.js';
 import { ground, TILT, viewDistance } from './view.js';
 import { calm } from './viewport.js';
 import { drawZones } from './zones.js';
@@ -61,13 +62,14 @@ export function render(dt, now) {
   R3.deep = shown.ahead + 3;
   sc.fog.near = D + 20;
   sc.fog.far = D + 85;
+  const plays = p && (p.alive || w.duel); // who only watches sees the mages in the bushes too
   w.mages.forEach((m, i) => {
     const o = R3.mages[i],
       seen =
         m.alive &&
         Math.abs(m.x - R3.cx) < R3.wide &&
         Math.abs(m.z - R3.cz) < R3.deep &&
-        !(p && m !== p && m.hid && Math.hypot(m.x - p.x, m.z - p.z) > 4);
+        !(plays && m !== p && m.hid && Math.hypot(m.x - p.x, m.z - p.z) > 4);
     o.g.visible = seen;
     if (!seen) {
       o.pet?.hide();
@@ -107,6 +109,8 @@ export function render(dt, now) {
         q.position.set(Math.cos(a) * 1.1, 0.95, Math.sin(a) * 1.1);
       }
     });
+    shade(o.g, m.hid);
+    if (o.pet) shade(o.pet, m.hid);
     if (m.heat > 0 && Math.random() < dt * m.heat * 3.5)
       float1(
         m.x + (Math.random() - 0.5) * 1.1,
