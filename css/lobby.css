@@ -222,7 +222,7 @@
   margin: 0;
   text-align: center;
 }
-#lobGo .big {
+#lobGo button {
   margin: 10px 0 0;
 }
 #lobMsg {
@@ -301,14 +301,12 @@
     line-height: 1.2;
     text-align: left;
   }
-  #lobGo .big {
+  #lobGo button {
     flex: 1;
     min-height: 46px;
     margin: 0;
   }
 }
-#lobEye {
-  margin: 0 0 10px;
 }
 #lobBack:disabled {
   opacity: 0.4;

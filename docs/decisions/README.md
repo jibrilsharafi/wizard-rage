@@ -173,6 +173,7 @@ The reasons are in the entry named after each one.
 - [Numbers and moves of who you watch](online.md#numbers-and-moves-of-who-you-watch)
 - [Who died can cheer](online.md#who-died-can-cheer)
 - [You see how many watch you](online.md#you-see-how-many-watch-you)
+- [One button while a match is running](online.md#one-button-while-a-match-is-running)
 - [Six emojis, no chat](online.md#six-emojis-no-chat)
 - [The host checks what guests send](online.md#the-host-checks-what-guests-send)
 - [Drawn arenas online](online.md#drawn-arenas-online)

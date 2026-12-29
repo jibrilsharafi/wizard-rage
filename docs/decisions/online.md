@@ -118,6 +118,11 @@
 - Why: An audience makes the last fights matter more.
 - When: 29 Dec 2026, version 1.4.0
 
+### One button while a match is running
+- Decided: While somebody is still in the match, the lobby shows only Watch, in gold. The button to start comes back when they finish.
+- Why: A gray "Match running" button stuck to Watch looked broken, and the line above already says it.
+- When: 29 Dec 2026, version 1.4.0
+
 ### Six emojis, no chat
 - Decided: Online you can send one of six emojis, at most one every second and a half.
 - Why: They are simple and need nobody to check them. Written messages between strangers would need moderation.

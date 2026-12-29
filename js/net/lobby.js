@@ -349,7 +349,7 @@ export function renderLobby() {
   $('elT').textContent = t('Your first element is {element}', { element: EL[net.el] });
   $('arenaT').textContent = t(net.host ? 'Map and difficulty' : 'Map, chosen by the host');
   for (const b of $('elTrio').children) b.setAttribute('aria-pressed', b.dataset.e === net.el);
-  $('goNet').hidden = !net.host;
+  $('goNet').hidden = !net.host || !!playing.length;
   const open = PUBLIC.includes(net.code),
     alone = ps.length < 2,
     mages = net.host ? magesHere() : seen().find(p => p.peer === net.hp)?.presence.mages,
@@ -368,9 +368,9 @@ export function renderLobby() {
   }
   if (alone) face($('goNet'), 'friends', t(open ? 'Waiting for players' : 'Waiting for friends'));
   else face($('goNet'), 'start', t(busy ? 'Start new match' : 'Start match'));
-  if (playing.length) face($('goNet'), 'start', t('Match running'));
   $('lobBack').disabled = !!playing.length;
   $('lobEye').hidden = !busy;
+  $('lobEye').className = $('goNet').hidden ? 'big' : 'plain wide'; // the main action while nothing can start
   $('goNet').disabled = alone || !!playing.length || (net.host && (onLocked('lobby') || (ownChosen() && !net.custom)));
   $('lobWait').textContent = net.host
     ? playing.length
