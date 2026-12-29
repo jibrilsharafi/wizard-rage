@@ -101,6 +101,34 @@ test('a guest sees what the pets do and their own timers', () => {
   [heatT, last, shcd, mcd].forEach((v, i) => near(v, [3, 1, 6, 12][i], 0.2));
 });
 
+test('a guest who died knows how the mage they watch is doing', () => {
+  const start = { seed: 3, map: 3, humans: ['F', 'W', 'E'] },
+    host = SIM.create(start),
+    guest = SIM.create(start),
+    read = s => {
+      setWorld(guest);
+      setNet({ rocks: [...guest.rocks], hist: [], lastSq: -1, lastEv: 7999, pend: null });
+      setMeId(1);
+      readSnap(s);
+    };
+  const hostNet = { host: true, ids: ['host', 'g1', 'g2'], ack: {}, gone: {}, lines: [], look: { 1: 2 }, eyes: { 1: 2 }, said: {}, saidAt: {}, sq: 0, rocks: [...host.rocks] };
+  const { x, z } = host.mages[2];
+  Object.assign(host.mages[2], { kills: 3, dealt: 420, ucd: 7, up: { dmg: 2, hp: 1 } });
+  host.ev = [{ t: 'dmg', id: 5, by: 2, d: 12, x, z }];
+  setWorld(host);
+  setNet(hostNet);
+  read(snap(1));
+  assert.ok(!guest.mages[2].told, 'who still plays is told nothing');
+  host.mages[1].alive = false;
+  setWorld(host);
+  setNet(hostNet);
+  queueEvents();
+  read(snap(1));
+  const { kills, dealt, ucd, up } = guest.mages[2];
+  assert.deepEqual({ kills, dealt, ucd, up }, { kills: 3, dealt: 420, ucd: 7, up: { dmg: 2, hp: 1 } });
+  assert.deepEqual(guest.ev.map(e => [e.t, e.by, e.d]), [['dmg', 2, 12]]);
+});
+
 test('each guest gets what is around their own mage', () => {
   const start = { seed: 3, map: 0, humans: ['F', 'W', 'E'] },
     host = SIM.create(start),
@@ -110,7 +138,7 @@ test('each guest gets what is around their own mage', () => {
   host.gems = [{ x: -60, z: 2 }, { x: 61, z: 2 }];
   host.ev = [{ t: 'cast', id: 1, a: 0, x: -60, z: 0 }];
   setWorld(host);
-  setNet({ ids: ['host', 'g1', 'g2'], ack: {}, gone: {}, lines: [], look: {}, said: {}, saidAt: {}, sq: 1, rocks: [...host.rocks] });
+  setNet({ ids: ['host', 'g1', 'g2'], ack: {}, gone: {}, lines: [], look: {}, eyes: {}, said: {}, saidAt: {}, sq: 1, rocks: [...host.rocks] });
   queueEvents();
   const sent = [snap(1), snap(2)];
   sent.forEach((s, k) => {
@@ -142,7 +170,7 @@ test('a dead guest gets what is around the mage they watch, and emojis arrive', 
   Object.assign(host.mages[0], { x: -60, z: 0 });
   host.gems = [{ x: 61, z: 2 }];
   setWorld(host);
-  setNet({ ids: ['host', 'g1', 'g2'], ack: {}, gone: {}, lines: [], look: { 1: 2 }, said: {}, saidAt: {}, sq: 1, rocks: [...host.rocks] });
+  setNet({ ids: ['host', 'g1', 'g2'], ack: {}, gone: {}, lines: [], look: { 1: 2 }, eyes: { 1: 2 }, said: {}, saidAt: {}, sq: 1, rocks: [...host.rocks] });
   say(2, 4);
   say(2, 1); // too soon
   queueEvents();
@@ -168,7 +196,7 @@ test('a duel arrives with both hands, the storm and the winner', () => {
   host.mages[0].lives = 1;
   host.mages[1].lives = 2;
   setWorld(host);
-  setNet({ ids: ['host', 'g1'], ack: {}, gone: {}, lines: [], look: {}, said: {}, saidAt: {}, sq: 1, rocks: [...host.rocks] });
+  setNet({ ids: ['host', 'g1'], ack: {}, gone: {}, lines: [], look: {}, eyes: {}, said: {}, saidAt: {}, sq: 1, rocks: [...host.rocks] });
   const s = snap(1),
     guest = SIM.createDuel(start);
   setWorld(guest);

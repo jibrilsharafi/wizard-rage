@@ -1,0 +1,88 @@
+// Watching the mages still alive: whom you follow, how they are doing and what they do.
+import * as SIM from '../sim/index.js';
+import { EL, upIcon, upName } from '../core/content.js';
+import { $, esc, face, ic, show } from '../core/dom.js';
+import { label } from '../core/label.js';
+import { t } from '../core/lang.js';
+import { movesOf } from '../core/moves.js';
+import { net, w, watched, watchNext, watchPeople } from '../core/state.js';
+import { ultIcon } from '../core/ult-icons.js';
+import { spellName } from './hud.js';
+
+let from = 'dead',
+  goOn = () => {},
+  drawn = '';
+
+/** Watches the mages still alive, from the screen after death or from the lobby. People come first. */
+export function openWatch(screen) {
+  if (w.over) return;
+  from = screen;
+  watchPeople();
+  drawWatch();
+  show('watch');
+}
+
+/** One move in words, with its icon. */
+function moveLine(m, { kind, what, n }) {
+  const [icon, text] = {
+    cast: () => [ic(what[0]), spellName({ picks: what })],
+    ult: () => [ultIcon(what), `${t(SIM.ULT[what])}!`],
+    pick: () => (EL[what] ? [ic(what), t('Takes {name}', { name: EL[what] })] : [ic(upIcon(m, what)), t('Takes {name}', { name: upName(m, what)[0] })]),
+    kill: () => [ic('skull'), t('Kills {name}', { name: esc(label(w.mages[what])) })],
+  }[kind]();
+  return `<li class="${kind}">${icon}<span>${text}</span>${n > 1 ? `<b>×${n}</b>` : ''}</li>`;
+}
+
+/** How the mage is doing. A guest knows it only after the host has told, see snap() in js/net/host.js. */
+function sheet(m) {
+  const known = !net || net.host || m.told,
+    say = v => (known ? v : '…'),
+    ult = m.picks.length > 3 && SIM.recipe(m.picks),
+    wait = Math.ceil(Math.max(0, m.ucd));
+  return (
+    `<div class="bd"><span class="ics">${[...m.picks.slice(0, 3)].map(ic).join('')}</span><b>${spellName(m)}</b>${
+      ult ? `<span class="ready${known && !wait ? ' on' : ''}">${ultIcon(ult)}${say(wait ? `${wait} s` : ic('check'))}</span>` : ''
+    }</div><div class="st">${[
+      [say(m.kills), t(m.kills === 1 ? 'kill' : 'kills')],
+      [say(Math.round(m.dealt)), t('damage')],
+      [`${Math.max(1, Math.ceil(m.hp))}/${Math.round(m.max)}`, t('health')],
+    ]
+      .map(([a, b]) => `<div><b>${a}</b>${b}</div>`)
+      .join('')}</div>` +
+    `<div class="uc">${Object.keys(m.up)
+      .filter(k => m.up[k])
+      .map(k => `<span role="img" aria-label="${upName(m, k)[0]} ${m.up[k]}">${ic(upIcon(m, k))}${m.up[k]}</span>`)
+      .join('')}</div>`
+  );
+}
+
+/** Runs at every frame while you watch. When the match ends there is nobody else to watch, and the only way is the lobby. */
+export function drawWatch() {
+  const k = watched(),
+    n = w.mages.filter(m => m.alive).length,
+    text = !k
+      ? t('Nobody won the match')
+      : w.over
+        ? t('{name} won the match', { name: label(k) })
+        : t('{name}, level {level}. {n} alive', { name: label(k), level: k.lvl, n });
+  if ($('watchT').textContent !== text) $('watchT').textContent = text;
+  for (const b of $('watch').querySelectorAll('[data-watch]')) b.hidden = w.over;
+  $('watch').classList.toggle('over', w.over);
+  face($('watchX'), 'arrow', w.over || from === 'lobby' ? t('Back to lobby') : t('Back'));
+  $('watchSee').hidden = !k;
+  if (!k) return;
+  const page = `${sheet(k)}<ul aria-label="${t('Last moves')}">${movesOf(w, k.id).map(q => moveLine(k, q)).join('')}</ul>`;
+  if (page !== drawn) $('watchSee').innerHTML = drawn = page;
+}
+
+/** leave: where the way out goes when there is nothing to go back to. */
+export function initWatch(leave) {
+  goOn = leave;
+  $('deadEye').onclick = () => openWatch('dead');
+  $('watchX').onclick = () => (w.over || from === 'lobby' ? goOn() : show('dead'));
+  for (const b of $('watch').querySelectorAll('[data-watch]')) b.onclick = () => watchNext(+b.dataset.watch);
+  addEventListener('keydown', e => {
+    if ($('watch').hidden || w.over || !/^Arrow(Left|Right)$/.test(e.code)) return;
+    watchNext(e.code === 'ArrowLeft' ? -1 : 1);
+  });
+}

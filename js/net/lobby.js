@@ -24,7 +24,7 @@ import { drawMaps, mapNow, onLocked } from '../ui/maps.js';
 import { duelMode } from '../ui/modes.js';
 import { beforeMatch } from '../ui/tutorial.js';
 import { myPet } from '../ui/pets.js';
-import { openWatch } from '../ui/results.js';
+import { openWatch } from '../ui/watch.js';
 import { shareButton, trio } from '../ui/widgets.js';
 
 const lobMsg = text => ($('lobMsg').textContent = text || '');

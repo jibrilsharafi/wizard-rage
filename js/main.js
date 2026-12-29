@@ -2,7 +2,6 @@
 import * as SIM from './sim/index.js';
 import { beep, initAudio } from './core/audio.js';
 import { $, show, initIcons } from './core/dom.js';
-import { label } from './core/label.js';
 import { t, translatePage } from './core/lang.js';
 import { moodOf, music } from './core/music.js';
 import { ownChosen, rageTaps, selectedMap, tapRage } from './core/progress.js';
@@ -20,7 +19,6 @@ import {
   setWorld,
   w,
   wait,
-  watched,
 } from './core/state.js';
 import { save } from './core/save.js';
 import { watchMatch } from './core/tally.js';
@@ -46,10 +44,11 @@ import { initLadder } from './ui/ladder.js';
 import { drawMaps, initMaps } from './ui/maps.js';
 import { initModes } from './ui/modes.js';
 import { askPick, initPicks, setShown } from './ui/picks.js';
-import { drawWatch, finishMatch, initResults, showDeath } from './ui/results.js';
+import { finishMatch, initResults, showDeath } from './ui/results.js';
 import { initProfile } from './ui/profile.js';
 import { initTrophies } from './ui/trophies.js';
 import { coach, initTutorial } from './ui/tutorial.js';
+import { drawWatch } from './ui/watch.js';
 import { hideTip, initMute, setTipT, setToastT, tipT, toastT } from './ui/widgets.js';
 
 let prev = 0;
@@ -92,19 +91,7 @@ function frame(ms) {
       setWait(wait + dt);
       if (wait > 1.3) p.place === 1 || w.practice ? finishMatch() : showDeath();
     }
-    if (!$('watch').hidden) {
-      const k = watched(),
-        n = w.mages.filter(m => m.alive).length,
-        text = !k
-          ? t('Nobody won the match')
-          : w.over
-            ? t('{name} won the match', { name: label(k) })
-            : t('{name}, level {level}. {n} alive', { name: label(k), level: k.lvl, n });
-      if ($('watchT').textContent !== text) {
-        $('watchT').textContent = text;
-        drawWatch();
-      }
-    }
+    if (!$('watch').hidden) drawWatch();
     $('deadEye').hidden = !net || w.over; // nobody you know is left in a match with bots only
   } else if (w.over) {
     setWait(wait + dt);

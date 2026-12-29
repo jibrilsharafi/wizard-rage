@@ -5,7 +5,8 @@ import { beep } from '../core/audio.js';
 import { HEX, SAY } from '../core/content.js';
 import { t } from '../core/lang.js';
 import { killLine } from '../core/quips.js';
-import { floats, hits, me, mode, setDeath, setWatch, w } from '../core/state.js';
+import { noteMove } from '../core/moves.js';
+import { floats, hits, me, mode, setDeath, setWatch, w, watched } from '../core/state.js';
 import { burst, flash, mark, ringFx, shake, spike, spikeRing } from './effects.js';
 import { shootArrow } from './pet.js';
 import { R3 } from './scene.js';
@@ -13,7 +14,9 @@ import { toast } from '../ui/widgets.js';
 
 export function events() {
   const p = me();
+  const seen = p && !p.alive && !w.duel ? watched() : null; // whom you watch after dying
   for (const e of w.ev) {
+    noteMove(w, e);
     const far = Math.abs(e.x - R3.cx) > R3.wide || Math.abs(e.z - R3.cz) > R3.deep,
       mineE = p && e.id === p.id;
     if (e.t === 'say' && w.mages[e.id]) w.mages[e.id].say = { text: SAY[e.d], until: performance.now() + 2500 };
@@ -24,13 +27,13 @@ export function events() {
         R3.rk.delete(e.id);
       }
     }
-    if (e.t === 'dmg' && p && (e.by === p.id || e.id === p.id)) {
+    if (e.t === 'dmg' && [p, seen].some(m => m && (e.by === m.id || e.id === m.id))) {
       floats.push({
         x: e.x + (Math.random() - 0.5),
         z: e.z,
         d: Math.max(1, Math.round(e.d)),
         l: 0.8,
-        me: e.id === p.id,
+        me: e.id === p.id || e.id === seen?.id,
       });
       if (floats.length > 30) floats.shift();
       if (e.id === p.id) {

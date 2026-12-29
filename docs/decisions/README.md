@@ -169,6 +169,8 @@ The reasons are in the entry named after each one.
 - [A bot takes the place of who leaves](online.md#a-bot-takes-the-place-of-who-leaves)
 - [Late guests wait](online.md#late-guests-wait)
 - [Watch any mage](online.md#watch-any-mage)
+- [People first when you watch](online.md#people-first-when-you-watch)
+- [Numbers and moves of who you watch](online.md#numbers-and-moves-of-who-you-watch)
 - [Six emojis, no chat](online.md#six-emojis-no-chat)
 - [The host checks what guests send](online.md#the-host-checks-what-guests-send)
 - [Drawn arenas online](online.md#drawn-arenas-online)

@@ -242,6 +242,18 @@ export function readSnap(s) {
         z0 = r.x();
       if (z) Object.assign(z, { x0, z0 });
     }
+  if (r.more()) {
+    const id = r.b(),
+      kills = r.a(),
+      dealt = r.b() * 10,
+      ucd = r.b() / 100,
+      up = {};
+    for (const k of KEYS) {
+      const v = r.a();
+      if (v) up[k] = v;
+    }
+    if (w.mages[id] && id !== meId) Object.assign(w.mages[id], { kills, dealt, ucd, up, told: true });
+  }
 }
 
 export function puppet(i, dt) {
@@ -254,6 +266,7 @@ export function puppet(i, dt) {
   for (const m of w.mages) {
     if (!m.alive) continue;
     if (m.wait > 0) m.wait -= dt;
+    if (m !== p && m.ucd > 0) m.ucd -= dt; // for who watches them
     if (m === p && !(m.air > 0)) {
       SIM.walk(w, m, i, dt);
       continue;

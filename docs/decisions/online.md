@@ -93,7 +93,19 @@
 - Why: Watching one fixed mage was not enough. For the matches with bots only, the reason is not recorded.
 - Instead of: A camera free to move over the map.
 - When: 25 Dec 2026 (a45e1c5), 26 Dec 2026 (e966c54), version 1.1.0
+- Status: the starting mage is replaced by "People first when you watch", the rest is in force
 - Note: There is no free camera.
+
+### People first when you watch
+- Decided: Watch opens on a person who is still alive. It stays on who beat you when that is a person, and goes to a bot only when no person is left.
+- Why: Friends want to see friends, and it often opened on the bot that beat you.
+- Instead of: Always starting from who beat you.
+- When: 29 Dec 2026, version 1.4.0
+
+### Numbers and moves of who you watch
+- Decided: While you watch you see the spell, the ultimate, kills, damage, health and upgrades of that mage, their last four moves, and the numbers of their hits. The same spell again only counts up.
+- Why: Watching only a mage that runs around was dull.
+- When: 29 Dec 2026, version 1.4.0
 
 ### Six emojis, no chat
 - Decided: Online you can send one of six emojis, at most one every second and a half.

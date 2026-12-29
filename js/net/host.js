@@ -94,7 +94,8 @@ export function queueEvents() {
     if (c < 0) continue;
     let s = '';
     for (const i of guests) {
-      const own = e.id === i || e.by === i;
+      const f = focus(i).id,
+        own = [e.id, e.by].includes(i) || (e.t === 'dmg' && [e.id, e.by].includes(f)); // f is another mage only after dying
       if ((e.t === 'gem' || e.t === 'xp') && e.id !== i) continue;
       if (!own && (e.t === 'dmg' || !sees(focus(i), e, 1))) continue;
       const line = lineOf(i);
@@ -209,5 +210,8 @@ export function snap(i) {
   // Where each stream starts. It is at the end, so a device that does not know streams can leave it out
   const streams = zo.filter(z => z.wave).slice(0, 18);
   s += e1(streams.length) + streams.map(z => e1(zo.indexOf(z)) + ex(z.x0) + ex(z.z0)).join('');
+  // How the mage they watch is doing, also left out by a device that does not know it
+  if (f.id !== i)
+    s += e2(f.id) + e1(f.kills) + e2(f.dealt / 10) + e2(f.ucd > 0 ? f.ucd * 100 : 0) + KEYS.map(k => e1(f.up[k] || 0)).join('');
   return s;
 }

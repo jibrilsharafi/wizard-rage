@@ -32,6 +32,12 @@ export const watched = () => {
   if (n) watch = n.id;
   return n;
 };
+/** Starts from a person, unless you already follow one or no other is left. */
+export const watchPeople = () => {
+  if (watched()?.human) return;
+  const m = w.mages.find(m => m.alive && m.human);
+  if (m) watch = m.id;
+};
 /** Follows the next mage still standing, or the one before with -1. */
 export const watchNext = step => {
   const n = w.mages.length,

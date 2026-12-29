@@ -12,7 +12,7 @@ import { MASTER, recordWin } from '../core/progress.js';
 import { shareText } from '../core/share.js';
 import { resultOf } from '../core/daily.js';
 import { save, store } from '../core/save.js';
-import { death, hits, me, net, setEnded, w, watchNext } from '../core/state.js';
+import { death, hits, me, net, setEnded, w } from '../core/state.js';
 import { renderLobby, setLobKey } from '../net/lobby.js';
 import { settle } from '../core/tally.js';
 import { dailyText, settleDaily } from './daily.js';
@@ -20,6 +20,7 @@ import { again, demo } from './flow.js';
 import { spellName } from './hud.js';
 import { drop } from './input.js';
 import { drawTrophyButton, trophyLines } from './trophies.js';
+import { initWatch } from './watch.js';
 import { hideTip, mmss, shareButton } from './widgets.js';
 
 /** Keeps the match and returns what is worth saying about it: records, then trophies. */
@@ -218,29 +219,9 @@ function goOn() {
   setLobKey('');
   renderLobby();
 }
-let watchFrom = 'dead';
-/** Watches the mages still alive, from the screen after death or from the lobby. */
-export function openWatch(from) {
-  if (w.over) return;
-  watchFrom = from;
-  drawWatch();
-  show('watch');
-}
-/** When the match ends there is nobody else to watch, and the only way is the lobby. */
-export function drawWatch() {
-  for (const b of $('watch').querySelectorAll('[data-watch]')) b.hidden = w.over;
-  $('watch').classList.toggle('over', w.over);
-  face($('watchX'), 'arrow', w.over || watchFrom === 'lobby' ? t('Back to lobby') : t('Back'));
-}
 
 export function initResults() {
   $('deadGo').onclick = $('endGo').onclick = goOn;
   $('deadAgain').onclick = $('endAgain').onclick = again;
-  $('deadEye').onclick = () => openWatch('dead');
-  $('watchX').onclick = () => (w.over || watchFrom === 'lobby' ? goOn() : show('dead'));
-  for (const b of $('watch').querySelectorAll('[data-watch]')) b.onclick = () => watchNext(+b.dataset.watch);
-  addEventListener('keydown', e => {
-    if ($('watch').hidden || w.over || !/^Arrow(Left|Right)$/.test(e.code)) return;
-    watchNext(e.code === 'ArrowLeft' ? -1 : 1);
-  });
+  initWatch(goOn);
 }

@@ -84,6 +84,10 @@ export default {
   // Watching and loading
   'Nobody won the match': 'Niemand hat das Match gewonnen',
   '{name} won the match': '{name} gewinnt das Match',
+  'Takes {name}': 'Nimmt {name}',
+  'Kills {name}': 'Tötet {name}',
+  'health': 'Leben',
+  'Last moves': 'Letzte Aktionen',
   '{name}, level {level}. {n} alive': '{name}, Level {level}. {n} übrig',
   'The 3D library did not load. Check your connection and reload the page.':
     'Die 3D-Bibliothek wurde nicht geladen. Prüfe deine Verbindung und lade die Seite neu.',

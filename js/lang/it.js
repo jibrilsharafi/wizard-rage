@@ -88,6 +88,10 @@ export default {
   // Watching a match
   'Nobody won the match': 'Nessuno ha vinto la partita',
   '{name} won the match': '{name} ha vinto la partita',
+  'Takes {name}': 'Prende {name}',
+  'Kills {name}': 'Uccide {name}',
+  'health': 'vita',
+  'Last moves': 'Ultime mosse',
   '{name}, level {level}. {n} alive': '{name}, livello {level}. {n} in vita',
   'The 3D library did not load. Check your connection and reload the page.': 'La libreria 3D non si è caricata. Controlla la connessione e ricarica la pagina.',
   'This browser cannot show 3D graphics, so the game cannot start here.': 'Questo browser non mostra la grafica 3D, quindi il gioco qui non può partire.',
