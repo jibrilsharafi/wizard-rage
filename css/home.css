@@ -417,6 +417,31 @@ a.plain {
     transform: rotate(16deg) scale(1.25);
   }
 }
+/* Smaller maps on a short screen, so the last buttons are not cut */
+@media (min-height: 521px) and (max-height: 830px) {
+  #home .carousel {
+    --card: clamp(100px, 18vh, 180px);
+  }
+}
+@media (min-height: 521px) and (max-height: 660px) {
+  #home .or {
+    display: none;
+  }
+  #home .home-actions {
+    margin-top: 10px;
+  }
+}
+@media (min-height: 521px) and (max-height: 620px) {
+  #home h1 {
+    font-size: 52px;
+  }
+  #home .hint {
+    display: none;
+  }
+  #home .skill {
+    margin-bottom: 10px;
+  }
+}
 /* A short screen has no room for everything while there is news */
 @media (min-height: 521px) and (max-height: 860px) {
   header:has(#news:not([hidden])) ~ .low .carousel {
