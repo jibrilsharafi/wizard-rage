@@ -223,6 +223,7 @@ The reasons are in the entry named after each one.
 - [News after an update](releases.md#news-after-an-update)
 - [Every change that a player notices is a version](releases.md#every-change-that-a-player-notices-is-a-version)
 - [Notes for players](releases.md#notes-for-players)
+- [New and fixed are apart](releases.md#new-and-fixed-are-apart)
 - [Different versions do not meet online](releases.md#different-versions-do-not-meet-online)
 - [Our own music, which follows the match](releases.md#our-own-music-which-follows-the-match)
 - [Two tunes](releases.md#two-tunes)

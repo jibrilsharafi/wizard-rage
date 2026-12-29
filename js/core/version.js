@@ -1,16 +1,30 @@
 // The version of the game and what changed in each one, newest first. package.json has the same number.
-// A note is [icon, title, what it means for you], or one sentence for small things.
+// notes are what is new, [icon, title, what it means for you]. fixes are what works again, [icon, sentence].
 // From 1.1.0 on they are translated, the older ones stay in English.
 import { t } from './lang.js';
 
 export const CHANGES = [
   {
+    version: '1.4.0',
+    title: t('Dead, but not quiet.'),
+    notes: [
+      ['eye', t('Watch your friends up close'), t('People come first, with their spell, numbers and last moves.')],
+      ['friends', t('Cheer or mock from the grave'), t('Send emojis to the mage you watch. An eye tells them how many are watching.')],
+      ['send', t('A livelier lobby'), t('Change your pet there and, in private games, chat while you wait.')],
+      ['share', t('Share your shame'), t('The share button knows if it was a triumph, a near miss or a disgrace.')],
+    ],
+    fixes: [
+      ['W', t('Mages in a bush no longer vanish while you watch: they turn dark.')],
+      ['start', t('The lobby shows one clear button while a match is running.')],
+    ],
+  },
+  {
     version: '1.3.2',
-    notes: [t('Invite links also work when the game runs inside another site.')],
+    fixes: [['share', t('Invite links also work when the game runs inside another site.')]],
   },
   {
     version: '1.3.1',
-    notes: [t('In a duel, only the cards you chose light up.')],
+    fixes: [['swords', t('In a duel, only the cards you chose light up.')]],
   },
   {
     version: '1.3.0',
@@ -66,19 +80,19 @@ export const CHANGES = [
   {
     version: '1.0.1',
     notes: [
-      'Aiming is easier: a spell that would just miss an enemy bends toward them.',
-      'The yellow arrow shows where your spell will fly.',
+      ['dmg', 'Aiming is easier: a spell that would just miss an enemy bends toward them.'],
+      ['range', 'The yellow arrow shows where your spell will fly.'],
     ],
   },
   {
     version: '1.0.0',
     notes: [
-      'Play with the phone on its side, and in full screen.',
-      'Play with one hand: drag to walk, tap to cast. Turn it on in Settings.',
-      'Everyone sees the same amount of ground, on any screen.',
-      'Every ultimate has its own icon, and you can choose your beard.',
-      'You can skip the tutorial.',
-      'Broken rocks and trees give no XP.',
+      ['grow', 'Play with the phone on its side, and in full screen.'],
+      ['cog', 'Play with one hand: drag to walk, tap to cast. Turn it on in Settings.'],
+      ['eye', 'Everyone sees the same amount of ground, on any screen.'],
+      ['mage', 'Every ultimate has its own icon, and you can choose your beard.'],
+      ['skip', 'You can skip the tutorial.'],
+      ['gem', 'Broken rocks and trees give no XP.'],
     ],
   },
 ];

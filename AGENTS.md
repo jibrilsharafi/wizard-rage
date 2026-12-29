@@ -40,7 +40,9 @@ npm run decisions  # rewrite the index of docs/decisions
 
 - Every push to `main` that a player can notice gets a new version: first in the list of `js/core/version.js`, and the same number in `package.json`. Without it nobody is told to reload.
 - 1.0.1 for a fix, 1.1.0 for something new, 2.0.0 for a different game.
-- The notes are for players: an icon, a title and one short sentence each, six at most, the most useful first. A small fix needs only the sentence.
+- The notes are for players and must be nice to read. What is new goes in `notes`, what works again goes in `fixes`: the game shows them apart, as New and Fixed. Never mix them.
+- Something new: an icon, a playful title and one short sentence. A fix: an icon and one sentence that says what works now. Six in all at most, the most useful first.
+- Every note has an icon that fits it, one of the `<symbol>`s in `index.html`. A version with something new also has a title with a joke, such as "Dead, but not quiet."
 
 ## Buttons
 

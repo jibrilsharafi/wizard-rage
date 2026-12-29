@@ -24,12 +24,20 @@ export function played() {
 
 const named = version => t('Version {version}', { version });
 
+/** What is new, or what was fixed: each with its own title and color. */
+const group = (kind, icon, name, list) =>
+  list.length
+    ? `<h4 class="${kind}">${ic(icon)}${name}</h4><ul class="big-news ${kind}">${list
+        .map(([icon, title, text]) => `<li>${ic(icon)}<div>${text ? `<b>${title}</b>${text}` : title}</div></li>`)
+        .join('')}</ul>`
+    : '';
+
 function open() {
   $('changes').querySelector('.wiki').innerHTML = CHANGES.map(
-    ({ version, title, notes }) =>
-      `<h3>${title ? `<small>${named(version)}</small>${title}` : named(version)}</h3><ul${title ? ' class="big-news"' : ''}>${notes
-        .map(n => (Array.isArray(n) ? `<li>${ic(n[0])}<div><b>${n[1]}</b>${n[2]}</div></li>` : `<li>${n}</li>`))
-        .join('')}</ul>`,
+    ({ version, title, notes = [], fixes = [] }) =>
+      `<h3>${title ? `<small>${named(version)}</small>${title}` : named(version)}</h3>` +
+      group('new', 'mark', t('New'), notes) +
+      group('fixed', 'wrench', t('Fixed'), fixes),
   ).join('');
   played();
   show('changes');

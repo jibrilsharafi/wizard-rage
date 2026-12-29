@@ -20,6 +20,11 @@
 - Instead of: A list of sentences, as in 1.0.0 and 1.0.1.
 - When: 26 Dec 2026 (a675a6d), version 1.1.0
 
+### New and fixed are apart
+- Decided: The notes of a version are in two groups, New in gold and Fixed in green and smaller. Every note has an icon.
+- Why: In one list a small fix looked as big as a new feature, and fixes alone were a plain line of text.
+- When: 29 Dec 2026, version 1.4.0
+
 ### Different versions do not meet online
 - Decided: Two devices with different versions of the online part do not find each other.
 - Why: They would not understand each other, and the match would break (deduced).
