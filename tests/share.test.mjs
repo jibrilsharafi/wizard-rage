@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { share, shareText } from '../js/core/share.js';
+import { moodAt, share, shareText } from '../js/core/share.js';
 import * as SIM from '../js/sim/index.js';
 
 const match = (mage, world) => {
@@ -15,6 +15,14 @@ test('a win says where, how and with which spell', () => {
   assert.match(text, /7 kills, 1234 damage, 3:20 survived/);
   assert.ok(text.includes(`🔥🔥💧⛰️ ${SIM.NAMES.FFW}, level 14, ultimate ${SIM.ULT[SIM.recipe('FFWE')]}`));
   assert.match(text, /https:\/\/jibrilsharafi\.github\.io\/wizard-rage\/$/);
+});
+
+test('the words follow the result', () => {
+  const signs = { 1: '🏆', 2: '🥈', 3: '🥈', 4: '🧙', 22: '🧙', 23: '💀', 30: '💀' };
+  for (const [place, sign] of Object.entries(signs)) assert.equal(moodAt(+place, 30).sign, sign, place);
+  const text = shareText(...match({ place: 29 }), false);
+  assert.match(text, /^💀 What a disgrace\. I placed 29th/);
+  assert.match(text, /Can you do worse\?/);
 });
 
 test('a loss with an unfinished spell leaves nothing undefined', () => {

@@ -51,7 +51,7 @@ The same action always has the same words, icon and style.
 | Go to the home screen | Home | `house` |
 | Go to another screen | Back, or Back to guide, Back to lobby | `arrow` |
 | Quit something that is running | Leave match, Leave duel, Leave tutorial, Leave game | `leave` |
-| Share | Share result, Share invite link | `share` |
+| Share | Share result (Share triumph, near miss or disgrace, by how it went), Share invite link | `share` |
 | Start playing | Play, Start match, Try... | `start` |
 | Start the same again | Play again, Rematch in a duel | `start` |
 | Send a message | Send | `send` |

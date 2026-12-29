@@ -149,6 +149,12 @@ export default {
   'I won a duel in Wizard Rage, {score}': "J'ai gagné un duel dans Wizard Rage, {score}",
   'I lost a duel in Wizard Rage, {score}': "J'ai perdu un duel dans Wizard Rage, {score}",
   'Can you do better?': 'Tu peux faire mieux ?',
+  'Share triumph': 'Partager le triomphe',
+  'Share near miss': 'Partager la déveine',
+  'Share disgrace': 'Partager la honte',
+  'So close.': 'Si près du but.',
+  'What a disgrace.': 'Quelle honte.',
+  'Can you do worse?': 'Tu peux faire pire ?',
   'Connecting...': 'Connexion...',
   // Controls and guide
   'Tap anywhere for the spell, tap the small button for the ultimate.': "Touche n'importe où pour le sort, et le petit bouton pour l'ultime.",

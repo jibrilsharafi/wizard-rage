@@ -154,6 +154,11 @@
 - Instead of: A button only for WhatsApp, the first form, replaced the same evening.
 - When: 25 Dec 2026 (c20accc, then b303c72)
 
+### Sharing follows how it went
+- Decided: The button and the text change with the result: triumph for a win, near miss for second and third, disgrace for the last quarter, which asks "Can you do worse?". A duel is a triumph or a disgrace.
+- Why: A bad result is more fun to share when the game laughs about it too.
+- When: 29 Dec 2026, version 1.4.0
+
 ### An invite is a link
 - Decided: The host shares a link that opens the game with the code already written, and only the button to join.
 - Why: not recorded

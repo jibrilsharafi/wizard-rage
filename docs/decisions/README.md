@@ -179,6 +179,7 @@ The reasons are in the entry named after each one.
 - [The host checks what guests send](online.md#the-host-checks-what-guests-send)
 - [Drawn arenas online](online.md#drawn-arenas-online)
 - [Share how a match went](online.md#share-how-a-match-went)
+- [Sharing follows how it went](online.md#sharing-follows-how-it-went)
 - [An invite is a link](online.md#an-invite-is-a-link)
 - [An invite goes straight into the game](online.md#an-invite-goes-straight-into-the-game)
 - [An invite from another site opens the public page](online.md#an-invite-from-another-site-opens-the-public-page)

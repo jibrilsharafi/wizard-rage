@@ -9,7 +9,7 @@ import { crowd, humansIn, ordinal } from '../core/place.js';
 import { deathLine, winLine } from '../core/quips.js';
 import { mastered, recordSpell, SPELLS } from '../core/mastery.js';
 import { MASTER, recordWin } from '../core/progress.js';
-import { shareText } from '../core/share.js';
+import { moodAt, shareText } from '../core/share.js';
 import { resultOf } from '../core/daily.js';
 import { save, store } from '../core/save.js';
 import { death, hits, me, net, setEnded, w } from '../core/state.js';
@@ -137,7 +137,7 @@ function drawShare(id, p, T) {
   $(id).hidden = !!w.practice;
   const daily = w.daily && resultOf(w.daily),
     text = daily ? dailyText(daily) : shareText(w, p, T, !!net);
-  shareButton($(id), t('Share result'), () => ({ text }));
+  shareButton($(id), moodAt(p.place, w.mages.length).button, () => ({ text }));
 }
 
 export function showDeath() {

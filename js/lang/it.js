@@ -157,6 +157,12 @@ export default {
   'I won a duel in Wizard Rage, {score}': 'Ho vinto un duello a Wizard Rage, {score}',
   'I lost a duel in Wizard Rage, {score}': 'Ho perso un duello a Wizard Rage, {score}',
   'Can you do better?': 'Sai fare di meglio?',
+  'Share triumph': 'Condividi trionfo',
+  'Share near miss': 'Condividi beffa',
+  'Share disgrace': 'Condividi vergogna',
+  'So close.': 'A un passo.',
+  'What a disgrace.': 'Che vergogna.',
+  'Can you do worse?': 'Sai fare di peggio?',
 
   // During a match
   'Connecting...': 'Connessione...',

@@ -5,7 +5,7 @@ import { $, face, ic } from '../core/dom.js';
 import { t } from '../core/lang.js';
 import { locale, ordinal } from '../core/place.js';
 import { save } from '../core/save.js';
-import { signs } from '../core/share.js';
+import { moodAt, moodOfDuel, opening, signs } from '../core/share.js';
 import { ARENA, crowdOf, NAMES } from '../sim/index.js';
 import { startDailyDuel } from './duel.js';
 import { startDaily } from './flow.js';
@@ -27,17 +27,18 @@ const days = n => t(n === 1 ? '{n} day in a row' : '{n} days in a row', { n });
 const magesIn = c => (c.duel ? 2 : crowdOf(c.laws, ARENA[c.map].mages));
 export const twistText = c => Object.entries(c.laws).map(([k, n]) => lawText(k, n)).join('. ');
 
+const dailyMood = r => (r.rounds ? moodOfDuel(r.won) : moodAt(r.place, r.of));
 /** What the share menu sends, without giving away more than the result. */
 export const dailyText = r => {
   const c = challenge(r.n);
   return [
-    `🧙 ${t('Wizard Rage, daily challenge {n}', { n: r.n })}`,
+    opening(dailyMood(r), t('Wizard Rage, daily challenge {n}', { n: r.n })),
     `${c.duel ? t('Duel') : MAPS[c.map]}, ${levelName(c.skill)}: ${r.rounds ? t(r.won ? 'won' : 'lost') : t('{place} of {n}', { place: ordinal(r.place), n: r.of })}`,
     `${squares(r)}${r.rounds ? '' : ` ⚔️ ${r.kills}`}`,
     `${signs(r.picks)}${NAMES[r.picks.slice(0, 3)] ? ` ${t(NAMES[r.picks.slice(0, 3)])}` : ''}`,
     ...(streak(r.n) > 1 ? [`📅 ${days(streak(r.n))}`] : []),
     '',
-    `${t('Can you do better?')} ${LINK}`,
+    `${dailyMood(r).dare} ${LINK}`,
   ].join('\n');
 };
 
@@ -86,7 +87,7 @@ export function drawDaily() {
 ${r ? '<div class="row"><button class="big" id="dailyShare"></button><button class="plain" id="dailyGo"></button></div>' : '<button class="big" id="dailyGo"></button><p class="hint" id="dailyNote"></p>'}`;
     face($('dailyGo'), 'start', r ? t('Play again') : t('Play'));
     $('dailyGo').onclick = playDaily;
-    if (r) shareButton($('dailyShare'), t('Share result'), () => ({ text: dailyText(r) }));
+    if (r) shareButton($('dailyShare'), dailyMood(r).button, () => ({ text: dailyText(r) }));
     else $('dailyNote').textContent = t('Same for everyone. Only the first try counts.');
   }
   $('dailyLeft').textContent = left();

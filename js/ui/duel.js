@@ -6,7 +6,7 @@ import { dice, resultOf } from '../core/daily.js';
 import { $, esc, face, ic, show } from '../core/dom.js';
 import { t } from '../core/lang.js';
 import { save, store } from '../core/save.js';
-import { signs } from '../core/share.js';
+import { moodOfDuel, opening, signs } from '../core/share.js';
 import { floats, fresh, me, net, seed, setEnded, setMeId, setMode, setSeed, setWait, setWorld, w } from '../core/state.js';
 import { tally } from '../core/trophies.js';
 import { ultIcon } from '../core/ult-icons.js';
@@ -390,7 +390,7 @@ function draw() {
     if (D.phase !== 'over') face($('duelBack'), 'leave', t('Leave duel'));
     else face($('duelBack'), 'house', t('Home'));
     if ($('duelInvite')) shareButton($('duelInvite'), t('Share invite link'), invitation, () => {});
-    if ($('duelShare')) shareButton($('duelShare'), t('Share result'), () => ({ text: D.day && resultOf(D.day.n) ? dailyText(resultOf(D.day.n)) : resultText() }));
+    if ($('duelShare')) shareButton($('duelShare'), moodOfDuel(D.winner === D.side).button, () => ({ text: D.day && resultOf(D.day.n) ? dailyText(resultOf(D.day.n)) : resultText() }));
   }
   if ($('duelTime')) {
     $('duelTime').textContent = time;
@@ -400,10 +400,13 @@ function draw() {
 
 const resultText = () =>
   [
-    `${D.winner === D.side ? '🏆' : '🧙'} ${t(D.winner === D.side ? 'I won a duel in Wizard Rage, {score}' : 'I lost a duel in Wizard Rage, {score}', { score: `${D.wins[D.side]} : ${D.wins[1 - D.side]}` })}`,
+    opening(
+      moodOfDuel(D.winner === D.side),
+      t(D.winner === D.side ? 'I won a duel in Wizard Rage, {score}' : 'I lost a duel in Wizard Rage, {score}', { score: `${D.wins[D.side]} : ${D.wins[1 - D.side]}` }),
+    ),
     ...D.log.map(r => `${signs(r.hands[D.side])} ${r.winner === D.side ? '✅' : '❌'} ${signs(r.hands[1 - D.side])}`),
     '',
-    `${t('Can you do better?')} https://jibrilsharafi.github.io/wizard-rage/`,
+    `${moodOfDuel(D.winner === D.side).dare} https://jibrilsharafi.github.io/wizard-rage/`,
   ].join('\n');
 
 /** The duel of the daily challenge: its bot plays the same hands against everybody. */
