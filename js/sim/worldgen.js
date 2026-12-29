@@ -7,6 +7,7 @@ import { H, rnd } from './math.js';
 import { gem, heart } from './pickups.js';
 import { cleanPet, PET_KINDS } from './pets.js';
 import { pickOf } from './rules.js';
+import { cleanTeams, teamMages } from './teams.js';
 
 function layout(w, spot, free) {
   const wall = (x, z, a) => {
@@ -145,6 +146,16 @@ function lawsOnMages(w) {
   }
 }
 
+/** People go where they chose, and bots fill both teams to the same size. */
+function makeTeams(w, teams) {
+  w.teams = true;
+  const free = [0, 1].map(team => w.mages.length / 2 - teams.filter(t => t === team).length);
+  w.mages.forEach((m, i) => {
+    m.team = teams[i] ?? (free[0] > 0 && (i % 2 || free[1] <= 0) ? 0 : 1);
+    if (i >= teams.length) free[m.team]--;
+  });
+}
+
 export function create({
   seed = 1,
   map = 0,
@@ -156,6 +167,7 @@ export function create({
   custom = null,
   pets = [],
   laws = null,
+  teams = null,
 } = {}) {
   custom = practice ? null : cleanCustom(custom);
   if (custom) map = CUSTOM_BASE;
@@ -164,6 +176,8 @@ export function create({
   mages = crowdOf(laws, mages);
   const hs = humans || (player ? [player] : []);
   mages = Math.max(mages, hs.length); // a small map makes room for everyone
+  teams = practice ? null : cleanTeams(teams, hs.length);
+  if (teams) mages = teamMages(mages, teams);
   const w = {
     seed,
     map,
@@ -363,6 +377,7 @@ export function create({
         b = w.mages[j];
       [a.x, a.z, b.x, b.z] = [b.x, b.z, a.x, a.z];
     } // the player does not always start in the middle
+  if (teams) makeTeams(w, teams);
   lawsOnMages(w);
   for (let i = 0; i < A.gems * (law(w, 'feast') ? LAW.feast : 1); i++) gem(w);
   for (let i = 0; i < A.hearts * LAW.hearts ** law(w, 'hearts'); i++) heart(w);
