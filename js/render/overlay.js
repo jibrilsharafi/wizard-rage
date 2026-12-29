@@ -5,6 +5,7 @@ import { label } from '../core/label.js';
 import { t } from '../core/lang.js';
 import { floats, me, stick, w } from '../core/state.js';
 import { rank } from './gear.js';
+import { drawWords } from './graves.js';
 import { R3 } from './scene.js';
 import { drawTimers, timers } from './timers.js';
 import { fx } from './viewport.js';
@@ -124,6 +125,7 @@ export function overlay(dt, W, H) {
       fx.fillText(s, x, y - 10);
     }
   });
+  drawWords(fx, pt);
   // Emojis, over the names
   w.mages.forEach((m, i) => {
     const left = m.alive && m.say ? m.say.until - performance.now() : 0,

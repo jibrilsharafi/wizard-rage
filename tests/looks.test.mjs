@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BEARD, BEARD_COLORS, BEARDS, HATS, PETS, ROBES } from '../js/core/content.js';
+import { BEARD, BEARD_COLORS, BEARDS, GRAVES, HAIRS, HATS, PETS, ROBES, WORDS } from '../js/core/content.js';
 import { save } from '../js/core/save.js';
 import { TROPHIES } from '../js/core/trophies.js';
 import { OPENS, opener, prizes } from '../js/core/unlocks.js';
 import { otherLook, myLook } from '../js/render/gear.js';
 import { myPet } from '../js/ui/pets.js';
 
-const SIZE = { robe: ROBES.length, hat: HATS.length, beard: BEARDS.length, beardColor: BEARD_COLORS.length };
-const FREE = { robe: [0], hat: [0], beard: [0, BEARD], beardColor: [0] };
+const SIZE = { robe: ROBES.length, hat: HATS.length, beard: BEARDS.length, beardColor: BEARD_COLORS.length, hair: HAIRS.length, grave: GRAVES.length, words: WORDS.length };
+const FREE = { robe: [0], hat: [0], beard: [0, BEARD], beardColor: [0], hair: [0, 1], grave: [0], words: [0, 1] };
 const ids = TROPHIES.map(t => t.id);
 
 test('everything but the first look opens with a trophy', () => {
@@ -42,7 +42,7 @@ test('saved positions keep their meaning', () => {
 
 test('what is not open is not worn', () => {
   Object.assign(save, { hat: 8, beard: 3, robe: 99, pet: 'golem', trophies: {} });
-  assert.deepEqual(myLook(), { robe: 0, hat: 0, beard: BEARD, beardColor: 0 });
+  assert.deepEqual(myLook(), { robe: 0, hat: 0, beard: BEARD, beardColor: 0, body: 0, hair: 0, grave: 0, words: 0 });
   assert.equal(myPet(), '');
   save.trophies.play1 = 1;
   assert.equal(myPet(), 'owl');

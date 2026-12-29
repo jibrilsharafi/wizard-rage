@@ -216,6 +216,38 @@ export const BEARD_COLORS = [
   [t('Moss'), 0x6fa53a],
   [t('Gold'), 0xffc62e],
 ];
+/** Man or woman, by the number in the save. */
+export const BODIES = [t('Man'), t('Woman')];
+/** Hair of a woman, in the color of the beard. */
+export const HAIRS = [t('Loose hair'), t('Bob'), t('Ponytail'), t('Pigtails'), t('Braid'), t('Curls'), t('Bun'), t('Endless hair')];
+/** What stays where a mage fell: name and shape. The shapes are in js/render/graves.js. */
+export const GRAVES = [
+  [t('Puff of smoke'), 'smoke'],
+  [t('Gravestone'), 'stone'],
+  [t('Potted plant'), 'plant'],
+  [t('Empty boots'), 'boots'],
+  [t('Wet floor sign'), 'sign'],
+  [t('Garden gnome'), 'gnome'],
+  [t('Ghost'), 'ghost'],
+  [t('Golden statue'), 'statue'],
+];
+/** Last words, 28 letters at most in every language. */
+export const WORDS = [
+  t('Ouch'),
+  t('I was here'),
+  t('Worth it'),
+  t('I meant to do that'),
+  t('It was the lag'),
+  t('Back in five minutes'),
+  t('I said I was fine'),
+  t('It worked in theory'),
+  t('Avenge my hat'),
+  t('The grass looked safer'),
+  t('Undefeated until now'),
+  t('I was perfectly calm'),
+  t('So much reading for this'),
+  t('I had already won'),
+];
 /** What three equal elements give, such as "Pure fire: +50% damage". */
 export const pureText = picks => {
   const n = Math.round((SIM.pure(picks) - 1) * 100);

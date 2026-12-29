@@ -1,5 +1,5 @@
 // What sets mages apart: hats, beards and robes, and gold that grows with their level.
-import { BEARD, BEARD_COLORS, BEARDS, HATS, ROBES } from '../core/content.js';
+import { BEARD, BEARD_COLORS, BEARDS, BODIES, GRAVES, HAIRS, HATS, ROBES, WORDS } from '../core/content.js';
 import { save } from '../core/save.js';
 import { isOpen } from '../core/unlocks.js';
 import { R3 } from './scene.js';
@@ -314,6 +314,10 @@ export const myLook = () => ({
   hat: worn('hat', HATS),
   beard: worn('beard', BEARDS, BEARD),
   beardColor: worn('beardColor', BEARD_COLORS),
+  body: worn('body', BODIES),
+  hair: worn('hair', HAIRS),
+  grave: worn('grave', GRAVES),
+  words: worn('words', WORDS),
 });
 
 // Bots wear everything but the crown and the gold beard, which only the best players have. Plain hats come up more often.

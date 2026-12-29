@@ -3,6 +3,7 @@ import { HEX } from '../core/content.js';
 import { ended, me, mode, w, wait, watched } from '../core/state.js';
 import { burst, flash, float1 } from './effects.js';
 import { dress } from './gear.js';
+import { drawGraves } from './graves.js';
 import { overlay } from './overlay.js';
 import { flyArrows } from './pet.js';
 import { R3 } from './scene.js';
@@ -197,6 +198,7 @@ export function render(dt, now) {
   }
   for (const k in n) for (let i = n[k]; i < R3.shots[k].length; i++) R3.shots[k][i].visible = false;
   drawZones(dt, now);
+  drawGraves(dt, now);
   flyArrows(dt);
   for (const s of R3.spikes)
     if (s.visible) {

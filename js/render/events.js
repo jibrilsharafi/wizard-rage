@@ -7,6 +7,7 @@ import { t } from '../core/lang.js';
 import { killLine } from '../core/quips.js';
 import { noteMove } from '../core/moves.js';
 import { floats, hits, me, mode, setDeath, setWatch, w, watched } from '../core/state.js';
+import { leave } from './graves.js';
 import { burst, flash, mark, ringFx, shake, spike, spikeRing } from './effects.js';
 import { shootArrow } from './pet.js';
 import { R3 } from './scene.js';
@@ -183,6 +184,7 @@ export function events() {
       if (!e.k) beep(240, 90, 0.12, 'triangle', 0.05);
     }
     if (e.t === 'die') {
+      leave(w, e);
       burst(e.x, 1, e.z, 36, R3.COL[1 + (e.id % 9)], 12, 0.34, 0.9);
       flash(e.x, 1.2, e.z, 9, 0xfff3d9, 0.4);
       ringFx(e.x, e.z, 3, 0xfff3d9);

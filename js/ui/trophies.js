@@ -1,5 +1,5 @@
 // The trophy page, shared with the match history, and the lines that tell what you have just won.
-import { BEARD_COLORS, BEARDS, HATS, PETS, ROBES } from '../core/content.js';
+import { BEARD_COLORS, BEARDS, GRAVES, HAIRS, HATS, PETS, ROBES, WORDS } from '../core/content.js';
 import { $, ic, show } from '../core/dom.js';
 import { t } from '../core/lang.js';
 import { number } from '../core/place.js';
@@ -22,6 +22,9 @@ const text = (kind, value) =>
     hat: () => t('{name} hat', { name: HATS[value] }),
     beard: () => t('{name} beard', { name: BEARDS[value][0] }),
     beardColor: () => t('{name} beard color', { name: BEARD_COLORS[value][0] }),
+    hair: () => HAIRS[value],
+    grave: () => GRAVES[value][0],
+    words: () => `“${WORDS[value]}”`,
   })[kind]();
 /** "Owl pet, Plum robe", or nothing. */
 export const prizeText = id => prizes(id).map(([kind, value]) => text(kind, value)).join(', ');

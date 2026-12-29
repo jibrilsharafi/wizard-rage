@@ -3,7 +3,7 @@ import { save } from './save.js';
 import { won } from './trophies.js';
 
 /* For each choice, the trophy that opens each value. A value that is not here is always open.
-   Robes, hats and beards go by their position in js/core/content.js. A trophy opens two things at most, of different kinds. */
+   Robes, hats, beards, hair, graves and last words go by their position in js/core/content.js. A trophy opens two things at most, of different kinds. */
 export const OPENS = {
   pet: { owl: 'play1', wisp: 'win1', elf: 'win5', golem: 'hard' },
   robe: {
@@ -16,6 +16,12 @@ export const OPENS = {
   },
   beard: { 1: 'close', 3: 'win25', 4: 'arena', 5: 'kills10', 6: 'kills500', 7: 'master', 8: 'walk' },
   beardColor: { 1: 'manual', 2: 'reactions', 3: 'lose10', 4: 'double', 5: 'spells27', 6: 'guard', 7: 'win100' },
+  hair: { 2: 'ult1', 3: 'kills5', 4: 'maps', 5: 'win5', 6: 'noult', 7: 'ult15' },
+  grave: { 1: 'lose10', 2: 'hearts', 3: 'pads', 4: 'reactions', 5: 'shrines', 6: 'double', 7: 'masters' },
+  words: {
+    2: 'peace', 3: 'self', 4: 'second', 5: 'friend', 6: 'storm', 7: 'manual',
+    8: 'kills100', 9: 'bush', 10: 'streak7', 11: 'rage5', 12: 'grimoire', 13: 'platinum',
+  },
 };
 
 /** The id of the trophy that opens this value, or undefined when it is always open. */
