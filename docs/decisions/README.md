@@ -175,6 +175,7 @@ The reasons are in the entry named after each one.
 - [You see how many watch you](online.md#you-see-how-many-watch-you)
 - [One button while a match is running](online.md#one-button-while-a-match-is-running)
 - [Six emojis, no chat](online.md#six-emojis-no-chat)
+- [A chat in private lobbies](online.md#a-chat-in-private-lobbies)
 - [The host checks what guests send](online.md#the-host-checks-what-guests-send)
 - [Drawn arenas online](online.md#drawn-arenas-online)
 - [Share how a match went](online.md#share-how-a-match-went)

@@ -128,6 +128,13 @@
 - Why: They are simple and need nobody to check them. Written messages between strangers would need moderation.
 - Instead of: A written chat.
 - When: 26 Dec 2026 (e966c54), version 1.1.0
+- Status: in private lobbies replaced by "A chat in private lobbies", in force everywhere else
+
+### A chat in private lobbies
+- Decided: Who is in a private game can write in the lobby, 80 letters at a time. Nothing is saved, and who comes later sees only the last message of each person.
+- Why: Friends want to agree on the map or make fun of each other between two matches.
+- Instead of: A chat in public games too, because messages between strangers would need moderation. A chat during the match, where nobody has free hands.
+- When: 29 Dec 2026, version 1.4.0
 
 ### The host checks what guests send
 - Decided: Every message of a guest is checked, and each guest has a secret key for their place.

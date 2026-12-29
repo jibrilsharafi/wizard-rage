@@ -67,6 +67,7 @@
 <symbol id="enter" viewBox="0 0 24 24"><path d="M22 2H11v5h3V5h5v14h-5v-2h-3v5h11zM10 6l6 6-6 6-2-2 2.500-2.500H2v-3h8.500L8 8z"/></symbol>
 <symbol id="start" viewBox="0 0 24 24"><path d="M5 2l16 10L5 22z"/></symbol>
 <symbol id="source" viewBox="0 0 24 24"><path d="M7 5l2 2-5 5 5 5-2 2-7-7zM17 5l7 7-7 7-2-2 5-5-5-5zM12.500 4h2.700l-3.700 16H8.800z"/></symbol>
+<symbol id="send" viewBox="0 0 24 24"><path d="M1.500 2.500L23 12 1.500 21.500 4.500 13.500 14 12 4.500 10.500z"/></symbol>
 <symbol id="mark" viewBox="0 0 24 24"><path d="M9.500 1h5l-1 14h-3zM12 17.500a2.750 2.750 0 1 1 0 5.500 2.750 2.750 0 0 1 0-5.500z"/></symbol>
 <symbol id="skip" viewBox="0 0 24 24"><path d="M2 4l10 8-10 8zM12 4l7 6V4h3v16h-3v-6l-7 6z"/></symbol>
 <symbol id="plus" viewBox="0 0 24 24"><path d="M10 2h4v8h8v4h-8v8h-4v-8H2v-4h8z"/></symbol>
@@ -184,6 +185,7 @@
 <label for="code" id="codeL">Or join with their code</label><div class="row"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="LUPO"><button class="plain" data-icon="enter" id="joinRoom">Join</button></div></div></div>
 <div id="lobIn" hidden><p id="codeCap"></p><b id="bigCode"></b><button class="plain wide" id="invite"></button>
 <h3 id="whoT"></h3><ul id="who"></ul>
+<div id="chat" hidden><ul id="chatL" role="log" aria-label="Chat"></ul><form id="chatF" class="row"><input id="chatT" maxlength="80" autocomplete="off" enterkeyhint="send" placeholder="Write to your friends" aria-label="Write to your friends"><button class="plain" data-icon="send">Send</button></form></div>
 <h3 id="elT" role="status"></h3><div class="trio" id="elTrio" role="group" aria-labelledby="elT"></div><p class="note">You can change it until the match starts.</p>
 <div id="lobPet" hidden><h3 id="lobPetT" role="status"></h3><div class="pictures pet" id="lobPets" role="group" aria-labelledby="lobPetT"></div></div>
 <h3 id="arenaT"></h3><p id="lobbyArena" hidden></p><div class="carousel"></div><div class="skill" role="group" aria-label="Difficulty"></div><p class="hint"></p>

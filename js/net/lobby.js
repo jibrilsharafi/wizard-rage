@@ -10,6 +10,7 @@ import { save, store } from '../core/save.js';
 import { GAME } from '../core/share.js';
 import { isOpen } from '../core/unlocks.js';
 import { mode, net, setMeId, setNet, w } from '../core/state.js';
+import { initChat, readChat } from './chat.js';
 import { cleanMap, cleanName } from './codec.js';
 import { readSnap } from './guest.js';
 import { stillPlaying } from './host.js';
@@ -276,9 +277,12 @@ function onPeers() {
       }
     }
   }
+  if (net) readChat(chatting());
   if (!$('lobby').hidden && !dueling()) renderLobby();
 }
 
+/** Only people with a code can write: strangers would need somebody to check the messages. */
+const chatting = () => !!net && !net.duel && !PUBLIC.includes(net.code);
 
 /** The pets that are open, to change before the match. The same choice as in Mage and pet. */
 function drawPets() {
@@ -345,6 +349,7 @@ export function renderLobby() {
   lobKey = k;
   drawMaps();
   drawPets();
+  readChat(chatting());
   const { customName } = net; // only a guest has it
   $('lobbyArena').hidden = net.host || !customName;
   $('lobbyArena').textContent = customName ? t('Custom arena, {name}', { name: customName }) : '';
@@ -494,6 +499,7 @@ export function initLobby() {
     const b = e.target.closest('button');
     if (b) setPet(b.dataset.pet);
   };
+  initChat(chatting);
 }
 
 // Imported values are read-only, so other modules write through these

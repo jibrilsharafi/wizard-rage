@@ -30,11 +30,19 @@ export const cleanInput = v =>
       ]
     : null;
 
+/** A message of the chat, [number, text]: one line of at most 80 letters, without signs that hide or turn the text. Null when empty. */
+export function cleanChat(v) {
+  if (!Array.isArray(v) || typeof v[1] !== 'string') return null;
+  const line = [...v[1].slice(0, 400).replace(/[^\P{C}\u200d]|[\p{Zl}\p{Zp}]/gu, ' ').replace(/\p{M}{3,}/gu, '')].slice(0, 80).join('').trim();
+  return line ? [whole(v[0], 0, 1e9), line] : null;
+}
+
 const FROM_GUEST = {
   nm: v => cleanName(text(v)),
   el: cleanElement,
   cc: v => cleanCountry(text(v)),
   pet: cleanPet,
+  chat: cleanChat,
   i: cleanInput,
   hand: v => (Array.isArray(v) && legalHand(v[2], []) ? [whole(v[0], 0, 1e9), whole(v[1], 1, 3), v[2]] : null),
   again: v => whole(v, 0, 1e9),
