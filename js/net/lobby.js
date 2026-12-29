@@ -7,6 +7,7 @@ import { $, face, ic, show } from '../core/dom.js';
 import { t } from '../core/lang.js';
 import { customSkill, ownChosen, selectedMap, selectedSkill } from '../core/progress.js';
 import { save } from '../core/save.js';
+import { GAME } from '../core/share.js';
 import { mode, net, setMeId, setNet, w } from '../core/state.js';
 import { cleanMap, cleanName } from './codec.js';
 import { readSnap } from './guest.js';
@@ -422,7 +423,9 @@ function openLobby() {
   lobMsg('');
 }
 
-const inviteLink = () => `${location.origin}${location.pathname}#join=${net.code}`;
+/** In a frame of another site, such as itch.io, this page has no address to give, so a friend gets the public one. */
+const framed = self !== top;
+const inviteLink = () => `${framed ? GAME : location.origin + location.pathname}#join=${net.code}`;
 /** What the share menu sends to a friend. */
 export const invitation = () => ({
   title: 'Wizard Rage',
@@ -448,7 +451,7 @@ export function initLobby() {
   // Without a clipboard the link is there to copy by hand
   shareButton($('invite'), t('Share invite link'), invitation, () => lobMsg(inviteLink()));
   // A link only helps when friends can open this page too
-  $('invite').hidden = !location.protocol.startsWith('http') || ['localhost', '127.0.0.1'].includes(location.hostname);
+  $('invite').hidden = !framed && (!location.protocol.startsWith('http') || ['localhost', '127.0.0.1'].includes(location.hostname));
   addEventListener('hashchange', openInvite);
   $('joinRoom').onclick = doJoin;
   $('code').addEventListener('keydown', e => {

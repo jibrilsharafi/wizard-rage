@@ -175,6 +175,7 @@ The reasons are in the entry named after each one.
 - [Share how a match went](online.md#share-how-a-match-went)
 - [An invite is a link](online.md#an-invite-is-a-link)
 - [An invite goes straight into the game](online.md#an-invite-goes-straight-into-the-game)
+- [An invite from another site opens the public page](online.md#an-invite-from-another-site-opens-the-public-page)
 - [No list of friends](online.md#no-list-of-friends)
 - [A picture for the link](online.md#a-picture-for-the-link)
 - [Ideas and bugs go to GitHub](online.md#ideas-and-bugs-go-to-github)

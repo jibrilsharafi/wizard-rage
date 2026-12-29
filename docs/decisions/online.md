@@ -131,6 +131,12 @@
 - Instead of: The button to join, then the whole tutorial. Joining while the page is behind others, where the host would start with nobody there, so it waits until the page is looked at.
 - When: 26 Dec 2026, version 1.2.2
 
+### An invite from another site opens the public page
+- Decided: When the game is shown inside another site, such as itch.io, the invite link opens the page on GitHub. The two meet with the same code.
+- Why: The page inside itch.io has an address that changes at every upload, and a friend would see it without the rest of the site.
+- Instead of: A separate version of the game for each site, one more thing to keep equal.
+- When: 29 Dec 2026
+
 ### No list of friends
 - Decided: There are no friends to add, only links to share.
 - Why: Without a server a friend can be seen only while they have the game open, nobody can be told that you are waiting, and the list goes away with the data of the browser. A link in a chat does it better.

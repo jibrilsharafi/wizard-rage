@@ -4,7 +4,7 @@ import { levelName, MAPS } from './content.js';
 import { t } from './lang.js';
 import { crowd, humansIn, ordinal } from './place.js';
 
-const GAME = 'https://jibrilsharafi.github.io/wizard-rage/'; // friends need the public page, wherever this one is open
+export const GAME = 'https://jibrilsharafi.github.io/wizard-rage/'; // friends need the public page, wherever this one is open
 const SIGN = { F: '🔥', W: '💧', E: '⛰️' };
 /** The elements of a mage, as emojis. */
 export const signs = picks => [...picks].map(e => SIGN[e]).join('');
@@ -27,6 +27,20 @@ export function shareText(w, p, T, online) {
   ].join('\n');
 }
 
+async function copy(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (e) {
+    // In a frame of another site, such as itch.io, or without https, only the old way may copy
+    const box = Object.assign(document.createElement('textarea'), { value: text });
+    document.body.append(box);
+    box.select();
+    const done = document.execCommand('copy');
+    box.remove();
+    if (!done) throw e;
+  }
+}
+
 /** Opens the share menu of the device, or copies the text or link where there is none. True when it was copied. */
 export async function share(data) {
   if (navigator.share) {
@@ -37,6 +51,6 @@ export async function share(data) {
       if (e.name === 'AbortError') return false; // closed without choosing
     }
   }
-  await navigator.clipboard.writeText(data.url || data.text);
+  await copy(data.url || data.text);
   return true;
 }
