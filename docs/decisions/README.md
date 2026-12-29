@@ -34,7 +34,7 @@ The reasons are in the entry named after each one.
 - A tall spell tree: "The spell tree"
 - Sharing only on WhatsApp: "Share how a match went"
 - Watching in matches with bots only: "Watch any mage"
-- Name and pet in the lobby: "One place for name, looks and pet"
+- Name and looks in the lobby: "One place for name, looks and pet"
 - Starting an online match alone: "No match alone online"
 - The limit of 4 people: "Up to 16 people"
 - One tune for everything: "Two tunes"- 1500 health in a duel: "Normal health and three lives"
@@ -205,6 +205,7 @@ The reasons are in the entry named after each one.
 - [Only the first try counts](progress.md#only-the-first-try-counts)
 - [Everything is open in the daily challenge](progress.md#everything-is-open-in-the-daily-challenge)
 - [One place for name, looks and pet](progress.md#one-place-for-name-looks-and-pet)
+- [The pet can change in the lobby](progress.md#the-pet-can-change-in-the-lobby)
 - [A real wardrobe](progress.md#a-real-wardrobe)
 - [The long beard is tied to the side](progress.md#the-long-beard-is-tied-to-the-side)
 - [Colors from a list](progress.md#colors-from-a-list)

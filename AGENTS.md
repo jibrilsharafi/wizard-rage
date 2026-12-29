@@ -62,7 +62,7 @@ The same action always has the same words, icon and style.
 - Every action button has an icon before its words. Only choices (difficulty, hat, keys) and `Cancel` have none.
 - An icon has one meaning. The icons are the `<symbol>`s in `index.html`.
 - `.big` (gold) is the main action, at most one on a screen. All the others are `.plain`. `.wide` fills the row.
-- A choice lives in one place. Name, looks and pet are only in Mage and pet, and every other screen uses them.
+- A choice lives in one place. Name, looks and pet are only in Mage and pet, and every other screen uses them. The pet is also in the online lobby, and it is the same choice.
 - The way out of a page is at the top right.
 - In `index.html` write `data-icon="house"`. When the words change while playing, use `face(button, icon, text)` from `js/core/dom.js`.
 - Share buttons use `shareButton()` from `js/ui/widgets.js`, so they all answer "Copied" in the same way.

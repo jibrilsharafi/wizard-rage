@@ -102,6 +102,13 @@
 - Why: It was not clear where to change the mage, and the online menu asked for the name and the pet again.
 - Instead of: Name and pet in the lobby.
 - When: 25 Dec 2026 (9aaba62, 56add4c, c14c584), version 1.0.0
+- Status: for the pet replaced by "The pet can change in the lobby", the rest is in force
+
+### The pet can change in the lobby
+- Decided: The online lobby shows the pets you have opened, and a tap changes yours. It is the same choice as in "Mage and pet", not a second one.
+- Why: With friends you want another pet after a match, and Mage and pet closes the game you are in. A pet changes how you play, the looks do not, so they stay out.
+- Instead of: The name and the looks in the lobby too.
+- When: 29 Dec 2026, version 1.4.0
 
 ### A real wardrobe
 - Decided: 12 hats, 9 beards, 16 robes, 8 beard colors, and a mage with a face, shown large while you choose.

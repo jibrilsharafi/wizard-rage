@@ -1,13 +1,14 @@
 // Lobby screen: create, join and leave a game.
 import * as SIM from '../sim/index.js';
-import { EL, MAPS, SKILL } from '../core/content.js';
+import { EL, MAPS, PETS, SKILL } from '../core/content.js';
 import { country } from '../core/country.js';
 import { label } from '../core/label.js';
 import { $, face, ic, show } from '../core/dom.js';
 import { t } from '../core/lang.js';
 import { customSkill, ownChosen, selectedMap, selectedSkill } from '../core/progress.js';
-import { save } from '../core/save.js';
+import { save, store } from '../core/save.js';
 import { GAME } from '../core/share.js';
+import { isOpen } from '../core/unlocks.js';
 import { mode, net, setMeId, setNet, w } from '../core/state.js';
 import { cleanMap, cleanName } from './codec.js';
 import { readSnap } from './guest.js';
@@ -20,6 +21,7 @@ import { CUSTOM_BASE } from '../sim/custom.js';
 import { myArena } from '../ui/custom.js';
 import { duelLost, dueling, followDuel, hostWait } from '../ui/duel.js';
 import { demo } from '../ui/flow.js';
+import { petPicture } from '../render/thumbs.js';
 import { drawMaps, mapNow, onLocked } from '../ui/maps.js';
 import { duelMode } from '../ui/modes.js';
 import { beforeMatch } from '../ui/tutorial.js';
@@ -277,6 +279,27 @@ function onPeers() {
   if (!$('lobby').hidden && !dueling()) renderLobby();
 }
 
+
+/** The pets that are open, to change before the match. The same choice as in Mage and pet. */
+function drawPets() {
+  const open = Object.keys(PETS).filter(p => isOpen('pet', p));
+  $('lobPet').hidden = open.length < 2;
+  if (open.length < 2) return;
+  $('lobPetT').textContent = t('Your pet is {pet}', { pet: PETS[myPet()][0] });
+  $('lobPets').innerHTML = open
+    .map(p => `<button data-pet="${p}" aria-pressed="${p === myPet()}" aria-label="${PETS[p][0]}"><img src="${petPicture(p)}" alt=""></button>`)
+    .join('');
+}
+
+function setPet(pet) {
+  if (!net || !isOpen('pet', pet)) return;
+  save.pet = pet;
+  store();
+  net.rm.presence({ pet });
+  drawPets();
+  $('lobPets').querySelector(`[data-pet="${pet}"]`)?.focus({ preventScroll: true });
+}
+
 let lobKey = '';
 const hostBusy = () => !!seen().find(p => p.peer === net.hp)?.presence.busy;
 
@@ -321,6 +344,7 @@ export function renderLobby() {
   if (k === lobKey) return;
   lobKey = k;
   drawMaps();
+  drawPets();
   const { customName } = net; // only a guest has it
   $('lobbyArena').hidden = net.host || !customName;
   $('lobbyArena').textContent = customName ? t('Custom arena, {name}', { name: customName }) : '';
@@ -466,6 +490,10 @@ export function initLobby() {
   $('goNet').onclick = hostStart;
   $('lobEye').onclick = () => openWatch('lobby');
   trio('elTrio', 0, setEl);
+  $('lobPets').onclick = e => {
+    const b = e.target.closest('button');
+    if (b) setPet(b.dataset.pet);
+  };
 }
 
 // Imported values are read-only, so other modules write through these
