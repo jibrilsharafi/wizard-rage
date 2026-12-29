@@ -32,6 +32,7 @@ npm run decisions  # rewrite the index of docs/decisions
 ## Before you push
 
 - Run `npm test`. Every push to `main` goes online.
+- The game is also on itch.io, which is updated by hand. `docs/publishing.md` has every step for both.
 - Look at every screen you changed on a phone upright (390x844), a phone on its side (750x331) and a computer (1280x720). Nothing may overlap or be cut.
 - The game must be fair on every screen: all show the same square metres of ground (`js/render/view.js`).
 - Code, comments and commits are in English. The game speaks English, Italian, French, German and Spanish, see Languages.
