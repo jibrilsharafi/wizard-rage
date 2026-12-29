@@ -5,6 +5,10 @@ import { t } from './lang.js';
 
 export const CHANGES = [
   {
+    version: '1.3.2',
+    notes: [t('Invite links also work when the game runs inside another site.')],
+  },
+  {
     version: '1.3.1',
     notes: [t('In a duel, only the cards you chose light up.')],
   },

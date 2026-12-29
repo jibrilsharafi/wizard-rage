@@ -147,6 +147,12 @@
 - Why: A bare link looks like nothing, and this is how most people meet the game.
 - When: 28 Dec 2026, version 1.3.0
 
+### The link sells the idea, not the numbers
+- Decided: The picture, the title and the readme say "A battle royale for wizards with issues" and "Cheaper than anger management".
+- Why: The number of mages and of spells can grow, and then every picture and text would be old.
+- Instead of: "A 100-mage battle royale in your browser. 27 spells. No install, no account", which sounds like an ad.
+- When: 29 Dec 2026, version 1.3.2
+
 ### Ideas and bugs go to GitHub
 - Decided: Settings has a button to report a bug or share an idea, which opens the issues of the project.
 - Why: The link was only in the readme, which players never see.

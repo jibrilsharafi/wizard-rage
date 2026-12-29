@@ -178,6 +178,7 @@ The reasons are in the entry named after each one.
 - [An invite from another site opens the public page](online.md#an-invite-from-another-site-opens-the-public-page)
 - [No list of friends](online.md#no-list-of-friends)
 - [A picture for the link](online.md#a-picture-for-the-link)
+- [The link sells the idea, not the numbers](online.md#the-link-sells-the-idea-not-the-numbers)
 - [Ideas and bugs go to GitHub](online.md#ideas-and-bugs-go-to-github)
 
 ### [Trophies, history, looks and pets](progress.md)

@@ -2,7 +2,7 @@
 
 <h1><img src="docs/banner.svg" alt="Wizard Rage" width="880"></h1>
 
-**A mage battle royale in your browser. Nothing to install, no account.**
+**A battle royale for wizards with issues. Cheaper than anger management.**
 
 English · Italiano · Français · Deutsch · Español
 
@@ -14,7 +14,7 @@ English · Italiano · Français · Deutsch · Español
 
 ## Mix fire, water and earth
 
-You cast where you walk. Three elements, in the order you pick them, make one of **27 spells**. The fourth unlocks your **ultimate**.
+You cast where you walk. Three elements, in the order you pick them, make your **spell**. The fourth unlocks your **ultimate**.
 
 <img src="docs/spell-tree.svg" alt="Spell tree: fire, water and earth branch into 27 spells, and a fourth element adds one of 15 ultimates" width="880">
 
@@ -30,7 +30,7 @@ Win to open the next map and a harder difficulty, from Easy to Master. Then come
 
 ## Come back tomorrow
 
-The **daily challenge** is one match or duel a day, the same for everyone, and only your first try counts. Share your squares and keep your days in a row. Win with each of the 27 spells to give all of them a gold medal.
+The **daily challenge** is one match or duel a day, the same for everyone, and only your first try counts. Share your squares and keep your days in a row. Win with every spell to give all of them a gold medal.
 
 ## Make your mage, pick a pet
 
