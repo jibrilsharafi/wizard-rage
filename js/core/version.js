@@ -5,6 +5,10 @@ import { t } from './lang.js';
 
 export const CHANGES = [
   {
+    version: '1.3.1',
+    notes: [t('In a duel, only the cards you chose light up.')],
+  },
+  {
     version: '1.3.0',
     title: t('This one never ends.'),
     notes: [

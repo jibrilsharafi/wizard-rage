@@ -972,6 +972,7 @@ export default {
   'Win on Rage 5.': 'Vinci su Rabbia 5.',
   'Report a bug or share an idea': "Segnala un errore o un'idea",
   'Win on Master on a map to open Rage there: levels that add one rule each, and never end.': 'Vinci su Master su una mappa per aprire la Rabbia: livelli che aggiungono una regola ciascuno e non finiscono mai.',
+  'In a duel, only the cards you chose light up.': 'Nei duelli si accendono solo le carte che hai scelto.',
   'This one never ends.': 'Questa non finisce mai.',
   'A daily challenge': 'La sfida del giorno',
   'The same match or duel for everyone. Only your first try counts, so no pressure.': 'La stessa partita o lo stesso duello per tutti. Conta solo il primo tentativo, quindi senza ansia.',
