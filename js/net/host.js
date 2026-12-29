@@ -36,6 +36,7 @@ export function hostInputs(own) {
         device: v[9] ? 'keys' : 'touch',
       };
       net.look[i] = v[10] | 0;
+      net.eyes[i] = v[12] ? net.look[i] : -1;
       if (v[11] && v[11] !== net.said[i]) {
         net.said[i] = v[11];
         say(i, v[11] % SAY.length);
@@ -49,12 +50,15 @@ const alive = i => (w.mages[i]?.alive ? w.mages[i] : null);
 /** Whose surroundings guest i gets: their own mage, or the one they watch after it died. */
 const focus = i => alive(i) || alive(net.look[i]) || w.mages.find(m => m.alive) || w.mages[i];
 
-/** Shows an emoji over a mage to everyone nearby, one every second and a half at most. */
+/** How many people who died have this mage on their screen. A guest knows it only for the mage they follow. */
+export const watchers = id => (!net ? 0 : net.host ? net.ids.filter((_, i) => net.eyes[i] === id && !w.mages[i].alive && !away(i)).length : net.watching || 0);
+
+/** Shows an emoji to everyone nearby, one every second and a half at most: over your mage, or by the one you watch after dying. */
 export function say(i, d) {
-  const m = w.mages[i];
+  const m = w.duel ? w.mages[i] : focus(i);
   if (!m.alive || w.t - (net.saidAt[i] ?? -9) < 1.5) return;
   net.saidAt[i] = w.t;
-  w.ev.push({ t: 'say', id: i, d, x: m.x, z: m.z });
+  w.ev.push({ t: 'say', id: m.id, ...(m.id === i ? {} : { by: i }), d, x: m.x, z: m.z });
 }
 
 /** What a guest can see around the mage they follow, and a little more. */
@@ -210,6 +214,7 @@ export function snap(i) {
   // Where each stream starts. It is at the end, so a device that does not know streams can leave it out
   const streams = zo.filter(z => z.wave).slice(0, 18);
   s += e1(streams.length) + streams.map(z => e1(zo.indexOf(z)) + ex(z.x0) + ex(z.z0)).join('');
+  s += e1(watchers(f.id));
   // How the mage they watch is doing, also left out by a device that does not know it
   if (f.id !== i)
     s += e2(f.id) + e1(f.kills) + e2(f.dealt / 10) + e2(f.ucd > 0 ? f.ucd * 100 : 0) + KEYS.map(k => e1(f.up[k] || 0)).join('');

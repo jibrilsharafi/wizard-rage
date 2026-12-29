@@ -141,6 +141,7 @@ async function enter(joining, anyone = false, duel = false) {
       gone: {},
       lines: [],
       look: {},
+      eyes: {},
       said: {},
       saidAt: {},
       word: 0,

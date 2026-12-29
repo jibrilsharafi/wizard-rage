@@ -136,6 +136,30 @@ export function overlay(dt, W, H) {
     fx.fillText(m.say.text, x, y - (m === p ? 16 : 28));
     fx.globalAlpha = 1;
   });
+  // Emojis of who watches: they rise beside the mage, with the name of who sent them
+  w.mages.forEach((m, i) => {
+    if (!m.cheers) return;
+    m.cheers = m.cheers.filter(c => c.until > performance.now()).slice(-6);
+    if (!m.alive || !R3.mages[i].g.visible) return;
+    const [x, y] = pt(m.x, 2, m.z);
+    m.cheers.forEach(c => {
+      const left = c.until - performance.now(),
+        side = (c.side ??= (m.fans = (m.fans || 0) + 1) % 2 ? 1 : -1),
+        cx = x + side * 74,
+        cy = y + 20 - ((2500 - left) / 2500) * 70;
+      fx.globalAlpha = Math.min(1, left / 400);
+      fx.font = '30px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+      fx.fillStyle = '#fff';
+      fx.fillText(c.text, cx, cy);
+      fx.font = '700 13px "Alegreya Sans",sans-serif';
+      fx.lineWidth = 3;
+      fx.strokeStyle = '#07191d';
+      fx.fillStyle = '#8fe3ff';
+      fx.strokeText(c.name, cx, cy + 16);
+      fx.fillText(c.name, cx, cy + 16);
+      fx.globalAlpha = 1;
+    });
+  });
   const [px, py] = pt(p.x, 0, p.z),
     low = 2.1 * (pt(p.x + 1, 0, p.z)[0] - px), // just past the tip of the aim arrow
     row = p.alive ? timers(p) : [];

@@ -5,7 +5,7 @@ import { $, esc, face, ic } from '../core/dom.js';
 import { decimals, t } from '../core/lang.js';
 import { me, net, w } from '../core/state.js';
 import { ultIcon } from '../core/ult-icons.js';
-import { stillPlaying } from '../net/host.js';
+import { stillPlaying, watchers } from '../net/host.js';
 import { sayEmoji } from '../net/sync.js';
 import { duelLine } from './duel.js';
 import { demo } from './flow.js';
@@ -15,6 +15,11 @@ import { mmss } from './widgets.js';
 
 export const spellName = p =>
   t(SIM.NAMES[p.picks.slice(0, 3)]) || [STEP[0][p.picks[0]], STEP[1][p.picks[1]]].filter(Boolean).join(' + ');
+
+/** How many people watch a mage, or nothing. */
+export const eyesText = n => (n ? `<span class="eyes" role="img" aria-label="${t('Watching: {n}', { n })}">${ic('eye')}${n}</span>` : '');
+/** The six emojis, in the match and while you watch. */
+export const sayButtons = () => SAY.map((s, i) => `<button data-say="${i}" aria-label="${SAY_NAME[i]}">${s}</button>`).join('');
 
 let hk = '',
   ultShown = '';
@@ -45,7 +50,8 @@ export function hud(force) {
     if ($('ucd').textContent !== secs) $('ucd').textContent = secs;
   }
   const ping = net && !net.host && net.ping ? Math.round(net.ping / 10) * 10 : 0,
-    k = [left, p.kills, p.picks, p.lvl, p.n, p.xp, p.max, ping, $('menu').hidden ? 0 : Math.floor(w.t), w.duel && w.mages.map(m => m.lives)].join();
+    eyes = w.duel ? 0 : watchers(p.id),
+    k = [eyes, left, p.kills, p.picks, p.lvl, p.n, p.xp, p.max, ping, $('menu').hidden ? 0 : Math.floor(w.t), w.duel && w.mages.map(m => m.lives)].join();
   if (k === hk && !force) return;
   hk = k;
   const kills = t(p.kills === 1 ? '{n} kill' : '{n} kills', { n: p.kills });
@@ -55,7 +61,7 @@ export function hud(force) {
   $('alive').innerHTML = w.practice
     ? ''
     : w.duel ? `${duelLine()}${ping ? `<small>${ping} ms</small>` : ''}`
-    : `${t('{n} alive', { n: left })}${p.kills ? ` · ${kills}` : ''}${ping ? ` · ${ping} ms` : ''}`;
+    : `${t('{n} alive', { n: left })}${p.kills ? ` · ${kills}` : ''}${ping ? ` · ${ping} ms` : ''}${eyesText(eyes)}`;
   $('lv').textContent = `${t('Lv {n}', { n: p.lvl })} ▾`;
   face($('quit'), w.practice && !w.lesson ? 'arrow' : 'leave', w.lesson ? t('Leave tutorial') : w.practice ? t('Back to guide') : t(w.duel ? 'Leave duel' : 'Leave match'));
   $('facts').innerHTML = w.practice || w.lesson
@@ -124,7 +130,7 @@ export const menu = id => {
 export function initHud() {
   $('lv').onclick = () => menu($('menu').hidden ? 'menu' : '');
   $('talk').onclick = () => menu($('says').hidden ? 'says' : '');
-  $('says').innerHTML = SAY.map((s, i) => `<button data-say="${i}" aria-label="${SAY_NAME[i]}">${s}</button>`).join('');
+  $('says').innerHTML = sayButtons();
   $('says').onclick = e => {
     const b = e.target.closest('button');
     if (!b || !net) return;

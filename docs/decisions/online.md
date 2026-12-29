@@ -107,6 +107,17 @@
 - Why: Watching only a mage that runs around was dull.
 - When: 29 Dec 2026, version 1.4.0
 
+### Who died can cheer
+- Decided: While you watch you can send the same six emojis, at most one every second and a half. They rise beside the mage you watch with your name, and everyone who sees that mage sees them.
+- Why: Who dies early stays in the fun, and who plays feels the audience.
+- Note: On a mage hidden in a bush, only who can see the mage sees the emojis, or they would give the place away.
+- When: 29 Dec 2026, version 1.4.0
+
+### You see how many watch you
+- Decided: An eye with a number at the top tells how many people who died are watching you. It counts only who has the Watch screen open.
+- Why: An audience makes the last fights matter more.
+- When: 29 Dec 2026, version 1.4.0
+
 ### Six emojis, no chat
 - Decided: Online you can send one of six emojis, at most one every second and a half.
 - Why: They are simple and need nobody to check them. Written messages between strangers would need moderation.

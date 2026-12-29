@@ -10,7 +10,7 @@ const text = v => (typeof v === 'string' ? v.slice(0, 80) : ''),
 
 export const cleanElement = v => (['F', 'W', 'E'].includes(v) ? v : 'F');
 
-/** [game, number, x, z, cast, ultimate, choice number, choice, last event, keys, watched mage, emoji], see sync.js. */
+/** [game, number, x, z, cast, ultimate, choice number, choice, last event, keys, watched mage, emoji, watching], see sync.js. */
 export const cleanInput = v =>
   Array.isArray(v)
     ? [
@@ -26,6 +26,7 @@ export const cleanInput = v =>
         v[9] ? 1 : 0,
         whole(v[10], -1, 999),
         whole(v[11], 0, 9999),
+        v[12] ? 1 : 0,
       ]
     : null;
 

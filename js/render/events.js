@@ -19,7 +19,13 @@ export function events() {
     noteMove(w, e);
     const far = Math.abs(e.x - R3.cx) > R3.wide || Math.abs(e.z - R3.cz) > R3.deep,
       mineE = p && e.id === p.id;
-    if (e.t === 'say' && w.mages[e.id]) w.mages[e.id].say = { text: SAY[e.d], until: performance.now() + 2500 };
+    if (e.t === 'say' && w.mages[e.id]) {
+      const m = w.mages[e.id],
+        until = performance.now() + 2500,
+        fan = w.mages[e.by];
+      if (fan) (m.cheers ??= []).push({ text: SAY[e.d], name: fan.name, until });
+      else m.say = { text: SAY[e.d], until };
+    }
     if (e.t === 'break') {
       const g = R3.rk.get(e.id);
       if (g) {

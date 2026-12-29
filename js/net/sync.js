@@ -1,6 +1,7 @@
 // Per-frame network work for host and guests.
 import * as SIM from '../sim/index.js';
 import { SAY } from '../core/content.js';
+import { $ } from '../core/dom.js';
 import { t } from '../core/lang.js';
 import { ended, meId, mode, net, w, watched } from '../core/state.js';
 import { puppet } from './guest.js';
@@ -8,7 +9,11 @@ import { away, hostInputs, queueEvents, say, snap } from './host.js';
 import { toast, toastT } from '../ui/widgets.js';
 
 export function netStep(own, dt) {
+  const look = w.mages[meId].alive ? -1 : (watched()?.id ?? -1),
+    watching = look >= 0 && !$('watch').hidden;
   if (net.host) {
+    net.look[0] = look;
+    net.eyes[0] = watching ? look : -1;
     const o = hostInputs(own),
       n = dt > 0.02 ? 2 : 1;
     for (let k = 0; k < n; k++) {
@@ -46,8 +51,9 @@ export function netStep(own, dt) {
         net.pend ? net.pend[1] : 0,
         net.lastEv,
         own.device === 'keys' ? 1 : 0,
-        p.alive ? -1 : (watched()?.id ?? -1),
+        look,
         net.word,
+        watching ? 1 : 0,
       ],
     });
   }

@@ -7,7 +7,7 @@ import * as SIM from '../js/sim/index.js';
 
 test('strange values from a guest become harmless', () => {
   const evil = JSON.parse('{"nm":{"toString":1},"el":"FW","cc":["IT"],"pet":"dragon","i":[1,1e999],"r":"h","g":{}}');
-  assert.deepEqual(fromGuest(evil), { nm: 'Mage', el: 'F', cc: '', pet: '', i: [1, 0, -100, -100, 0, 0, -1, 0, 0, 0, -1, 0] });
+  assert.deepEqual(fromGuest(evil), { nm: 'Mage', el: 'F', cc: '', pet: '', i: [1, 0, -100, -100, 0, 0, -1, 0, 0, 0, -1, 0, 0] });
   assert.ok(fromGuest({ nm: 'a'.repeat(1e6) }).nm.length <= 12);
   assert.deepEqual(fromGuest(null), {});
   assert.equal(cleanInput('hello'), null);
@@ -21,7 +21,7 @@ test('a guest cannot stop the match of the host', () => {
   ]) {
     setWorld(w);
     setNet({
-      gid: 7, ids: ['host', 'g1'], ack: {}, gone: {}, lines: [], look: {}, said: {}, saidAt: {}, sq: 0, rocks: [...w.rocks],
+      gid: 7, ids: ['host', 'g1'], ack: {}, gone: {}, lines: [], look: {}, eyes: {}, said: {}, saidAt: {}, sq: 0, rocks: [...w.rocks],
       rm: { peers: () => [{ peer: 'g1', presence: fromGuest(JSON.parse(JSON.stringify({ i: bad }).replaceAll('null', '1e999'))) }] },
     });
     for (let i = 0; i < 60; i++) {

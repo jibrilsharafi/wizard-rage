@@ -160,6 +160,38 @@
   font-weight: 700;
   margin: 0;
 }
+#cheer {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+  pointer-events: auto;
+}
+#cheer button {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0;
+  border-radius: 12px;
+  background: var(--panel);
+  font-size: 26px;
+}
+#cheer button:active {
+  transform: scale(0.9);
+}
+.eyes {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+  color: var(--gold);
+  font-weight: 800;
+  vertical-align: middle;
+}
+.eyes .i {
+  width: 18px;
+  height: 18px;
+  --c: var(--gold);
+}
 /* How the mage you watch is doing, away from the middle where they fight */
 #watchSee {
   position: absolute;
@@ -333,6 +365,16 @@
   #watchSee {
     width: 270px;
     font-size: 14px;
+  }
+  #cheer {
+    position: absolute;
+    top: 10px;
+    right: max(12px, env(safe-area-inset-right));
+    width: 168px;
+    flex-wrap: wrap;
+  }
+  #cheer button {
+    flex: 1 0 30%;
   }
   /* The buttons are just below */
   #watchSee li:nth-child(n + 4) {

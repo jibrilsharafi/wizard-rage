@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as SIM from '../js/sim/index.js';
 import { setMeId, setNet, setWorld } from '../js/core/state.js';
-import { queueEvents, say, snap } from '../js/net/host.js';
+import { queueEvents, say, snap, watchers } from '../js/net/host.js';
 import { readSnap } from '../js/net/guest.js';
 
 const near = (a, b, by) => assert.ok(Math.abs(a - b) <= by, `${a} is not close to ${b}`);
@@ -20,7 +20,7 @@ for (const map of SIM.BY_SIZE)
     strong.picks = 'FFWE';
     strong.hp = strong.max = 5000;
     host.mages[1].hp = host.mages[1].max = 5000;
-    const hostNet = { ids: ['host', 'g1'], ack: {}, gone: {}, lines: [], look: {}, said: {}, saidAt: {}, sq: 0, rocks },
+    const hostNet = { host: true, ids: ['host', 'g1'], ack: {}, gone: {}, lines: [], look: {}, eyes: {}, said: {}, saidAt: {}, sq: 0, rocks },
       guestNet = { rocks, hist: [], lastSq: -1, lastEv: 7999, pend: null };
     let biggest = 0;
     const seen = { shot: false, zone: false, stream: false, event: false };
@@ -72,7 +72,7 @@ test('a guest sees what the pets do and their own timers', () => {
   const start = { seed: 3, map: 3, humans: ['F', 'W'], pets: ['golem', 'wisp'] },
     host = SIM.create(start),
     guest = SIM.create(start);
-  setNet({ ids: ['host', 'g1'], ack: {}, gone: {}, lines: [], look: {}, said: {}, saidAt: {}, sq: 0, rocks: [...host.rocks] });
+  setNet({ ids: ['host', 'g1'], ack: {}, gone: {}, lines: [], look: {}, eyes: {}, said: {}, saidAt: {}, sq: 0, rocks: [...host.rocks] });
   setWorld(host);
   const { x, z } = host.mages[1];
   Object.assign(host.mages[1], { heat: 2, heatT: 3, last: 1, shcd: 6, mcd: 12 });
@@ -127,6 +127,13 @@ test('a guest who died knows how the mage they watch is doing', () => {
   const { kills, dealt, ucd, up } = guest.mages[2];
   assert.deepEqual({ kills, dealt, ucd, up }, { kills: 3, dealt: 420, ucd: 7, up: { dmg: 2, hp: 1 } });
   assert.deepEqual(guest.ev.map(e => [e.t, e.by, e.d]), [['dmg', 2, 12]]);
+  // An emoji from the dead goes to the mage they watch, with who sent it
+  host.ev = [];
+  setWorld(host);
+  setNet(hostNet);
+  assert.equal(watchers(2), 1);
+  say(1, 3);
+  assert.deepEqual(host.ev.map(e => [e.t, e.id, e.by, e.d]), [['say', 2, 1, 3]]);
 });
 
 test('each guest gets what is around their own mage', () => {

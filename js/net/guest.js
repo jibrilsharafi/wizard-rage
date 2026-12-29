@@ -242,6 +242,7 @@ export function readSnap(s) {
         z0 = r.x();
       if (z) Object.assign(z, { x0, z0 });
     }
+  if (r.more()) net.watching = r.a();
   if (r.more()) {
     const id = r.b(),
       kills = r.a(),

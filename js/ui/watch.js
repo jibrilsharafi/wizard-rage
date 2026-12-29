@@ -7,7 +7,9 @@ import { t } from '../core/lang.js';
 import { movesOf } from '../core/moves.js';
 import { net, w, watched, watchNext, watchPeople } from '../core/state.js';
 import { ultIcon } from '../core/ult-icons.js';
-import { spellName } from './hud.js';
+import { watchers } from '../net/host.js';
+import { sayEmoji } from '../net/sync.js';
+import { eyesText, sayButtons, spellName } from './hud.js';
 
 let from = 'dead',
   goOn = () => {},
@@ -40,7 +42,7 @@ function sheet(m) {
     ult = m.picks.length > 3 && SIM.recipe(m.picks),
     wait = Math.ceil(Math.max(0, m.ucd));
   return (
-    `<div class="bd"><span class="ics">${[...m.picks.slice(0, 3)].map(ic).join('')}</span><b>${spellName(m)}</b>${
+    `<div class="bd"><span class="ics">${[...m.picks.slice(0, 3)].map(ic).join('')}</span><b>${spellName(m)}</b>${eyesText(watchers(m.id))}${
       ult ? `<span class="ready${known && !wait ? ' on' : ''}">${ultIcon(ult)}${say(wait ? `${wait} s` : ic('check'))}</span>` : ''
     }</div><div class="st">${[
       [say(m.kills), t(m.kills === 1 ? 'kill' : 'kills')],
@@ -69,7 +71,7 @@ export function drawWatch() {
   for (const b of $('watch').querySelectorAll('[data-watch]')) b.hidden = w.over;
   $('watch').classList.toggle('over', w.over);
   face($('watchX'), 'arrow', w.over || from === 'lobby' ? t('Back to lobby') : t('Back'));
-  $('watchSee').hidden = !k;
+  $('watchSee').hidden = $('cheer').hidden = !k;
   if (!k) return;
   const page = `${sheet(k)}<ul aria-label="${t('Last moves')}">${movesOf(w, k.id).map(q => moveLine(k, q)).join('')}</ul>`;
   if (page !== drawn) $('watchSee').innerHTML = drawn = page;
@@ -78,6 +80,11 @@ export function drawWatch() {
 /** leave: where the way out goes when there is nothing to go back to. */
 export function initWatch(leave) {
   goOn = leave;
+  $('cheer').innerHTML = sayButtons();
+  $('cheer').onclick = e => {
+    const b = e.target.closest('button');
+    if (b && net) sayEmoji(+b.dataset.say);
+  };
   $('deadEye').onclick = () => openWatch('dead');
   $('watchX').onclick = () => (w.over || from === 'lobby' ? goOn() : show('dead'));
   for (const b of $('watch').querySelectorAll('[data-watch]')) b.onclick = () => watchNext(+b.dataset.watch);

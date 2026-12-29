@@ -896,6 +896,7 @@ export default {
   'Win on Rage 5.': 'Gana en Rage 5.',
   'Report a bug or share an idea': 'Avisa de un error o una idea',
   'Win on Master on a map to open Rage there: levels that add one rule each, and never end.': 'Gana en Maestro en un mapa para abrir allí Rage: niveles que añaden una regla cada uno y no acaban nunca.',
+  'Watching: {n}': 'Espectadores: {n}',
   'Invite links also work when the game runs inside another site.': 'Los enlaces de invitación también funcionan cuando el juego está dentro de otra web.',
   'In a duel, only the cards you chose light up.': 'En los duelos solo se iluminan las cartas que elegiste.',
   'This one never ends.': 'Esta no acaba nunca.',

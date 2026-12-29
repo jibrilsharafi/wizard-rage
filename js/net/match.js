@@ -94,6 +94,7 @@ const fresher = ps =>
     gone: {},
     lines: [],
     look: {},
+    eyes: {},
     said: {},
     saidAt: {},
   });
