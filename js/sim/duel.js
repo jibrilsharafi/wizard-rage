@@ -15,6 +15,8 @@ const LEVEL = 13,
 /** used holds the hands each side has already played, such as [['FWEF'], ['EEWW']]. */
 export const newSeries = () => ({ round: 1, wins: [0, 0], used: [[], []] });
 export const cardsLeft = (used, slot) => [...'FWE'].filter(e => used.every(hand => hand[slot] !== e));
+/** A hand still being chosen, with a space where a card is missing, so that each card keeps its place. */
+export const openHand = draft => draft.map(e => e || ' ').join('');
 export const legalHand = (hand, used) =>
   typeof hand === 'string' && /^[FWE]{4}$/.test(hand) && [...hand].every((e, slot) => cardsLeft(used, slot).includes(e));
 export const randomHand = (used, random = Math.random) =>

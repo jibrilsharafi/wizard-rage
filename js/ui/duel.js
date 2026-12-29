@@ -335,7 +335,7 @@ function picking() {
   const mine = D.used[D.side],
     theirs = D.used[1 - D.side],
     done = locked(),
-    hand = done ? (boss() ? D.hands[0] : D.sent) : D.draft.join(''),
+    hand = done ? (boss() ? D.hands[0] : D.sent) : SIM.openHand(D.draft),
     full = done || D.draft.every(Boolean),
     three = done || D.draft.slice(0, 3).every(Boolean),
     other = D.side ? D.ready?.[0] : !!D.hands[1];
@@ -345,7 +345,7 @@ function picking() {
       `<div role="group" aria-label="${t(name)}"><h4>${t(name)}</h4>${[...'FWE']
         .map(e => {
           const gone = mine.some(h => h[slot] === e);
-          return `<button class="${e}" data-slot="${slot}" data-e="${e}" aria-pressed="${hand[slot] === e || D.draft[slot] === e}"${gone || done ? ' disabled' : ''}>${ic(e)}<span>${cardName(slot, e)}</span>${gone ? `<em>${t('Used')}</em>` : ''}</button>`;
+          return `<button class="${e}" data-slot="${slot}" data-e="${e}" aria-pressed="${hand[slot] === e}"${gone || done ? ' disabled' : ''}>${ic(e)}<span>${cardName(slot, e)}</span>${gone ? `<em>${t('Used')}</em>` : ''}</button>`;
         })
         .join('')}</div>`,
   ).join('')}</div>

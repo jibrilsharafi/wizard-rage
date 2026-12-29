@@ -22,6 +22,12 @@ test('each card can be used once, so the third hand is forced', () => {
   for (const bad of ['FFWE', 'EFW', 'EFWEE', 'efwe', null, ['E', 'F', 'W', 'E'], { length: 4 }]) assert.equal(SIM.legalHand(bad, used), false);
 });
 
+test('a card stays in its place while the others are missing', () => {
+  assert.equal(SIM.openHand(['', 'W', 'E', 'W']), ' WEW');
+  assert.equal(SIM.openHand(['F', '', '', 'E']), 'F  E');
+  assert.equal(SIM.openHand(['F', 'W', 'E', 'F']), 'FWEF');
+});
+
 test('two rounds win the duel, and falling together plays the same hands again', () => {
   const hands = ['FFFF', 'WWWW'];
   let s = SIM.newSeries();
