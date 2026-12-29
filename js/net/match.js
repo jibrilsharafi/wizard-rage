@@ -4,7 +4,7 @@ import { cleanCountry, country } from '../core/country.js';
 import { show } from '../core/dom.js';
 import { customSkill, selectedMap, selectedSkill } from '../core/progress.js';
 import { floats, fresh, net, setMeId, setMode, setPickAsk, setWait, setWorld, w } from '../core/state.js';
-import { cleanElement } from './clean.js';
+import { cleanElement, cleanSelf, cleanTeam, packSelf } from './clean.js';
 import { cleanMap, cleanName } from './codec.js';
 import { cleanCustom, CUSTOM_BASE } from '../sim/custom.js';
 import { cleanPet } from '../sim/pets.js';
@@ -13,12 +13,14 @@ import { myPet } from '../ui/pets.js';
 import { stillPlaying } from './host.js';
 import { MAX_PEOPLE } from './link.js';
 import { myPeer, seen } from './room.js';
+import { myLook } from '../render/gear.js';
 import { buildWorld } from '../render/world.js';
 import { hud } from '../ui/hud.js';
 import { drop } from '../ui/input.js';
 import { setShown } from '../ui/picks.js';
 import { controlsTip } from '../ui/tutorial.js';
 
+/* A person in the start message: [device, name, element or hand, country, pet, look, team] */
 function begin(g, ps, id) {
   setMode('match');
   setMeId(id);
@@ -27,16 +29,18 @@ function begin(g, ps, id) {
   const custom = cleanCustom(g.custom);
   const skill = Number.isInteger(g.skill) && g.skill >= 0 && g.skill <= 3 ? g.skill : 1;
   const seed = g.sd | 0,
-    pets = ps.map(p => p[4]);
+    pets = ps.map(p => p[4]),
+    teams = g.teams ? ps.map(p => cleanTeam(p[6])) : null;
   setWorld(
     g.duel
       ? SIM.createDuel({ seed, hands: ps.map(p => p[2]), humans: 2, pets })
-      : SIM.create({ seed, humans: ps.map(p => p[2]), map: cleanMap(g.mp), skill, custom, pets }),
+      : SIM.create({ seed, humans: ps.map(p => p[2]), map: cleanMap(g.mp), skill, custom, pets, teams }),
   );
   ps.forEach((p, i) => {
     w.mages[i].name = cleanName(p[1]);
     w.mages[i].human = true;
     w.mages[i].country = cleanCountry(p[3]);
+    w.mages[i].look = cleanSelf(p[5]);
   });
   net.rocks = [...w.rocks];
   floats.length = 0;
@@ -56,13 +60,15 @@ export function hostStart() {
   if (!cl.length || stillPlaying().length) return; // nobody to play with yet, or somebody has not finished
   const sd = (Math.random() * 1e6) | 0,
     ps = [
-      [me0, net.nm, net.el, country(), myPet()],
-      ...cl.map(p => [p.peer, cleanName(p.presence.nm), cleanElement(p.presence.el), cleanCountry(p.presence.cc), cleanPet(p.presence.pet)]),
+      [me0, net.nm, net.el, country(), myPet(), packSelf(myLook()), net.team],
+      ...cl.map(({ peer, presence: q }) => [
+        peer, cleanName(q.nm), cleanElement(q.el), cleanCountry(q.cc), cleanPet(q.pet), packSelf(cleanSelf(q.self)), cleanTeam(q.team),
+      ]),
     ];
   fresher(ps);
   const g = {
     id: net.gid, sd, ps, skill: net.custom ? customSkill() : selectedSkill(),
-    mp: net.custom ? CUSTOM_BASE : selectedMap(), custom: net.custom,
+    mp: net.custom ? CUSTOM_BASE : selectedMap(), custom: net.custom, teams: !!net.teams,
   };
   begin(g, ps, 0);
   net.rm.presence({ g, s: null });
@@ -75,8 +81,8 @@ export function hostDuel(hands) {
   const p = seen().find(p => !p.sameTab && p.presence.r === 'c');
   if (!p) return;
   const ps = [
-    [myPeer(), net.nm, hands[0], country(), myPet()],
-    [p.peer, cleanName(p.presence.nm), hands[1], cleanCountry(p.presence.cc), cleanPet(p.presence.pet)],
+    [myPeer(), net.nm, hands[0], country(), myPet(), packSelf(myLook())],
+    [p.peer, cleanName(p.presence.nm), hands[1], cleanCountry(p.presence.cc), cleanPet(p.presence.pet), packSelf(cleanSelf(p.presence.self))],
   ];
   fresher(ps);
   const g = { id: net.gid, sd: (Math.random() * 1e6) | 0, ps, duel: true };
@@ -102,7 +108,7 @@ const fresher = ps =>
 export function joinMatch(g, i) {
   const ps = g.ps
     .slice(0, MAX_PEOPLE)
-    .map(q => [q[0], cleanName(q[1]), g.duel ? (SIM.legalHand(q[2], []) ? q[2] : 'FWEF') : cleanElement(q[2]), q[3], cleanPet(q[4])]);
+    .map(q => [q[0], cleanName(q[1]), g.duel ? (SIM.legalHand(q[2], []) ? q[2] : 'FWEF') : cleanElement(q[2]), q[3], cleanPet(q[4]), q[5], cleanTeam(q[6])]);
   if (g.duel && ps.length !== 2) return;
   Object.assign(net, {
     gid: g.id,

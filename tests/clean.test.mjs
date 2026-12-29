@@ -43,3 +43,11 @@ test('a duel told by a stranger is checked too', async () => {
   assert.deepEqual(fromGuest({ hand: [5, 1, 'FWEF'], again: 5 }), { hand: [5, 1, 'FWEF'], again: 5 });
   assert.equal(fromGuest({ hand: [5, 1, 'XXXX'] }).hand, null);
 });
+
+test('a look or a team from outside is always one that exists', async () => {
+  const { cleanSelf, cleanTeam } = await import('../js/net/clean.js');
+  assert.deepEqual(cleanSelf([1, 3, 2]), { body: 1, grave: 3, words: 2 });
+  assert.deepEqual(cleanSelf([7, -1, 'x']), { body: 0, grave: 0, words: 0 });
+  assert.deepEqual(cleanSelf('no'), { body: 0, grave: 0, words: 0 });
+  assert.deepEqual([1, 0, 2, '1', null].map(cleanTeam), [1, 0, 0, 0, 0]);
+});

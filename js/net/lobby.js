@@ -11,6 +11,7 @@ import { GAME } from '../core/share.js';
 import { isOpen } from '../core/unlocks.js';
 import { mode, net, setMeId, setNet, w } from '../core/state.js';
 import { initChat, readChat } from './chat.js';
+import { packSelf } from './clean.js';
 import { cleanMap, cleanName } from './codec.js';
 import { readSnap } from './guest.js';
 import { stillPlaying } from './host.js';
@@ -22,6 +23,7 @@ import { CUSTOM_BASE } from '../sim/custom.js';
 import { myArena } from '../ui/custom.js';
 import { duelLost, dueling, followDuel, hostWait } from '../ui/duel.js';
 import { demo } from '../ui/flow.js';
+import { myLook } from '../render/gear.js';
 import { petPicture } from '../render/thumbs.js';
 import { drawMaps, mapNow, onLocked } from '../ui/maps.js';
 import { duelMode } from '../ui/modes.js';
@@ -137,6 +139,8 @@ async function enter(joining, anyone = false, duel = false) {
       duel,
       custom: null,
       el: 'F',
+      teams: false,
+      team: 0,
       nm,
       hp: null,
       gid: 0,
@@ -162,7 +166,7 @@ async function enter(joining, anyone = false, duel = false) {
     keepAwake(true);
     if (!duel) lobMsg('');
     if (anyone && !duel) rm.card = () => net && card();
-    rm.presence({ r: host ? 'h' : 'c', nm, el: 'F', cc: country(), pet: myPet() });
+    rm.presence({ r: host ? 'h' : 'c', nm, el: 'F', cc: country(), pet: myPet(), self: packSelf(myLook()), team: 0 });
     if (duel && host) hostWait(code, anyone);
     else pickArena();
     rm.onPeers(onPeers, () => dropNet(t('The connection to the host ended.')));

@@ -1,5 +1,6 @@
 // What the host accepts from a guest. Anyone can write a program that sends other things, so every value is checked
 // before the host uses it or passes it on.
+import { BODIES, GRAVES, WORDS } from '../core/content.js';
 import { cleanCountry } from '../core/country.js';
 import { cleanPet } from '../sim/pets.js';
 import { legalHand } from '../sim/duel.js';
@@ -9,6 +10,13 @@ const text = v => (typeof v === 'string' ? v.slice(0, 80) : ''),
   whole = (v, low, high) => (Number.isInteger(v) ? Math.min(high, Math.max(low, v)) : low);
 
 export const cleanElement = v => (['F', 'W', 'E'].includes(v) ? v : 'F');
+
+const within = (v, list) => (Number.isInteger(v) && v >= 0 && v < list.length ? v : 0);
+/** What others see of a person: [body, grave, last words]. */
+export const cleanSelf = v => (Array.isArray(v) ? { body: within(v[0], BODIES), grave: within(v[1], GRAVES), words: within(v[2], WORDS) } : { body: 0, grave: 0, words: 0 });
+/** The same, ready to be sent on. */
+export const packSelf = ({ body, grave, words }) => [body, grave, words];
+export const cleanTeam = v => (v === 1 ? 1 : 0);
 
 /** [game, number, x, z, cast, ultimate, choice number, choice, last event, keys, watched mage, emoji, watching], see sync.js. */
 export const cleanInput = v =>
@@ -42,6 +50,8 @@ const FROM_GUEST = {
   el: cleanElement,
   cc: v => cleanCountry(text(v)),
   pet: cleanPet,
+  self: v => packSelf(cleanSelf(v)),
+  team: cleanTeam,
   chat: cleanChat,
   i: cleanInput,
   hand: v => (Array.isArray(v) && legalHand(v[2], []) ? [whole(v[0], 0, 1e9), whole(v[1], 1, 3), v[2]] : null),
