@@ -4,6 +4,7 @@ import { $ } from '../core/dom.js';
 import { label } from '../core/label.js';
 import { t } from '../core/lang.js';
 import { floats, me, stick, w } from '../core/state.js';
+import { farFriends } from './friends.js';
 import { rank } from './gear.js';
 import { drawWords } from './graves.js';
 import { R3 } from './scene.js';
@@ -11,19 +12,19 @@ import { drawTimers, timers } from './timers.js';
 import { fx } from './viewport.js';
 import { device, padHome } from '../ui/input.js';
 
-/** The arrows around your mage. They come after every name and health bar, and go around your own. */
-function arrows(p, pt, below) {
+/** The arrows around your mage. They come after every name and health bar, and go around your own. seen(m) is true for a mage on the screen. */
+function arrows(p, pt, below, seen) {
   const [x, y] = pt(p.x, 0, p.z),
     unit = pt(p.x + 1, 0, p.z)[0] - x, // pixels in a metre
     bar = y - pt(p.x, 4 + R3.mages[w.mages.indexOf(p)].rank * 0.16, p.z)[1] + 14; // from the feet to the top of your bar
-  const draw = (dx, dz, near, size, color, text) => {
+  const draw = (dx, dz, near, size, color, text, most = () => Infinity) => {
     const [ox, oy] = pt(p.x + dx * 0.5, 0, p.z + dz * 0.5),
       a = Math.atan2(oy - y, ox - x),
       up = Math.max(0, Math.min(1, (-Math.sin(a) - 0.15) / 0.4)),
       down = Math.max(0, Math.min(1, (Math.sin(a) - 0.3) / 0.4)),
       ease = k => k * k * (3 - 2 * k),
       // farther out when it points at the bar, or at the circles under the mage
-      far = near + Math.max(0, bar + 14 - 1.6 * unit) * ease(up) + (text ? Math.max(0, below - near) * ease(down) : 0);
+      far = Math.min(most(a), near + Math.max(0, bar + 14 - 1.6 * unit) * ease(up) + (text ? Math.max(0, below - near) * ease(down) : 0));
     fx.save();
     fx.translate(x + Math.cos(a) * far, y + Math.sin(a) * far);
     fx.rotate(a);
@@ -48,6 +49,9 @@ function arrows(p, pt, below) {
     fx.strokeText(text, x + Math.cos(a) * (far + 28), y + Math.sin(a) * (far + 26) + 5);
     fx.fillText(text, x + Math.cos(a) * (far + 28), y + Math.sin(a) * (far + 26) + 5);
   };
+  // Your friends, farther out and under the enemy the owl sees. A phone on its side has little room above, so they stop at the edge.
+  const edge = a => (Math.sin(a) < 0 ? (y - 40) / -Math.sin(a) : Infinity);
+  for (const { x, z, d } of farFriends(w, p, seen)) draw((x - p.x) / d, (z - p.z) / d, 1.6 * unit + 84, 1, '#4fb4ff', `${Math.round(d)} m`, edge);
   // Where the tutorial wants you, or where the owl sees the nearest enemy
   const target = w.goal || ((p.pet === 'owl' || w.duel) && SIM.nearestFoe(w, p));
   if (target) {
@@ -87,6 +91,9 @@ export function overlay(dt, W, H) {
       fx.arc(x, y, 17, -1.57, -1.57 + s.p * 6.283);
       fx.stroke();
     }
+  const color = m => (m === p ? '#2fa866' : SIM.allies(p, m) ? '#2f8fd0' : '#d43f78'),
+    // The names of people are light blue, but in a team blue means a friend
+    named = m => (m.human ? (w.teams && !SIM.allies(p, m) ? '#ffa9cb' : '#8fe3ff') : rank(m.lvl) > 1 ? '#ffd35a' : '#fff3d9');
   w.mages.forEach((m, i) => {
     if (!m.alive || !R3.mages[i].g.visible) return;
     const [x, y] = pt(m.x, 4 + R3.mages[i].rank * 0.16, m.z); // over the hat, which tells the level
@@ -100,7 +107,7 @@ export function overlay(dt, W, H) {
       green = part * Math.max(0, m.hp);
     fx.fillStyle = '#07191de0';
     fx.fillRect(x - b / 2 - 2, y - tall + 8, b + 4, tall + 4);
-    fx.fillStyle = mine ? '#2fa866' : '#d43f78';
+    fx.fillStyle = color(m);
     fx.fillRect(x - b / 2, y - tall + 10, green, tall);
     if (sh) {
       fx.fillStyle = '#c98f2b';
@@ -119,7 +126,7 @@ export function overlay(dt, W, H) {
     fx.fillText(n, x, y + (mine ? 6.5 : 7));
     if (!mine) {
       fx.font = '700 13px "Alegreya Sans",sans-serif';
-      fx.fillStyle = m.human ? '#8fe3ff' : rank(m.lvl) > 1 ? '#ffd35a' : '#fff3d9';
+      fx.fillStyle = named(m);
       const s = m.dummy ? t('Dummy') : `${label(m)} · ${t('Lv {n}', { n: m.lvl })}`;
       fx.strokeText(s, x, y - 10);
       fx.fillText(s, x, y - 10);
@@ -165,7 +172,11 @@ export function overlay(dt, W, H) {
   const [px, py] = pt(p.x, 0, p.z),
     low = 2.1 * (pt(p.x + 1, 0, p.z)[0] - px), // just past the tip of the aim arrow
     row = p.alive ? timers(p) : [];
-  if (p.alive) arrows(p, pt, low + (row.length ? 48 : 0) + (hidden ? 20 : 0));
+  const seen = m => {
+    const [x, y] = pt(m.x, 2, m.z);
+    return R3.mages[w.mages.indexOf(m)].g.visible && x > 0 && x < W && y > 0 && y < H;
+  };
+  if (p.alive) arrows(p, pt, low + (row.length ? 48 : 0) + (hidden ? 20 : 0), seen);
   drawTimers(fx, row, px, py + low + 20);
   if (hidden) {
     const y = py + low + (row.length ? 52 : 18);

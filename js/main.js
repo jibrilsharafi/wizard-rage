@@ -44,7 +44,7 @@ import { initLadder } from './ui/ladder.js';
 import { drawMaps, initMaps } from './ui/maps.js';
 import { initModes } from './ui/modes.js';
 import { askPick, initPicks, setShown } from './ui/picks.js';
-import { finishMatch, initResults, showDeath } from './ui/results.js';
+import { finishMatch, initResults, showDeath, teamOver } from './ui/results.js';
 import { initProfile } from './ui/profile.js';
 import { initTrophies } from './ui/trophies.js';
 import { coach, initTutorial } from './ui/tutorial.js';
@@ -87,7 +87,8 @@ function frame(ms) {
   }
   if (p) {
     if (!$('hud').hidden) hud();
-    if (mode === 'match' && !w.duel && (!p.alive || w.over) && !ended && w.mages[meId].place) {
+    if (w.teams && w.over) teamOver(dt);
+    else if (mode === 'match' && !w.duel && (!p.alive || w.over) && !ended && w.mages[meId].place) {
       setWait(wait + dt);
       if (wait > 1.3) p.place === 1 || w.practice ? finishMatch() : showDeath();
     }

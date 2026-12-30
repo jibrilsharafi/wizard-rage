@@ -276,6 +276,16 @@
 .lives.rival {
   color: #ff6fae;
 }
+/* The mages left in the two teams, in the colors of the health bars */
+.sides {
+  font-size: 18px;
+}
+.sides b {
+  color: #7cc7ff;
+}
+.sides b + b {
+  color: #ff8fbd;
+}
 #toast {
   position: absolute;
   left: 16px;

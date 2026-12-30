@@ -67,6 +67,18 @@
 - Instead of: The arrows of the first version, made for finding friends.
 - When: 25 Dec 2026 (c898a84)
 - Note: The owl and the duel point to an enemy, as their own rule.
+- Status: in force, but not in team matches, see "Arrows to your team"
+
+### Arrows to your team
+- Decided: In a team match blue arrows with the distance point to the nearest three people of your team who are off the screen.
+- Why: The old arrows gave away friends who were enemies. On the same team finding each other is the point.
+- When: 29 Dec 2026, version 1.5.0
+
+### Blue is your team, pink is the enemy
+- Decided: In a team match allies have a blue health bar and a blue ring on the ground, and you see them in the bushes. The top bar counts the living of both teams, yours first. The colors are the same for both teams, seen from who plays.
+- Why: In a crowd only one question matters, friend or enemy. A color for Sun and one for Moon would have to be learned, and red, blue and gold are already the elements.
+- Instead of: Robes in the color of the team, which would take away the looks people have won.
+- When: 29 Dec 2026, version 1.5.0
 
 ### Dark edges while you are hidden
 - Decided: The edges of the screen get darker while nobody can see you.

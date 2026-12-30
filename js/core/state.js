@@ -24,18 +24,20 @@ export const fresh = () => {
   watch = -1;
 };
 
+/** Whom you may watch after death: everyone still standing, or only your team when there is one. */
+const inSight = m => !!m && m.alive && m.team === w.mages[meId].team;
 // After death the camera follows the killer, then whoever is still standing, people first
 export const watched = () => {
   const k = w.mages[watch];
-  if (k && k.alive) return k;
-  const n = w.mages.find(m => m.alive);
+  if (inSight(k)) return k;
+  const n = w.mages.find(inSight);
   if (n) watch = n.id;
   return n;
 };
 /** Starts from a person, unless you already follow one or no other is left. */
 export const watchPeople = () => {
   if (watched()?.human) return;
-  const m = w.mages.find(m => m.alive && m.human);
+  const m = w.mages.find(m => inSight(m) && m.human);
   if (m) watch = m.id;
 };
 /** Follows the next mage still standing, or the one before with -1. */
@@ -44,7 +46,7 @@ export const watchNext = step => {
     from = watched()?.id ?? 0;
   for (let i = 1; i <= n; i++) {
     const id = (from + step * i + n * i) % n;
-    if (w.mages[id].alive) return (watch = id);
+    if (inSight(w.mages[id])) return (watch = id);
   }
   return watch;
 };

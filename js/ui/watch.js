@@ -5,17 +5,18 @@ import { $, esc, face, ic, show } from '../core/dom.js';
 import { label } from '../core/label.js';
 import { t } from '../core/lang.js';
 import { movesOf } from '../core/moves.js';
-import { net, w, watched, watchNext, watchPeople } from '../core/state.js';
+import { me, net, w, watched, watchNext, watchPeople } from '../core/state.js';
+import { teamTitle } from '../core/team-result.js';
 import { ultIcon } from '../core/ult-icons.js';
 import { watchers } from '../net/host.js';
 import { sayEmoji } from '../net/sync.js';
-import { eyesText, sayButtons, spellName } from './hud.js';
+import { eyesText, sayButtons, spellName, standing } from './hud.js';
 
 let from = 'dead',
   goOn = () => {},
   drawn = '';
 
-/** Watches the mages still alive, from the screen after death or from the lobby. People come first. */
+/** Watches the mages still alive, only yours when you have a team, from the screen after death or from the lobby. People come first. */
 export function openWatch(screen) {
   if (w.over) return;
   from = screen;
@@ -58,15 +59,18 @@ function sheet(m) {
   );
 }
 
+/** What the line at the bottom says. */
+function title(k) {
+  if (w.over && w.teams) return teamTitle(me());
+  if (!k) return t('Nobody won the match');
+  if (w.over) return t('{name} won the match', { name: label(k) });
+  return t('{name}, level {level}. {n} alive', { name: label(k), level: k.lvl, n: standing().join('\u00a0:\u00a0') });
+}
+
 /** Runs at every frame while you watch. When the match ends there is nobody else to watch, and the only way is the lobby. */
 export function drawWatch() {
   const k = watched(),
-    n = w.mages.filter(m => m.alive).length,
-    text = !k
-      ? t('Nobody won the match')
-      : w.over
-        ? t('{name} won the match', { name: label(k) })
-        : t('{name}, level {level}. {n} alive', { name: label(k), level: k.lvl, n });
+    text = title(k);
   if ($('watchT').textContent !== text) $('watchT').textContent = text;
   for (const b of $('watch').querySelectorAll('[data-watch]')) b.hidden = w.over;
   $('watch').classList.toggle('over', w.over);

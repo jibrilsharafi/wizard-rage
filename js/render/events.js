@@ -56,7 +56,7 @@ export function events() {
         by: e.by,
         k: k && k !== p ? { name: label(k), lvl: k.lvl, picks: k.picks, hp: Math.max(1, Math.ceil(k.hp)) } : null,
       });
-      setWatch(k && k !== p ? k.id : -1);
+      setWatch(k && k !== p && !w.teams ? k.id : -1); // in a team you watch the team
       if (p.lives > 0) toast(t('You are back in a moment'));
       R3.shake = 0.7;
       flash(e.x, 1.4, e.z, 16, 0xff3a2a, 0.7);

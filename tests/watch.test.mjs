@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as SIM from '../js/sim/index.js';
 import { movesOf, noteMove } from '../js/core/moves.js';
-import { fresh, setWatch, setWorld, watched, watchPeople } from '../js/core/state.js';
+import { fresh, setWatch, setWorld, watched, watchNext, watchPeople } from '../js/core/state.js';
 
 const match = () => {
   const w = SIM.create({ seed: 3, map: 3, humans: ['F', 'W', 'E'] });
@@ -25,6 +25,25 @@ test('watching starts from a person, not from the bot that won', () => {
   setWatch(7);
   watchPeople();
   assert.equal(watched().id, 7, 'only bots are left');
+});
+
+test('in a team you watch only the team, people first', () => {
+  const w = SIM.create({ seed: 3, map: 3, humans: ['F', 'W', 'E'], teams: [0, 1, 0] });
+  for (const m of w.mages.slice(0, 3)) m.human = true;
+  w.mages[0].alive = false;
+  setWorld(w);
+  fresh();
+  setWatch(1); // who beat you
+  assert.equal(watched().id, 2);
+  const seen = new Set();
+  for (const step of [1, 1, 1, 1, 1, 1, -1, -1]) seen.add(w.mages[watchNext(step)].team);
+  assert.deepEqual([...seen], [0]);
+  w.mages[2].alive = false;
+  setWatch(1);
+  watchPeople();
+  assert.deepEqual([watched().team, watched().human], [0, undefined], 'a bot of the team before a person of the other');
+  for (const m of w.mages) if (m.team === 0) m.alive = false;
+  assert.equal(watched(), undefined);
 });
 
 test('the last moves of a mage, the same spell counted once', () => {

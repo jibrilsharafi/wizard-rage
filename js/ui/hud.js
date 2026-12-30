@@ -8,6 +8,7 @@ import { ultIcon } from '../core/ult-icons.js';
 import { stillPlaying, watchers } from '../net/host.js';
 import { sayEmoji } from '../net/sync.js';
 import { duelLine } from './duel.js';
+import { countTeam } from './results.js';
 import { demo } from './flow.js';
 import { stopTutorial } from './tutorial.js';
 import { openBook } from './guide.js';
@@ -21,12 +22,16 @@ export const eyesText = n => (n ? `<span class="eyes" role="img" aria-label="${t
 /** The six emojis, in the match and while you watch. */
 export const sayButtons = () => SAY.map((s, i) => `<button data-say="${i}" aria-label="${SAY_NAME[i]}">${s}</button>`).join('');
 
+/** How many mages are left: [all], or [yours, theirs] in a match with teams. */
+export const standing = () => (w.teams ? [me().team, 1 - me().team].map(team => SIM.teamLeft(w, team)) : [w.mages.filter(m => m.alive).length]);
+const teamsLeft = ([ours, theirs]) => t('{ours} of your team alive, {theirs} of the others', { ours, theirs });
+
 let hk = '',
   ultShown = '';
 
 export function hud(force) {
   const p = me(),
-    left = w.mages.filter(m => m.alive).length;
+    left = standing();
   const c = $('cast'),
     q = Math.max(0, p.cd) / SIM.spell(p.picks, p.up).cd;
   c.style.setProperty('--p', (1 - q) * 100 + '%');
@@ -61,12 +66,12 @@ export function hud(force) {
   $('alive').innerHTML = w.practice
     ? ''
     : w.duel ? `${duelLine()}${ping ? `<small>${ping} ms</small>` : ''}`
-    : `${t('{n} alive', { n: left })}${p.kills ? ` · ${kills}` : ''}${ping ? ` · ${ping} ms` : ''}${eyesText(eyes)}`;
+    : `${w.teams ? `<span class="sides" role="img" aria-label="${teamsLeft(left)}"><b>${left[0]}</b> : <b>${left[1]}</b></span>` : t('{n} alive', { n: left[0] })}${p.kills ? ` · ${kills}` : ''}${ping ? ` · ${ping} ms` : ''}${eyesText(eyes)}`;
   $('lv').textContent = `${t('Lv {n}', { n: p.lvl })} ▾`;
   face($('quit'), w.practice && !w.lesson ? 'arrow' : 'leave', w.lesson ? t('Leave tutorial') : w.practice ? t('Back to guide') : t(w.duel ? 'Leave duel' : 'Leave match'));
   $('facts').innerHTML = w.practice || w.lesson
     ? `<b>${t(w.lesson ? 'Tutorial' : 'Practice')}</b>`
-    : `<b>${w.duel ? t('Duel') : esc(w.custom ? w.custom.name : MAPS[w.map])}, ${net ? t('online') : levelName(w.skill, w.rage)}</b><span>${w.duel ? duelLine() : t('{n} of {all} alive', { n: left, all: w.mages.length })}, ${mmss(w.t)}</span><span>${kills}, ${t('{n} damage', { n: Math.round(p.dealt) })}</span>${w.laws ? `<span class="laws">${Object.entries(w.laws).map(([k, n]) => lawText(k, n)).join(' · ')}</span>` : ''}`;
+    : `<b>${w.duel ? t('Duel') : esc(w.custom ? w.custom.name : MAPS[w.map])}, ${net ? t('online') : levelName(w.skill, w.rage)}</b><span>${w.duel ? duelLine() : w.teams ? teamsLeft(left) : t('{n} of {all} alive', { n: left[0], all: w.mages.length })}, ${mmss(w.t)}</span><span>${kills}, ${t('{n} damage', { n: Math.round(p.dealt) })}</span>${w.laws ? `<span class="laws">${Object.entries(w.laws).map(([k, n]) => lawText(k, n)).join(' · ')}</span>` : ''}`;
   $('lv').style.setProperty('--x', ((w.practice && !w.lesson) || w.duel ? 100 : (p.xp / SIM.need(p.lvl)) * 100) + '%');
   $('ics').innerHTML = [...p.picks.slice(0, 3)].map(ic).join('');
   $('ups').innerHTML =
@@ -146,6 +151,7 @@ export function initHud() {
       return menu('');
     }
     stopTutorial();
+    countTeam(true);
     demo();
   };
   // A clicked button keeps the keyboard focus, and then Space would press it again instead of casting

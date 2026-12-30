@@ -1,4 +1,5 @@
 // Draws one frame of the 3D scene.
+import { allies } from '../sim/index.js';
 import { HEX } from '../core/content.js';
 import { ended, me, mode, w, wait, watched } from '../core/state.js';
 import { burst, flash, float1 } from './effects.js';
@@ -63,19 +64,23 @@ export function render(dt, now) {
   R3.deep = shown.ahead + 3;
   sc.fog.near = D + 20;
   sc.fog.far = D + 85;
-  const plays = p && (p.alive || w.duel); // who only watches sees the mages in the bushes too
+  // Who only watches sees the mages in the bushes too, but in a team only as well as the mage they follow
+  const plays = p && (p.alive || w.duel || w.teams),
+    eye = w.teams && f ? f : p;
+  let mates = 0;
   w.mages.forEach((m, i) => {
     const o = R3.mages[i],
       seen =
         m.alive &&
         Math.abs(m.x - R3.cx) < R3.wide &&
         Math.abs(m.z - R3.cz) < R3.deep &&
-        !(plays && m !== p && m.hid && Math.hypot(m.x - p.x, m.z - p.z) > 4);
+        !(plays && m !== p && m.hid && !allies(p, m) && Math.hypot(m.x - eye.x, m.z - eye.z) > 4);
     o.g.visible = seen;
     if (!seen) {
       o.pet?.hide();
       return;
     }
+    if (p && allies(p, m)) R3.mates.setMatrixAt(mates++, obj.matrix.makeTranslation(m.x, 0.07, m.z));
     const y = m.air > 0 ? Math.sin((1 - m.air / 0.85) * Math.PI) * 6 : 0;
     o.g.position.set(m.x, 0, m.z);
     const mv = Math.hypot(m.vx, m.vz);
@@ -138,6 +143,8 @@ export function render(dt, now) {
     if (m.stun > 0 && m.frz <= 0 && Math.random() < dt * 14)
       float1(m.x + Math.cos(now * 9) * 0.7, 3.1, m.z + Math.sin(now * 9) * 0.7, 0.3, 0xffe08a, 0.17, 0.4);
   });
+  R3.mates.count = mates;
+  R3.mates.instanceMatrix.needsUpdate = true;
   const n = { F: 0, W: 0, E: 0 };
   for (const s of w.shots) {
     const a = R3.shots[s.form];

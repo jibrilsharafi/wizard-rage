@@ -204,6 +204,10 @@ export function initScene() {
     mine = new T.Group();
   mine.add(new T.Mesh(new T.RingGeometry(1.08, 1.24, 32).rotateX(-Math.PI / 2), gold)); // its arrow is in overlay.js, over the names
   sc.add(mine);
+  // Under the mages of your team
+  const mates = new T.InstancedMesh(new T.RingGeometry(1.08, 1.3, 28).rotateX(-Math.PI / 2), B(0x4fb4ff, { transparent: true, opacity: 0.95, depthWrite: false }), 64);
+  mates.frustumCulled = false;
+  sc.add(mates);
   const world = new T.Group();
   sc.add(world);
   R3 = {
@@ -237,6 +241,7 @@ export function initScene() {
     ax: 0,
     az: 0,
     mine,
+    mates,
     world,
     mages: [],
     shots: { F: [], W: [], E: [] },
