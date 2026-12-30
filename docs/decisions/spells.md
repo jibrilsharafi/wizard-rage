@@ -10,6 +10,13 @@
 - Why: not recorded. With the order there would be 81 to invent, draw, balance and learn (deduced).
 - When: first version (11ab602)
 
+### Ultimates closer to each other
+- Decided: The Typhoon does 50% more damage and drags 1.8 times as hard as a vortex. Ring of Fire and Frostfire Spiral do 50% more, Geyser Field 20%, Meteor Storm 15%. Great Deluge does 35% less, Tectonic Doom 30%, Magma Rift 25%, World Breaker 10%. The factor of a spell no longer changes the ultimate of the same mage.
+- Why: They were all at 1 and never measured. Two equal mages fought a duel, one with the ultimate and one without: Great Deluge won 83% at Master, the Typhoon 53% and Ring of Fire 47%, so it was worth nothing. Now they are 80, 59 and 56%.
+- Note: Great Deluge and Tectonic Doom stay the strongest in a duel also with much less damage, because they push, stun and fill the shield of earth at every hit. In a match with many mages the differences are small.
+- Instead of: The same worth for all. Supernova and Geyser Field are for a crowd, where they do the most damage, and are easy to walk away from in a duel. Even less damage for Great Deluge, which already hits a crowd for half of what it did.
+- When: 30 Dec 2026, version 1.6.0
+
 ### An ultimate has to be earned
 - Decided: Not everybody gets an ultimate, on the first map either. It is a rule of the game.
 - Why: It must feel like a reward. If everything is easy, nothing is.

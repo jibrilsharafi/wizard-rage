@@ -1,12 +1,13 @@
 // Ultimates: one effect per four-element recipe.
 import { TUNE } from './tuning.js';
 import { rnd } from './math.js';
-import { recipe, spell, ultCooldown } from './rules.js';
+import { recipe, spell, spellDamage, ultCooldown } from './rules.js';
 
 export function ultimate(w, m) {
   const k = recipe(m.picks),
     s = spell(m.picks, m.up),
-    D = s.dmg * TUNE.ult[k],
+    // The factor of the spell is for the spell alone: hurt() puts it in, so it is taken out here
+    D = (s.dmg * TUNE.ult[k]) / spellDamage(m.picks),
     z = Math.min(1.35, s.size),
     X = m.x,
     Z = m.z,
@@ -130,7 +131,7 @@ export function ultimate(w, m) {
       break;
     case 'FWWE': {
       const [x, y] = fwd(4);
-      V(x, y, 6, 3.6, { vx: ux * 4.2, vz: uz * 4.2, hot: 1, dmg: 4.4 * D });
+      V(x, y, 6, 3.6, { vx: ux * 4.2, vz: uz * 4.2, hot: 1, pull: TUNE.typhoon, dmg: 4.4 * D });
       break;
     }
     case 'FWEE':

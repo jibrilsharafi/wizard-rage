@@ -26,24 +26,25 @@ export const TUNE = {
     second: { F: 11, W: 2.6, E: 27 }, // each chain blast, each vortex tick, meteor
     third: { F: 4, W: 15, E: 8 }, // each wildfire tick, deep freeze, each aftershock
   },
-  // Damage of each ultimate, 1 is normal
+  // Damage of each ultimate, 1 is normal. Why: docs/decisions/spells.md
   ult: {
     FFFF: 1,
-    FFFW: 1,
-    FFFE: 1,
-    FFWW: 1,
+    FFFW: 1.2,
+    FFFE: 1.15,
+    FFWW: 1.5,
     FFWE: 1,
-    FFEE: 1,
+    FFEE: 1.5,
     FWWW: 1,
-    FWWE: 1,
-    FWEE: 1,
-    FEEE: 1,
+    FWWE: 1.5,
+    FWEE: 0.9,
+    FEEE: 0.75,
     WWWW: 1,
     WWWE: 1,
-    WWEE: 1,
+    WWEE: 0.65,
     WEEE: 1,
-    EEEE: 1,
+    EEEE: 0.7,
   },
+  typhoon: 1.8, // how much harder than a vortex it drags
   // Damage of a reaction for who owns both its elements. With all three, each reaction also heals
   // and takes away a share of the wait for the next spell. In a team also when the two elements come from two friends, for both
   react: { own: 2, pair: 1.6, heal: 15, reload: 0.3 },

@@ -30,6 +30,23 @@ test('unknown or broken tuning values are refused', () => {
   SIM.applyTuning();
 });
 
+test('the factor of a spell does not touch the ultimate', () => {
+  const cast = picks => {
+    const w = SIM.createDuel({ seed: 3, hands: [picks, 'FFFF'], humans: 2 });
+    Object.assign(w, { rocks: [], areas: [] });
+    Object.assign(w.mages[0], { x: 0, z: 0, fx: 1, fz: 0, ucd: 0, cd: 9 });
+    Object.assign(w.mages[1], { x: 40, z: 0 });
+    SIM.step(w, { 0: { x: 0, z: 0, ult: true } }, 1 / 60);
+    const o = w.zones.find(o => o.t === 'v');
+    return { real: o.dmg * SIM.spellDamage(picks), pull: o.pull };
+  };
+  const a = cast('EWFW'),
+    b = cast('FWEW');
+  assert.notEqual(SIM.spellDamage('EWFW'), SIM.spellDamage('FWEW'));
+  assert.ok(Math.abs(a.real - b.real) < 1e-9, `${a.real} ${b.real}`);
+  assert.ok(a.pull > 1, 'the Typhoon drags harder than a vortex');
+});
+
 test('every spell and ultimate can be cast', () => {
   for (const picks of [...Object.keys(SIM.NAMES), ...Object.keys(SIM.ULT)]) {
     const w = SIM.create({ seed: 1, player: 'F', practice: true }),

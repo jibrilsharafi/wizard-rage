@@ -154,7 +154,7 @@ export function zones(w, dt) {
         d = away(o, m.x, m.z) || 0.01;
       if (d > o.r + 0.3) continue;
       if (o.t === 'v') {
-        const f = m.stun > 0 ? 1 : 2.1;
+        const f = (m.stun > 0 ? 1 : 2.1) * (o.pull || 1);
         m.x += ((dx / d) * f + (dz / d) * 0.8) * dt * Math.min(1, d);
         m.z += ((dz / d) * f - (dx / d) * 0.8) * dt * Math.min(1, d);
         if (tick) {
