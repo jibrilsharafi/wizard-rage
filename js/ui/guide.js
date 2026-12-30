@@ -2,6 +2,9 @@
 import * as SIM from '../sim/index.js';
 import { did } from '../core/tally.js';
 import { drawTrophyButton } from './trophies.js';
+import { TROPHY_TEXT } from '../core/trophy-content.js';
+import { isOpen, opener } from '../core/unlocks.js';
+import { petPicture } from '../render/thumbs.js';
 import { trophyIcon } from '../core/trophy-icons.js';
 import { ultIcon } from '../core/ult-icons.js';
 import { PETS, pieces, pureText, trioText, ULTD } from '../core/content.js';
@@ -48,7 +51,8 @@ function book() {
   $('selN').textContent = t(SIM.NAMES[three]);
 }
 
-const TABS = [t('Spells'), t('Styles'), t('Upgrades'), t('Ultimates'), t('World')];
+const TABS = [t('Spells'), t('Styles'), t('Upgrades'), t('Ultimates'), t('Pets'), t('World')];
+export const PET_TAB = 4;
 let tab = 0,
   level = 3; // the upgrade level that the Upgrades tab shows
 
@@ -157,8 +161,29 @@ const ultimates = () =>
     )
     .join('')}</div>`;
 
+/** The numbers come from the rules, so they follow every change of balance. */
+const pets = () => {
+  const { elf, wisp, golem } = SIM.PET,
+    every = pet => time(t('Every {n} s', { n: pet.every })),
+    about = {
+      owl: ['', [pill(t('Any range')), pill(t('In bushes, 4 m'))]],
+      elf: [t('It never misses.'), [dmg(elf.dmg), every(elf), pill(`${elf.reach} m`)]],
+      wisp: ['', [heal(t('+{n} health', { n: wisp.heal })), every(wisp), time(t('After {n} s of calm', { n: wisp.calm }))]],
+      golem: [t('Blasts and pools still hurt.'), [pill(t('1 spell')), every(golem), pill(t('{n}° in front', { n: Math.round((Math.acos(golem.front) * 360) / Math.PI) }))]],
+    };
+  return (
+    lead(t('One pet comes with you. Tap it on the home screen, under your first element, to change it. In a duel pets only watch.')) +
+    facts(
+      Object.entries(about).map(([p, [more, numbers]]) => {
+        const how = isOpen('pet', p) ? '' : `<br><em class="how">${ic('lock')}${TROPHY_TEXT[opener('pet', p)][1]}</em>`;
+        return fact(`<img src="${petPicture(p)}" alt="">`, PETS[p][0], `${PETS[p][1]} ${more}${how}`, numbers);
+      }),
+      'cards pets',
+    )
+  );
+};
+
 const world = () => {
-  const { elf, wisp, golem } = SIM.PET;
   return (
     card(
       t('Level up'),
@@ -179,15 +204,6 @@ const world = () => {
           fact(trophyIcon('kills5'), t('Kill'), '', [heal(t('+{n} health', { n: 25 }))]),
           fact(ic('plus'), t('Level up'), '', [heal(t('+{n} health', { n: 15 }))]),
         ]),
-    ) +
-    card(
-      t('Pets'),
-      facts([
-        fact(ic('eye'), PETS.owl[0], t('Points to the nearest enemy.'), [pill(t('Any range')), pill(t('In bushes, 4 m'))]),
-        fact(ic('bow'), PETS.elf[0], t('Shoots the nearest enemy in sight.'), [dmg(elf.dmg), time(t('Every {n} s', { n: elf.every })), pill(`${elf.reach} m`)]),
-        fact(ic('hp'), PETS.wisp[0], t('Heals you while nobody hurts you.'), [heal(t('+{n} health', { n: wisp.heal })), time(t('Every {n} s', { n: wisp.every })), time(t('After {n} s of calm', { n: wisp.calm }))]),
-        fact(ic('guard'), PETS.golem[0], t('Blocks a spell that comes from the front.'), [pill(t('1 spell')), time(t('Every {n} s', { n: golem.every }))]),
-      ]),
     ) +
     card(
       t('Circles under your mage'),
@@ -233,7 +249,7 @@ const world = () => {
   );
 };
 
-const WIKI = { 1: styles, 2: upgrades, 3: ultimates, 4: world };
+const WIKI = { 1: styles, 2: upgrades, 3: ultimates, [PET_TAB]: pets, 5: world };
 
 function wiki() {
   $('tabs').innerHTML = TABS.map((name, i) => `<button data-t="${i}" aria-pressed="${i === tab}">${name}</button>`).join('');

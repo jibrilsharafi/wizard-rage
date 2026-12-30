@@ -17,6 +17,7 @@ import { countTeam } from './results.js';
 import { mySplit } from './split.js';
 import { drawMaps } from './maps.js';
 import { played } from './news.js';
+import { drawPetRow } from './pet-row.js';
 import { myPet } from './pets.js';
 import { beforeMatch } from './tutorial.js';
 import { start, toast, trio } from './widgets.js';
@@ -32,6 +33,7 @@ export function demo() {
   drawMaps();
   drawDaily();
   buildWorld();
+  drawPetRow();
   show('home');
 }
 

@@ -92,7 +92,7 @@
 <nav class="corner" aria-label="Your mage and settings"><button id="toRuns" aria-label="Trophies and matches"><svg class="i" aria-hidden="true"><use href="#cup"/></svg><span></span></button><button id="toAccount"><svg class="i" aria-hidden="true"><use href="#mage"/></svg>Mage</button><button id="toSettings" aria-label="Settings"><svg class="i" aria-hidden="true"><use href="#cog"/></svg></button><button id="mute"></button><button id="full" hidden></button></nav>
 <header><h1>Wizard <button id="rage" type="button">Rage</button></h1><p id="tag"></p><div class="choose"><div class="segments modes" role="group" aria-label="What to play"></div><div class="segments split" data-for="battle" role="group" aria-label="Teams"></div></div><p id="rageStatus" role="status" hidden></p><button class="plain" id="news" hidden></button></header>
 <div class="low"><div class="carousel" data-for="battle"></div><ul class="rules" data-for="duel"></ul><div id="daily" data-for="daily"></div><div class="skill" role="group" aria-label="Difficulty"></div><p class="hint"></p>
-<div class="trio" id="first" data-for="battle" role="group" aria-label="Play solo, choose your first element"></div><button class="big" data-for="duel" data-icon="start" id="duelBot">Duel a bot</button>
+<div class="trio" id="first" data-for="battle" role="group" aria-label="Play solo, choose your first element"></div><div class="segments" id="pets" data-for="battle" role="group" aria-label="Your pet"></div><button class="big" data-for="duel" data-icon="start" id="duelBot">Duel a bot</button>
 <p class="or"><span>or</span></p>
 <nav class="home-actions" aria-label="More"><button class="plain" data-icon="friends" id="toLobby"><b>Play online</b><span>With friends or anyone</span></button><button class="plain" data-icon="pages" id="toBook">Guide</button></nav>
 <a class="credit" href="https://github.com/jibrilsharafi/wizard-rage" target="_blank" rel="noopener">Made by Jibril Sharafi</a>
@@ -135,13 +135,12 @@
 
 <section id="account" class="screen" hidden>
 <div id="stage" aria-hidden="true"><p id="lastWords"></p></div>
-<header class="top"><h2>Mage and pet</h2><button class="plain" data-icon="house" id="accountBack">Home</button></header>
+<header class="top"><h2>Mage</h2><button class="plain" data-icon="house" id="accountBack">Home</button></header>
 <div class="low sheet">
 <label class="setting" for="profileName"><span>Name</span><input id="profileName" maxlength="12" placeholder="Mage" autocomplete="off"></label>
-<div class="segments" id="parts" role="group" aria-label="Part"><button data-part="mage">Mage</button><button data-part="hat">Hat</button><button data-part="beard">Beard</button><button data-part="farewell">Farewell</button><button data-part="pet">Pet</button></div>
+<div class="segments" id="parts" role="group" aria-label="Part"><button data-part="mage">Mage</button><button data-part="hat">Hat</button><button data-part="beard">Beard</button><button data-part="farewell">Farewell</button></div>
 <div id="looks"></div>
 <p id="lookNote" role="status"></p>
-<p id="petNote"></p>
 </div>
 </section>
 

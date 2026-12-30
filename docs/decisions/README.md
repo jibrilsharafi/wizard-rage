@@ -226,6 +226,7 @@ The reasons are in the entry named after each one.
 - [Everything is open in the daily challenge](progress.md#everything-is-open-in-the-daily-challenge)
 - [One place for name, looks and pet](progress.md#one-place-for-name-looks-and-pet)
 - [The pet can change in the lobby](progress.md#the-pet-can-change-in-the-lobby)
+- [The pet is under the first element](progress.md#the-pet-is-under-the-first-element)
 - [A real wardrobe](progress.md#a-real-wardrobe)
 - [Man or woman](progress.md#man-or-woman)
 - [The long beard is tied to the side](progress.md#the-long-beard-is-tied-to-the-side)

@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PETS } from '../js/core/content.js';
-import { PET } from '../js/sim/index.js';
+import { TROPHY_TEXT } from '../js/core/trophy-content.js';
+import { opener } from '../js/core/unlocks.js';
+import { PET_KINDS } from '../js/sim/pets.js';
 
-test('the pet texts tell the numbers of the rules', () => {
-  const { elf, wisp, golem } = PET;
-  assert.match(PETS.elf[1], new RegExp(`^${elf.dmg} damage every ${elf.every} s .* within ${elf.reach} m`));
-  assert.match(PETS.wisp[1], new RegExp(`^Heals ${wisp.heal} health every ${wisp.every} s .* after ${wisp.calm} s`));
-  assert.match(PETS.golem[1], new RegExp(`74° .* recharges for ${golem.every} s`));
+test('every pet has a name, a line on what it does and a trophy that opens it', () => {
+  assert.deepEqual(Object.keys(PETS).sort(), [...PET_KINDS].filter(Boolean).sort());
+  for (const [pet, [name, line]] of Object.entries(PETS)) assert.ok(name && line.length < 60 && TROPHY_TEXT[opener('pet', pet)][1], pet);
 });

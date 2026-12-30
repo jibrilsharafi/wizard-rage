@@ -142,6 +142,45 @@
 .trio span {
   font-size: 15px;
 }
+/* The pet, in one row under the first element */
+#pets {
+  grid-auto-columns: auto;
+  margin: 8px 0 0;
+  background: #0c272dcc;
+}
+#pets.none {
+  display: none;
+}
+#pets button {
+  white-space: nowrap;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 2px 4px;
+}
+#pets img {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+#pets .locked {
+  color: var(--dim);
+}
+#pets .locked img {
+  opacity: 0.45;
+}
+#pets .locked .i {
+  --c: var(--ink);
+  position: absolute;
+  left: calc(50% - 8px);
+  bottom: 3px;
+  width: 14px;
+  height: 14px;
+}
 /* The rules of a duel take the place of the maps */
 .rules {
   display: grid;
@@ -479,5 +518,74 @@ a.plain {
   }
   header:has(#news:not([hidden])) ~ .low .skill {
     margin-bottom: 10px;
+  }
+}
+/* The row of the pets needs room too, and the map gives it */
+@media (min-height: 521px) and (max-height: 860px) {
+  #home:has(#pets:not(.none, [hidden])) .low .carousel.carousel {
+    --card: clamp(80px, 14vh, 150px);
+  }
+}
+@media (min-height: 521px) and (max-height: 760px) {
+  #home:has(#pets:not(.none, [hidden])) .low .carousel.carousel {
+    --card: clamp(64px, 11vh, 90px);
+  }
+  #home:has(#pets:not(.none, [hidden])) .home-actions .plain {
+    min-height: 48px;
+    padding-block: 4px;
+  }
+}
+@media (min-height: 521px) and (max-height: 690px) {
+  #home:has(#pets:not(.none, [hidden])) h1 {
+    font-size: 54px;
+  }
+  #home #pets button {
+    min-height: 40px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  #home:has(#pets:not(.none, [hidden])) .low .carousel {
+    --card: clamp(58px, calc(27vh - 32px), 98px);
+  }
+  #home #pets {
+    margin-top: 6px;
+    padding: 2px;
+  }
+  #home #pets button {
+    min-height: 40px;
+  }
+}
+/* The lowest map cards keep the name inside */
+@media (min-height: 521px) and (max-height: 690px) {
+  #home:has(#pets:not(.none, [hidden])):has(#news:not([hidden])) .low .carousel.carousel {
+    --card: 54px;
+  }
+  #home:has(#pets:not(.none, [hidden])) .map h3 {
+    font-size: 24px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  #home:has(#pets:not(.none, [hidden])) .map h3 {
+    font-size: 20px;
+  }
+}
+@media (min-height: 521px) and (max-height: 690px), (max-height: 520px) and (orientation: landscape) {
+  #home:has(#pets:not(.none, [hidden])) .map h3 + * {
+    display: none;
+  }
+}
+/* Long names on a narrow phone */
+@media (max-width: 420px) {
+  #pets {
+    grid-auto-columns: auto;
+    gap: 2px;
+  }
+  #pets button {
+    font-size: 15px;
+    line-height: 1.05;
+  }
+  #pets img {
+    width: 28px;
+    height: 28px;
   }
 }

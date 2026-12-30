@@ -353,18 +353,11 @@
   outline: 3px dashed var(--ink);
   outline-offset: 2px;
 }
-#petNote,
 #lookNote {
   flex: none;
   margin: 0;
   font-size: 16px;
   line-height: 1.25;
-}
-#petNote {
-  color: var(--dim);
-}
-#petNote:empty {
-  display: none;
 }
 #lookNote {
   display: flex;
@@ -463,10 +456,6 @@
   }
   .pictures.pet button {
     height: 60px;
-  }
-  #petNote {
-    font-size: 15px;
-    line-height: 1.15;
   }
   #looks .pictures .locked .i {
     right: 3px;

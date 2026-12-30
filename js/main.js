@@ -43,6 +43,7 @@ import { initLanguage } from './ui/language.js';
 import { initLadder } from './ui/ladder.js';
 import { drawMaps, initMaps } from './ui/maps.js';
 import { initModes } from './ui/modes.js';
+import { drawPetRow, initPetRow } from './ui/pet-row.js';
 import { initSplit } from './ui/split.js';
 import { askPick, initPicks, setShown } from './ui/picks.js';
 import { backOnFeet, finishMatch, initResults, showDeath, teamOver, waitForFriends } from './ui/results.js';
@@ -187,6 +188,7 @@ initSplit(() => {
   pickArena(); // tells the room, when there is one
 });
 initHome();
+initPetRow();
 initDaily();
 initLadder();
 initHud();
@@ -224,6 +226,7 @@ $('rage').onclick = () => {
   tease(rageTaps());
   if (!changed) return;
   drawMaps();
+  drawPetRow();
   $('tag').hidden = true;
   $('rageStatus').hidden = false;
   $('rageStatus').textContent = t(save.rageUnlocked ? 'Everything is open.' : 'Back to what you have won.');

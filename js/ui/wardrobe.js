@@ -1,6 +1,6 @@
-// Mage and pet: the mage on the grass, and a tab for each part. What is locked can be tried on, but not saved.
+// Mage: your name and your look, on the grass, and a tab for each part. The pet is on the home screen, in pet-row.js. What is locked can be tried on, but not saved.
 import * as SIM from '../sim/index.js';
-import { BEARD_COLORS, BEARDS, BODIES, GRAVES, HAIRS, HATS, PETS, ROBES, WORDS } from '../core/content.js';
+import { BEARD_COLORS, BEARDS, BODIES, GRAVES, HAIRS, HATS, ROBES, WORDS } from '../core/content.js';
 import { $, ic, show } from '../core/dom.js';
 import { t } from '../core/lang.js';
 import { save, store } from '../core/save.js';
@@ -12,11 +12,10 @@ import { leaveNet } from '../net/lobby.js';
 import { myLook } from '../render/gear.js';
 import { graveModel } from '../render/graves.js';
 import { R3 } from '../render/scene.js';
-import { beardPicture, gravePicture, hairPicture, hatPicture, petPicture } from '../render/thumbs.js';
+import { beardPicture, gravePicture, hairPicture, hatPicture } from '../render/thumbs.js';
 import { calm } from '../render/viewport.js';
 import { buildWorld } from '../render/world.js';
 import { demo } from './flow.js';
-import { myPet } from './pets.js';
 
 const HOLD = 2500; // milliseconds the mage stays as you turned it
 const HEAD = 1.55; // how much closer the camera comes for hats, beards and hair, at most
@@ -33,7 +32,7 @@ let part = 'mage',
 const css = color => `#${color.toString(16).padStart(6, '0')}`;
 const numbers = list => list.map((_, i) => i);
 const wearing = () => {
-  const look = { ...myLook(), pet: myPet() };
+  const look = myLook();
   if (trying) look[trying.kind] = trying.value;
   return look;
 };
@@ -56,7 +55,6 @@ const KINDS = {
   hair: { values: numbers(HAIRS), name: v => HAIRS[v], picture: v => hairPicture(v, wearing()) },
   grave: { values: numbers(GRAVES), name: v => GRAVES[v][0], picture: gravePicture },
   words: { values: numbers(WORDS), name: v => t('“{words}”', { words: WORDS[v] }) },
-  pet: { values: Object.keys(PETS), name: v => PETS[v]?.[0] ?? t('No pet yet'), picture: petPicture },
 };
 /* What a screen reader calls each group. The two of the farewell are also written below. */
 const GROUP = {
@@ -68,9 +66,8 @@ const GROUP = {
   hair: t('Hair'),
   grave: t('What stays where you fall'),
   words: t('Your last words'),
-  pet: t('pet'),
 };
-const PARTS = { mage: ['body', 'robe'], hat: ['hat'], beard: ['beardColor', 'beard'], hair: ['beardColor', 'hair'], farewell: ['grave', 'words'], pet: ['pet'] };
+const PARTS = { mage: ['body', 'robe'], hat: ['hat'], beard: ['beardColor', 'beard'], hair: ['beardColor', 'hair'], farewell: ['grave', 'words'] };
 /** A man has a beard where a woman has hair. */
 const kinds = () => PARTS[part === 'beard' && wearing().body ? 'hair' : part];
 
@@ -78,7 +75,7 @@ const kinds = () => PARTS[part === 'beard' && wearing().body ? 'hair' : part];
 function pose() {
   const look = wearing(),
     close = part === 'hat' || part === 'beard',
-    world = SIM.create({ seed, player: w.booth ? w.mages[meId].picks : 'F', practice: true, pets: [close || part === 'farewell' ? '' : look.pet] });
+    world = SIM.create({ seed, player: w.booth ? w.mages[meId].picks : 'F', practice: true, pets: [''] });
   world.mages.length = 1;
   for (const k of ['rocks', 'areas', 'walls', 'pads', 'shrines', 'gems', 'hearts']) world[k] = [];
   Object.assign(world.mages[0], { x: 0, z: 0, fx: Math.sin(angle), fz: Math.cos(angle) });
@@ -147,18 +144,17 @@ function initTurning() {
 function drawNote(kind) {
   const value = wearing()[kind],
     name = `<b>${KINDS[kind].name(value)}</b>`,
-    under = part === 'farewell' ? GROUP[kind] : kind === 'pet' && !value ? TROPHY_TEXT[opener('pet', 'owl')][1] : '';
+    under = part === 'farewell' ? GROUP[kind] : '';
   if (trying) {
     const [trophy, how] = TROPHY_TEXT[opener(kind, value)];
     $('lookNote').innerHTML = `${ic('lock')}<span>${name}. ${how}<br><small>${t('Trophy: {name}', { name: trophy })}</small></span>`;
   } else $('lookNote').innerHTML = `<span>${name}${under ? `<br><small>${under}</small>` : ''}</span>`;
-  $('petNote').textContent = (part === 'pet' && PETS[value]?.[1]) || '';
 }
 
 function choice(kind, value) {
   const { name, color, picture } = KINDS[kind],
     open = isOpen(kind, value),
-    worn = (kind === 'pet' ? myPet() : myLook()[kind]) === value,
+    worn = myLook()[kind] === value,
     tried = trying?.kind === kind && trying.value === value;
   return `<button data-kind="${kind}" data-v="${value}" class="${open ? '' : 'locked'}${tried ? ' tried' : ''}" aria-pressed="${worn}" aria-label="${open ? name(value) : t('{name}, locked', { name: name(value) })}"${
     color ? ` style="--c:${css(color(value))}"` : ''
@@ -183,7 +179,7 @@ function draw(kind = kinds().find(k => KINDS[k].picture) ?? 'robe') {
 }
 
 function choose({ dataset: { kind, v } }) {
-  const value = kind === 'pet' ? v : Number(v);
+  const value = Number(v);
   turned.at = -Infinity; // back to the front, to see it
   trying = isOpen(kind, value) ? null : { kind, value };
   if (!trying) {

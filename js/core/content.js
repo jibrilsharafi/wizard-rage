@@ -280,36 +280,12 @@ export const pureText = picks => {
 /** What owning all three elements gives. */
 export const trioText = () => t('All three elements: each reaction heals {n} and reloads your spell by {p}%', { n: SIM.TUNE.react.heal, p: Math.round(SIM.TUNE.react.reload * 100) });
 
-const { elf, wisp, golem } = SIM.PET;
-const arc = Math.round((Math.acos(golem.front) * 360) / Math.PI);
-/** Name and exact effect. The numbers come from the rules, so they follow every change of balance. */
+/** Name, and what it does in one line. The numbers are in the guide. */
 export const PETS = {
-  owl: [t('Owl'), t('Arrow with the distance in meters to the nearest enemy, at any range. Mages in a bush count only within 4 m. No cooldown.')],
-  elf: [
-    t('Elf'),
-    t('{damage} damage every {every} s ({rate} per second) to the nearest enemy in sight within {reach} m. Never misses. Fury and pure elements raise it.', {
-      damage: elf.dmg,
-      every: elf.every,
-      rate: (elf.dmg / elf.every).toFixed(1),
-      reach: elf.reach,
-    }),
-  ],
-  wisp: [
-    t('Wisp'),
-    t('Heals {heal} health every {every} s ({rate} per second), after {calm} s without taking damage.', {
-      heal: wisp.heal,
-      every: wisp.every,
-      rate: (wisp.heal / wisp.every).toFixed(1),
-      calm: wisp.calm,
-    }),
-  ],
-  golem: [
-    t('Golem'),
-    t('Blocks 1 spell shot from the {arc}° in front of you, then recharges for {every} s. It does not stop blasts or pools.', {
-      arc,
-      every: golem.every,
-    }),
-  ],
+  owl: [t('Owl'), t('Points to the nearest enemy.')],
+  elf: [t('Elf'), t('Shoots the nearest enemy in sight.')],
+  wisp: [t('Wisp'), t('Heals you while nobody hurts you.')],
+  golem: [t('Golem'), t('Blocks a spell that comes from the front.')],
 };
 
 /** What you can say online: one of these, over your mage. */

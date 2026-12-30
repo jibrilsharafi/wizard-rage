@@ -302,7 +302,7 @@ function onPeers() {
 /** Only people with a code can write: strangers would need somebody to check the messages. */
 const chatting = () => !!net && !net.duel && !PUBLIC.includes(net.code);
 
-/** The pets that are open, to change before the match. The same choice as in Mage and pet. */
+/** The pets that are open, to change before the match. The same choice as on the home screen. */
 function drawPets() {
   const open = Object.keys(PETS).filter(p => isOpen('pet', p));
   $('lobPet').hidden = open.length < 2;

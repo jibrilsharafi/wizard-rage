@@ -1,4 +1,4 @@
-// The pet of your mage. Every match, alone or online, uses it. It is chosen in js/ui/wardrobe.js.
+// The pet of your mage. Every match, alone or online, uses it. It is chosen in pet-row.js, or in the online lobby.
 import { save } from '../core/save.js';
 import { isOpen } from '../core/unlocks.js';
 import { cleanPet } from '../sim/pets.js';

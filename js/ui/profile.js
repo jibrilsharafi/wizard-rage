@@ -1,4 +1,4 @@
-// Settings. The screen for your mage and pet is in wardrobe.js.
+// Settings. The screen for your mage is in wardrobe.js.
 import { $, show } from '../core/dom.js';
 import { t } from '../core/lang.js';
 import { eraseSave, save, store } from '../core/save.js';

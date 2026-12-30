@@ -355,6 +355,24 @@
 .badge .ours {
   background: #2f8fd0;
 }
+.pets .badge {
+  width: 72px;
+  height: 72px;
+}
+.pets .badge img {
+  width: 62px;
+  height: 62px;
+  object-fit: contain;
+}
+#wiki .pets .how {
+  margin: 0;
+}
+.pets .how .i {
+  display: inline-block;
+  vertical-align: -2px;
+  --c: var(--gold);
+  margin-right: 6px;
+}
 .pills {
   display: flex;
   flex-wrap: wrap;
