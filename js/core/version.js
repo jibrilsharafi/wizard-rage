@@ -5,6 +5,16 @@ import { t } from './lang.js';
 
 export const CHANGES = [
   {
+    version: '1.7.0',
+    title: t('Death is now a short break.'),
+    notes: [
+      ['glass', t('Two teams, anybody\'s match'), t('Who falls is back in five seconds. After a minute and a half the last stand decides it all.')],
+      ['friends', t('You again?'), t('History remembers everybody you meet online, also under a new name, and your score against them.')],
+      ['past', t('The past moved out'), t('Your matches have left the trophies. They have a page of their own, next to the cup.')],
+      ['cup', t('Two new trophies'), t('One for coming from behind, one for twenty kills in two teams. Both open new last words.')],
+    ],
+  },
+  {
     version: '1.6.0',
     title: t('The best seats are for the dead.'),
     notes: [
