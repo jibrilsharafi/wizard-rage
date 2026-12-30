@@ -3,6 +3,7 @@ import { clear } from './arena.js';
 import { blocked, safe } from './combat.js';
 import { H } from './math.js';
 import { spell } from './rules.js';
+import { foes } from './teams.js';
 import { TUNE } from './tuning.js';
 
 const turn = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -19,7 +20,7 @@ export function aim(w, m, device) {
   let best = most,
     bend = 0;
   for (const e of w.mages) {
-    if (!e.alive || e === m || safe(e)) continue;
+    if (!e.alive || !foes(m, e) || safe(e)) continue;
     const dx = e.x - m.x,
       dz = e.z - m.z,
       d = H(dx, dz);

@@ -9,20 +9,6 @@ import { both, cnt, killXp, pure, pw, shCap, spellDamage, trio } from './rules.j
 
 export const safe = m => m.air > 0;
 
-function near(w, m, max) {
-  let b = null,
-    d = max;
-  for (const e of w.mages)
-    if (e.alive && e !== m) {
-      const q = H(e.x - m.x, e.z - m.z);
-      if (q < d && (!e.hid || q < 4)) {
-        d = q;
-        b = e;
-      }
-    }
-  return b;
-}
-
 export const blocked = (w, a, b) =>
   w.rocks.some(o => {
     const dx = b.x - a.x,
@@ -99,7 +85,9 @@ export function fall(w, m, by) {
   m.alive = false;
   if (law(w, 'boom'))
     w.zones.push({ t: 's', k: 'blast', el: 'F', own: m.id, x: m.x, z: m.z, r: 4, d: 0.7, d0: 0.7, dmg: 60, kn: 9 });
-  m.place = w.mages.filter(q => q.alive).length + 1;
+  // A team wins or loses together: step() gives the first place to all of the winners
+  if (!w.teams) m.place = w.mages.filter(q => q.alive).length + 1;
+  else if (!w.over) m.place = 2;
   if (w.duel) {
     m.lives = by === -2 ? 0 : m.lives - 1;
     m.back = TUNE.duel.back;

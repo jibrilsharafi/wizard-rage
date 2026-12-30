@@ -57,6 +57,34 @@
 - Decided: There are no teams, also among friends.
 - Why: not recorded
 - When: first version (11ab602)
+- Status: still the usual match, but the host can choose "Two teams"
+
+### Two teams
+- Decided: Online the host can split a match in two teams of the same size, Sun and Moon. People choose their side in the lobby, bots fill both, and the last team with somebody alive wins. Everybody starts on Sun.
+- Why: Friends want to play together and not only against each other. Two teams are easy to read in the lobby, in the match and in the result. Starting on the same side means friends against bots with no tap at all.
+- Instead of: Many small squads, closer to a battle royale, but harder to read in the lobby and in a crowd. Teams on the home against bots: the point is to play with somebody.
+- When: 29 Dec 2026, version 1.5.0
+
+### Each team starts on its half
+- Decided: A line in a random direction, different in every match, cuts the map in two halves with the same number of places. The people of a team start next to each other.
+- Why: The first seconds are for finding your friends, not for being shot by the mage next to you.
+- When: 30 Dec 2026, version 1.5.0
+- Note: Team matches are shorter, because nobody has to hunt the last mage: with bots only half of them end within 42 s on the Courtyard and 71 s on the Wildlands, against 69 and 139 s.
+
+### Your spells never touch your team
+- Decided: No damage, push, freeze or fire on allies, and spells fly through them. Exploding crystals spare them too.
+- Why: In a crowd of a hundred mages a spell always touches somebody. With damage on allies the best thing to do would be to stay away from the team.
+- When: 29 Dec 2026, version 1.5.0
+
+### A fallen mage waits for the team
+- Decided: Who dies in a team match sees Watch as the main button, watches only the team, and gets the result when the match ends: a fallen mage of the winning team has won. Going back to the lobby is fine, starting another match or leaving counts as lost. Leaving while alive counts nothing, as in the other matches, and so does a host that disappears. A dead mage does not see the enemies hidden in bushes.
+- Why: The result belongs to the team, so it is not known when you fall. Watching the other team, or seeing who hides, would tell a friend where to look.
+- When: 29 Dec 2026, version 1.5.0
+
+### Team matches have their own count
+- Decided: Won and lost team matches are counted apart, as duels are. They give no wins, no medals for spells and open nothing on the maps. They do count as finished matches, and kills, damage and level count as always.
+- Why: One side of two wins half of the times, one mage of a hundred does not. With the same count, trophies such as 100 wins would lose their value.
+- When: 29 Dec 2026, version 1.5.0
 
 ### Solo and online are two separate paths
 - Decided: On the home the first element starts a solo match. Online the element is chosen after joining, and each step says what to do.

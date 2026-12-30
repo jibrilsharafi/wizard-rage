@@ -149,11 +149,24 @@ function lawsOnMages(w) {
 /** People go where they chose, and bots fill both teams to the same size. */
 function makeTeams(w, teams) {
   w.teams = true;
-  const free = [0, 1].map(team => w.mages.length / 2 - teams.filter(t => t === team).length);
+  const half = w.mages.length / 2,
+    free = [0, 1].map(team => half - teams.filter(t => t === team).length),
+    pet = (rnd(w) * PET_KINDS.length) | 0;
   w.mages.forEach((m, i) => {
     m.team = teams[i] ?? (free[0] > 0 && (i % 2 || free[1] <= 0) ? 0 : 1);
-    if (i >= teams.length) free[m.team]--;
+    // The bots of each team bring all the pets in turn, so no team has the better ones
+    if (i >= teams.length) m.pet = PET_KINDS[(pet + free[m.team]--) % PET_KINDS.length];
   });
+  // Each team takes its half of the places already found, cut by a random line through the center
+  const a = rnd(w) * 6.283,
+    side = p => p.x * Math.cos(a) + p.z * Math.sin(a),
+    places = w.mages.map(({ x, z }) => ({ x, z })).sort((p, q) => side(p) - side(q));
+  for (const team of [0, 1]) {
+    const mine = places.splice(0, half),
+      { x, z } = mine[(rnd(w) * half) | 0];
+    mine.sort((p, q) => H(p.x - x, p.z - z) - H(q.x - x, q.z - z));
+    for (const m of w.mages) if (m.team === team) Object.assign(m, mine.shift()); // people come first, so they start together
+  }
 }
 
 export function create({

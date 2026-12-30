@@ -6,6 +6,7 @@ import { LAW, law } from './laws.js';
 import { away, H, rnd } from './math.js';
 import { petGuards } from './pets.js';
 import { pw, spell } from './rules.js';
+import { foes } from './teams.js';
 import { TUNE } from './tuning.js';
 
 export function cast(w, m, device) {
@@ -100,6 +101,7 @@ export function zones(w, dt) {
   const all = w.zones;
   w.zones = [];
   for (const o of all) {
+    const caster = w.mages[o.own];
     if (o.t === 's') {
       o.d -= dt;
       if (o.d > 0) {
@@ -108,7 +110,7 @@ export function zones(w, dt) {
       }
       w.ev.push({ t: 'boom', k: o.k, el: o.el, x: o.x, z: o.z, r: o.r });
       for (const m of w.mages) {
-        if (!m.alive || (m.id === o.own && !o.all) || safe(m)) continue;
+        if (!m.alive || !(foes(caster, m) || (m === caster && o.all)) || safe(m)) continue;
         const dx = m.x - o.x,
           dz = m.z - o.z,
           d = H(dx, dz) || 0.01;
@@ -136,7 +138,7 @@ export function zones(w, dt) {
     const tick = o.tk <= 0;
     if (tick) o.tk = 0.4;
     for (const m of w.mages) {
-      if (!m.alive || m.id === o.own || safe(m)) continue;
+      if (!m.alive || !foes(caster, m) || safe(m)) continue;
       const dx = o.x - m.x,
         dz = o.z - m.z,
         d = away(o, m.x, m.z) || 0.01;
@@ -194,7 +196,7 @@ export function shots(w, dt) {
       w.ev.push({ t: 'spike', x: p.x, z: p.z, r: p.r });
     }
     for (const m of w.mages) {
-      if (!m.alive || m.id === p.own || p.hit.includes(m.id) || safe(m) || H(m.x - p.x, m.z - p.z) > p.r + 0.55)
+      if (!m.alive || !foes(w.mages[p.own], m) || p.hit.includes(m.id) || safe(m) || H(m.x - p.x, m.z - p.z) > p.r + 0.55)
         continue;
       if (petGuards(w, m, p)) {
         guarded = true;

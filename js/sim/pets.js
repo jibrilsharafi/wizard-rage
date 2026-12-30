@@ -2,6 +2,7 @@
 import { clear } from './arena.js';
 import { blocked, hurt } from './combat.js';
 import { H } from './math.js';
+import { foes } from './teams.js';
 
 export const PET_KINDS = ['owl', 'elf', 'wisp', 'golem'];
 /* Tuned on bot matches, so that elf, wisp and golem are worth about the same. */
@@ -17,7 +18,7 @@ export function nearestFoe(w, m, reach = Infinity, inSight = false) {
   let best = null,
     gap = reach;
   for (const e of w.mages) {
-    if (!e.alive || e === m) continue;
+    if (!e.alive || !foes(m, e)) continue;
     const d = H(e.x - m.x, e.z - m.z);
     if (d >= gap || (e.hid && d >= 4)) continue;
     if (inSight && (e.air > 0 || !clear(w, m, e) || blocked(w, m, e))) continue;

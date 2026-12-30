@@ -59,6 +59,7 @@
 - Decided: Standing alone on a shrine for 3 s gives 20 XP and 60 health. Then it rests for 35 s.
 - Why: not recorded
 - When: first version (11ab602)
+- Note: In a team match (1.5.0) it is enough that no enemy is on it. The team shares the 3 s, and everyone of the team on it gets the reward.
 
 ### Every fourth choice is an element
 - Decided: Each level offers three upgrades. At levels 5, 9 and 13 the choice is a new element instead, and the one at 13 gives the ultimate.

@@ -12,6 +12,7 @@ import { petStep } from './pets.js';
 import { gem, heart } from './pickups.js';
 import { cnt, flow, need, offer, ptype, pw, shCap } from './rules.js';
 import { cast, shots, zones } from './spells.js';
+import { allies, foes, winningTeam } from './teams.js';
 import { ultimate } from './ultimates.js';
 
 export function walk(w, m, i, dt) {
@@ -206,7 +207,7 @@ export function step(w, inputs, dt) {
         hurt(w, m, 5, m.by, 1);
         if (m.wild > 0)
           for (const e of w.mages)
-            if (e.alive && e !== m && e.id !== m.by && e.burn <= 0 && H(e.x - m.x, e.z - m.z) < 3) {
+            if (e.alive && e !== m && foes(w.mages[m.by], e) && e.burn <= 0 && H(e.x - m.x, e.z - m.z) < 3) {
               status(w, e, 'F', m.by, 1);
             }
       }
@@ -272,25 +273,26 @@ export function step(w, inputs, dt) {
   shots(w, dt);
   zones(w, dt);
   for (const s of w.shrines) {
-    // stand alone on a shrine to earn a level
+    // stand on a shrine with no enemy on it to earn a level, for you and for the team that is there with you
     if (s.cool > 0) {
       s.cool -= dt;
       continue;
     }
     const a = w.mages.filter(m => m.alive && !m.dummy && H(m.x - s.x, m.z - s.z) < 3);
-    if (a.length === 1 && (!w.practice || w.school)) {
-      if (s.by !== a[0].id) {
+    if (a.length && !a.some(m => foes(a[0], m)) && (!w.practice || w.school)) {
+      if (s.by !== a[0].id && !allies(w.mages[s.by], a[0])) {
         s.by = a[0].id;
         s.p = 0;
       }
       s.p += dt / 3;
       if (s.p >= 1) {
-        const m = a[0];
         s.p = 0;
         s.cool = 35;
-        m.xp += 20;
-        m.hp = Math.min(m.max, m.hp + 60);
-        w.ev.push({ t: 'shrine', id: m.id, x: s.x, z: s.z });
+        for (const m of a) {
+          m.xp += 20;
+          m.hp = Math.min(m.max, m.hp + 60);
+          w.ev.push({ t: 'shrine', id: m.id, x: s.x, z: s.z });
+        }
       }
     } else if (!a.length) s.p = Math.max(0, s.p - dt * 0.4);
   }
@@ -306,9 +308,10 @@ export function step(w, inputs, dt) {
   if (!w.duel && w.gems.length < Math.min(330, w.ring * w.ring * 0.055 * feast) && rnd(w) < dt * 7 * share * feast) gem(w);
   if (!w.practice && !w.over) {
     const a = w.mages.filter(m => (w.duel ? m.lives > 0 : m.alive));
-    if (a.length <= 1) {
+    if (!a.some(m => foes(a[0], m))) {
       w.over = true;
-      if (a[0]) a[0].place = 1;
+      if (w.teams) for (const m of w.mages) m.place = m.team === winningTeam(w) ? 1 : 2;
+      else if (a[0]) a[0].place = 1;
       if (w.duel) w.winner = a[0] ? a[0].id : -1; // -1 when both lost their last life at once
     }
   }
