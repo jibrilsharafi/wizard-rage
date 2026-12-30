@@ -1,5 +1,6 @@
 // Counts what you do in real matches, for the trophies.
 import { humansIn } from './place.js';
+import { placed } from './runs.js';
 import { save, store } from './save.js';
 import { award, tally } from './trophies.js';
 
@@ -58,13 +59,24 @@ export function watchMatch(w, p, dt) {
 /** Counts how a match ended, once, and returns the trophies it gave. */
 export function settle(w, p) {
   const t = tally(),
-    won = p.place === 1,
-    own = run?.w === w ? run : { ult: false, over: null };
-  t.matches++;
+    won = p.place === 1;
   t.bestKills = Math.max(t.bestKills, p.kills);
   t.bestDamage = Math.max(t.bestDamage, Math.round(p.dealt));
   t.bestLevel = Math.max(t.bestLevel, p.lvl);
   if (humansIn(w) > 1) mark('friend');
+  // One side of two wins half of the times, so a team match has a count of its own and nothing else
+  if (w.teams) {
+    t.teams++;
+    if (won) t.teamWins++;
+  } else countPlace(w, p, t, won);
+  const got = award();
+  store();
+  return got;
+}
+
+function countPlace(w, p, t, won) {
+  const own = run?.w === w ? run : { ult: false, over: null };
+  t.matches++;
   if (!won) t.losses++;
   if (p.place === 2) mark('second');
   if (p.place === w.mages.length) mark('last');
@@ -76,9 +88,6 @@ export function settle(w, p) {
     if (p.kills <= 1) mark('peace');
     if (p.picks.length > 3 && !own.ult) mark('noult');
   }
-  const got = award();
-  store();
-  return got;
 }
 
 /** For things done outside a match, such as opening the guide. */
@@ -92,7 +101,7 @@ export function did(id) {
 /** Who played before the trophies gets what the match history proves, and keeps the look and the pet of now. */
 export function importHistory() {
   if (save.trophies) return;
-  const runs = save.runs,
+  const runs = save.runs.filter(placed),
     t = tally();
   if (runs.length || save.wins) {
     save.kept = { pet: save.pet || 'owl' };

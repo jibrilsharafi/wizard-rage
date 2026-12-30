@@ -20,22 +20,26 @@ const MOODS = {
 /** Second and third are a near miss, the last quarter is a disgrace. */
 export const moodAt = (place, of) => MOODS[place === 1 ? 'triumph' : place > of * 0.75 ? 'disgrace' : place <= 3 ? 'close' : 'usual'];
 export const moodOfDuel = won => MOODS[won ? 'triumph' : 'disgrace'];
+/** The mood of the match of mage p, by its place or by how the team did. */
+export const moodOfMatch = (w, p) => (w.teams ? moodOfDuel(p.place === 1) : moodAt(p.place, w.mages.length));
 /** The first line of what you share: its sign, the comment and what happened. */
 export const opening = ({ sign, comment }, text) => [sign, comment, text].filter(Boolean).join(' ');
 
 /** Tells how the match of mage p went, after T seconds in it. */
 export function shareText(w, p, T, online) {
   const where = `${w.custom ? w.custom.name : MAPS[w.map]}, ${online ? t('online') : levelName(w.skill, w.rage)}`,
-    rivals = w.mages.length - 1,
+    rivals = crowd(w.mages.length, humansIn(w)),
     spell = SIM.NAMES[p.picks.slice(0, 3)] && t(SIM.NAMES[p.picks.slice(0, 3)]),
     ultimate = p.picks.length > 3 && SIM.ULT[SIM.recipe(p.picks)],
-    mood = moodAt(p.place, w.mages.length);
+    mood = moodOfMatch(w, p);
   return [
     opening(
       mood,
-      p.place === 1
-        ? t('I beat {n} mages in Wizard Rage! ({where})', { n: rivals, where })
-        : t('I placed {place} in Wizard Rage ({where}, {rivals})', { place: ordinal(p.place), where, rivals: crowd(w.mages.length, humansIn(w)) }),
+      w.teams
+        ? t(p.place === 1 ? 'My team won in Wizard Rage! ({where}, {rivals})' : 'My team lost in Wizard Rage ({where}, {rivals})', { where, rivals })
+        : p.place === 1
+          ? t('I beat {n} mages in Wizard Rage! ({where})', { n: w.mages.length - 1, where })
+          : t('I placed {place} in Wizard Rage ({where}, {rivals})', { place: ordinal(p.place), where, rivals }),
     ),
     `⚔️ ${t(p.kills === 1 ? '{n} kill, {damage} damage, {time} survived' : '{n} kills, {damage} damage, {time} survived', { n: p.kills, damage: Math.round(p.dealt), time: time(T) })}`,
     `${signs(p.picks)} ${[spell, t('level {n}', { n: p.lvl }), ultimate && t('ultimate {name}', { name: t(ultimate) })].filter(Boolean).join(', ')}`,

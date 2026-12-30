@@ -1,5 +1,6 @@
 // The spells you have won with: 1 for any win, 2 for a win on Hard, 3 for one on Master.
 import { NAMES } from '../sim/constants.js';
+import { placed } from './runs.js';
 import { save } from './save.js';
 
 export const SPELLS = Object.keys(NAMES);
@@ -24,6 +25,6 @@ export const recordSpell = (picks, skill = 0) => ((save.mastery ??= {}), note(pi
 export function importSpells() {
   if (save.mastery) return;
   save.mastery = {};
-  for (const q of save.runs) if (q.pl === 1 && !q.duel) note(q.pk, q.custom ? 0 : q.sk);
+  for (const q of save.runs) if (q.pl === 1 && placed(q)) note(q.pk, q.custom ? 0 : q.sk);
 }
 importSpells();

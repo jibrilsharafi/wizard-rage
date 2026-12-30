@@ -1,0 +1,170 @@
+import test, { beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+import { placed } from '../js/core/runs.js';
+import { save } from '../js/core/save.js';
+import { shareText } from '../js/core/share.js';
+import { settleTeam } from '../js/core/team-result.js';
+import { tally, won } from '../js/core/trophies.js';
+import * as SIM from '../js/sim/index.js';
+import { history } from '../js/ui/history.js';
+
+beforeEach(() => {
+  for (const k of Object.keys(save)) delete save[k];
+  Object.assign(save, { seen: [], wins: 0, runs: [], beaten: {}, mastery: {}, trophies: {} });
+});
+
+/** A match of two people on Sun and one on Moon, as seen by each device. */
+function match(gid = 7) {
+  const w = SIM.create({ seed: 3, map: 3, humans: ['F', 'W', 'E'], teams: [0, 0, 1] });
+  w.gid = gid;
+  for (const m of w.mages.slice(0, 3)) m.human = true;
+  return w;
+}
+const fell = (w, ...ids) => ids.forEach(i => SIM.fall(w, w.mages[i], -1));
+/** Every mage of the other team falls, or all of them. */
+const end = (w, team) => {
+  for (const m of w.mages) if (m.alive && m.team !== team) SIM.fall(w, m, -1);
+  SIM.step(w, {}, 1 / 60);
+  assert.ok(w.over);
+};
+const see = (w, i, more = {}) => settleTeam(w, w.mages[i], { T: 60, by: 'Storm', ...more });
+const counts = () => [tally().teams, tally().teamWins, save.runs.map(q => q.team)];
+
+test('a win of the team counts once, for who is alive and for who fell', () => {
+  for (const i of [0, 1]) {
+    save.runs = [];
+    delete save.tally;
+    const w = match(20 + i);
+    fell(w, 1);
+    assert.equal(see(w, i), false, 'the team fights on');
+    end(w, 0);
+    assert.equal(see(w, i), true);
+    for (let k = 0; k < 3; k++) assert.equal(see(w, i, { gone: k > 0 }), false);
+    assert.deepEqual(counts(), [1, 1, [1]]);
+    assert.equal(save.runs[0].by, '', 'who won was not beaten');
+  }
+});
+
+test('a defeat, also when nobody is left', () => {
+  const w = match();
+  end(w, 1);
+  see(w, 0);
+  assert.deepEqual([...counts(), save.runs[0].by], [1, 0, [0], 'Storm']);
+  const none = match(8);
+  end(none, -1);
+  see(none, 2);
+  assert.deepEqual(counts(), [2, 0, [0, 0]]);
+});
+
+test('who goes away after falling has lost, who does it alive has no result', () => {
+  const w = match();
+  assert.equal(see(w, 1, { gone: true }), false);
+  fell(w, 1);
+  assert.equal(see(w, 1), false, 'the host vanished, or the page only looks');
+  assert.equal(see(w, 1, { gone: true }), true);
+  assert.deepEqual(counts(), [1, 0, [0]]);
+  // They come back with the code, and the team wins without them
+  end(w, 0);
+  assert.equal(see(w, 1), false);
+  assert.deepEqual(counts(), [1, 0, [0]]);
+});
+
+test('the next match starts before the end of this one', () => {
+  const w = match(1),
+    next = match(2);
+  fell(w, 0, 1, 2);
+  assert.equal(see(w, 0, { gone: true }), true);
+  end(next, 0);
+  assert.equal(see(next, 0), true);
+  assert.deepEqual(counts(), [2, 1, [1, 0]]);
+});
+
+test('a page behind others counts the real result when the next match starts', () => {
+  const w = match();
+  fell(w, 1);
+  end(w, 0);
+  assert.equal(see(w, 1, { gone: true }), true);
+  assert.deepEqual(counts(), [1, 1, [1]]);
+});
+
+test('a reload goes into the same match again, and it counts once', () => {
+  // Every reload builds the world anew, with the same number
+  const before = match(),
+    after = match();
+  end(before, 0);
+  end(after, 0);
+  assert.equal(see(before, 1), true, 'back before the end');
+  assert.equal(see(after, 1), false, 'back after it');
+  assert.deepEqual(counts(), [1, 1, [1]]);
+});
+
+test('a match without teams never comes here', () => {
+  const w = SIM.create({ seed: 3, map: 3, humans: ['F', 'W'] });
+  for (const m of w.mages.slice(1)) SIM.fall(w, m, 0);
+  SIM.step(w, {}, 1 / 60);
+  assert.ok(w.over && !w.teams);
+  assert.equal(see(w, 0, { gone: true }), false);
+  assert.equal(settleTeam(w, null, { T: 1 }), false);
+  assert.deepEqual(save.runs, []);
+});
+
+test('teams are apart from the wins, the places and what a win opens', () => {
+  const w = match();
+  Object.assign(w.mages[0], { kills: 6, dealt: 900, lvl: 9, picks: 'FWE', hp: 20 });
+  end(w, 0);
+  see(w, 0);
+  assert.deepEqual(Object.keys(save.trophies).sort(), ['friend', 'kills5', 'play1']);
+  const lost = match(8);
+  end(lost, 1);
+  see(lost, 0);
+  const { matches, losses, bestKills, bestDamage, bestLevel, elements, done } = tally();
+  assert.deepEqual({ matches, losses, bestKills, bestDamage, bestLevel, elements, done }, { matches: 0, losses: 0, bestKills: 6, bestDamage: 900, bestLevel: 9, elements: [], done: ['friend'] });
+  assert.deepEqual([save.wins, save.beaten, save.mastery, won('second')], [0, {}, {}, undefined]);
+});
+
+test('records on a map look only at matches of the same kind', () => {
+  const solo = { pl: 5, of: 12, mp: 3, k: 9, dd: 5000, lv: 4, pk: 'F', sk: 0 };
+  save.runs = [solo];
+  const w = match(),
+    p = w.mages[0];
+  Object.assign(p, { kills: 2, dealt: 100 });
+  end(w, 1);
+  see(w, 0);
+  assert.equal(p.note, '', 'the first match in a team');
+  const next = match(8);
+  Object.assign(next.mages[0], { kills: 3, dealt: 50 });
+  end(next, 0);
+  see(next, 0);
+  assert.equal(next.mages[0].note, 'Your most kills yet');
+  assert.deepEqual(save.runs.map(placed), [false, false, true]);
+  assert.equal(placed({ duel: [2, 0] }), false);
+});
+
+test('the history keeps team matches apart from places and win rate', () => {
+  Object.assign(save, { wins: 1, runs: [{ pl: 1, of: 12, hu: 1, mp: 3, k: 2, dd: 100, t: 60, lv: 4, pk: 'F', sk: 0, at: 5, by: '' }] });
+  tally().matches = 2;
+  const w = match();
+  Object.assign(w.mages[0], { kills: 7, dealt: 100 });
+  end(w, 0);
+  see(w, 0);
+  const lost = match(8);
+  end(lost, 1);
+  see(lost, 0);
+  const page = history();
+  assert.match(page, /<b>2<\/b>matches/);
+  assert.match(page, /<b>50%<\/b>win rate/);
+  assert.match(page, /<b>7<\/b>most kills/);
+  assert.match(page, /1 of 2 team matches won/);
+  assert.match(page, /<b><span>Won<\/span><\/b>/);
+  assert.match(page, /<b><span>Lost<\/span><\/b>/);
+  assert.equal(page.match(/Teams<\/span>/g).length, 2);
+});
+
+test('sharing tells about the team, not about a place', () => {
+  const w = match();
+  end(w, 0);
+  assert.match(shareText(w, w.mages[1], 90, true), /^🏆 My team won in Wizard Rage! \(Courtyard, online, 9 bots, 3 humans\)/);
+  const text = shareText(w, w.mages[2], 90, true);
+  assert.match(text, /^💀 What a disgrace\. My team lost in Wizard Rage \(/);
+  assert.match(text, /Can you do worse\?/);
+});

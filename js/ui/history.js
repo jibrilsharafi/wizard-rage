@@ -4,6 +4,7 @@ import { levelName, MAPS, upIcon, upName } from '../core/content.js';
 import { esc, ic } from '../core/dom.js';
 import { t } from '../core/lang.js';
 import { crowd, locale, number, ordinal } from '../core/place.js';
+import { placed } from '../core/runs.js';
 import { save } from '../core/save.js';
 import { tally } from '../core/trophies.js';
 import { mmss } from './widgets.js';
@@ -30,12 +31,15 @@ const tiles = list => `<div class="tiles">${list.map(([n, name]) => `<div><b>${n
 
 const pill = (icon, text) => `<span class="pill">${ic(icon)}${text}</span>`;
 
+/** The place, the rounds of a duel, or how the team did. */
+const outcome = q => (q.duel ? `${q.duel[0]} : ${q.duel[1]}` : q.team === undefined ? ordinal(q.pl) : `<span>${q.team ? t('Won') : t('Lost')}</span>`);
+
 function match(q) {
   const mage = { picks: q.pk },
     ups = Object.entries(q.up || {}),
     ultimate = q.pk.length > 3 && SIM.ULT[SIM.recipe(q.pk)];
-  return `<details class="match${q.pl === 1 ? ' first' : ''}"><summary><b>${q.duel ? `${q.duel[0]} : ${q.duel[1]}` : ordinal(q.pl)}</b><span class="picks">${[...q.pk].map(ic).join('')}</span><span>${t('Lv {n}', { n: q.lv })}</span><time>${clock(q.at)}</time></summary>
-<div class="inside"><div class="pills">${q.duel ? pill('swords', t('Duel')) : pill('atlas', esc(q.custom || MAPS[q.mp] || ''))}${q.sk < 0 ? pill('friends', t('Online')) : pill('rise', levelName(q.sk, q.rage))}${q.daily ? pill('day', t('Daily')) : ''}${pill('mage', q.duel && q.foe ? esc(q.foe) : rivals(q))}</div>${tiles([
+  return `<details class="match${q.pl === 1 ? ' first' : ''}"><summary><b>${outcome(q)}</b><span class="picks">${[...q.pk].map(ic).join('')}</span><span>${t('Lv {n}', { n: q.lv })}</span><time>${clock(q.at)}</time></summary>
+<div class="inside"><div class="pills">${q.duel ? pill('swords', t('Duel')) : pill('atlas', esc(q.custom || MAPS[q.mp] || ''))}${q.team === undefined ? '' : pill('sun', t('Teams'))}${q.sk < 0 ? pill('friends', t('Online')) : pill('rise', levelName(q.sk, q.rage))}${q.daily ? pill('day', t('Daily')) : ''}${pill('mage', q.duel && q.foe ? esc(q.foe) : rivals(q))}</div>${tiles([
     q.duel ? [q.k, t(q.k === 1 ? 'round won' : 'rounds won')] : [q.k, t(q.k === 1 ? 'kill' : 'kills')],
     [number(Math.round(q.dd)), t('damage')],
     [mmss(q.t), t(q.duel ? 'of fighting' : 'survived')],
@@ -55,7 +59,7 @@ export function history() {
   const runs = save.runs;
   if (!runs.length) return `<p>${t('No matches yet. Every match you finish shows up here, saved on this device only.')}</p>`;
   const c = tally(),
-    matches = runs.filter(q => !q.duel),
+    matches = runs.filter(placed),
     best = key => Math.max(0, ...matches.map(q => q[key])),
     played = Math.max(c.matches, matches.length);
   let day = '';
@@ -68,7 +72,11 @@ export function history() {
       [number(Math.round(Math.max(c.bestDamage, best('dd')))), t('most damage')],
       [Math.max(c.bestLevel, best('lv')), t('highest level')],
     ]) +
-    (c.duels ? `<div class="pills">${pill('swords', t('{won} of {all} duels won', { won: c.duelWins, all: c.duels }))}</div>` : '') +
+    (c.duels || c.teams
+      ? `<div class="pills">${c.duels ? pill('swords', t('{won} of {all} duels won', { won: c.duelWins, all: c.duels })) : ''}${
+          c.teams ? pill('sun', t('{won} of {all} team matches won', { won: c.teamWins, all: c.teams })) : ''
+        }</div>`
+      : '') +
     runs
       .map(q => {
         const name = dayName(q.at),

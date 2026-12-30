@@ -30,6 +30,8 @@ export const QUIPS = {
 const STORM = [t('You should have checked the forecast'), t('You went out with a storm'), t('It was not just a drizzle')];
 const SELF = [t('You are your own worst enemy'), t('It looked safer from the other side')];
 const WIN = [t('Last hat standing'), t('You have the whole place to yourself'), t('Nobody left to argue')];
+const TEAM_WIN = [t('Many hands make light work'), t('All for one, and one for all'), t('Two hats are better than one')];
+const TEAM_LOSS = [t('United we fell'), t('Every chain has a weak link'), t('At least you have somebody to blame')];
 
 const turn = new Map(); // where each list is, so that no line comes twice in a row
 const next = list => {
@@ -45,3 +47,4 @@ export const killLine = (name, picks) => by(picks)[0].replace('{name}', () => na
 /** What to say to you: picks of the mage that got you, if any. */
 export const deathLine = (picks, self) => (picks ? by(picks)[1] : next(self ? SELF : STORM));
 export const winLine = () => next(WIN);
+export const teamLine = won => next(won ? TEAM_WIN : TEAM_LOSS);

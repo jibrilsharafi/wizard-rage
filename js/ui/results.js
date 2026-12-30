@@ -6,15 +6,17 @@ import { levelName, MAPS, SKILL, upIcon, upName } from '../core/content.js';
 import { $, face, ic, show } from '../core/dom.js';
 import { t } from '../core/lang.js';
 import { crowd, humansIn, ordinal } from '../core/place.js';
-import { deathLine, winLine } from '../core/quips.js';
+import { deathLine, teamLine, winLine } from '../core/quips.js';
 import { mastered, recordSpell, SPELLS } from '../core/mastery.js';
 import { MASTER, recordWin } from '../core/progress.js';
-import { moodAt, shareText } from '../core/share.js';
+import { keepRun } from '../core/runs.js';
+import { moodOfMatch, shareText } from '../core/share.js';
 import { resultOf } from '../core/daily.js';
 import { save, store } from '../core/save.js';
 import { death, hits, me, net, setEnded, w } from '../core/state.js';
 import { renderLobby, setLobKey } from '../net/lobby.js';
 import { settle } from '../core/tally.js';
+import { settleTeam, teamTitle } from '../core/team-result.js';
 import { dailyText, settleDaily } from './daily.js';
 import { again, demo } from './flow.js';
 import { spellName } from './hud.js';
@@ -27,44 +29,30 @@ import { hideTip, mmss, shareButton } from './widgets.js';
 function addRun(p, T, by) {
   if (w.practice || p.saved) return '';
   p.saved = true;
-  const old = save.runs.filter(q => q.mp === w.map && (q.custom || '') === (w.custom?.name || '') && q.of === w.mages.length),
-    first = !old.length,
-    bp = Math.min(99, ...old.map(q => q.pl)),
-    bk = Math.max(0, ...old.map(q => q.k)),
-    bd = Math.max(0, ...old.map(q => q.dd));
-  save.runs = [
-    {
-      at: Date.now(),
-      pl: p.place,
-      of: w.mages.length,
-      hu: humansIn(w),
-      k: p.kills,
-      dd: Math.round(p.dealt),
-      t: Math.round(T),
-      lv: p.lvl,
-      pk: p.picks,
-      up: { ...p.up },
-      mp: w.map,
-      sk: net ? -1 : w.skill,
-      ...(w.custom ? { custom: w.custom.name } : {}),
-      ...(w.rage ? { rage: w.rage } : {}),
-      ...(w.daily ? { daily: w.daily } : {}),
-      by,
-    },
-    ...save.runs,
-  ].slice(0, 60);
+  const note = keepRun(w, p, T, by, !!net);
   settleDaily(w, p, T);
   p.got = settle(w, p);
   drawTrophyButton();
-  return first
-    ? ''
-    : p.place < bp
-      ? t('Your best placement yet')
-      : p.kills > bk
-        ? t('Your most kills yet')
-        : p.dealt > bd
-          ? t('Your most damage yet')
-          : '';
+  return note;
+}
+
+/** How long you were in the match, and what got you, in English. */
+const lasted = () => (death ? death.at : w.t);
+const lostTo = p => (death?.k ? death.k.name : death?.by === p.id ? 'Yourself' : 'Storm');
+
+/** Counts the match of your team when its time has come. gone: you leave the game, or the next match starts. */
+export function countTeam(gone = false) {
+  const p = me();
+  if (settleTeam(w, p, { T: lasted(), by: death ? lostTo(p) : '', gone })) drawTrophyButton();
+}
+
+const PAUSE = 1.3; // seconds between the last fall and the end screen
+/** Runs at every frame after a team match has ended. The end screen opens on who plays, fell or watches, not on who went back to the lobby. */
+export function teamOver(dt) {
+  countTeam();
+  if (['hud', 'dead', 'watch'].every(id => $(id).hidden)) return;
+  w.after = (w.after || 0) + dt;
+  if (w.after > PAUSE) finishMatch();
 }
 
 function report(p, T, note) {
@@ -80,11 +68,14 @@ function report(p, T, note) {
     trophyLines(p.got || []) +
     (note ? `<p class="best">${note}</p>` : '') +
     `<div class="st">${[
-      [ordinal(p.place), crowd(w.mages.length, humansIn(w))],
+      w.teams
+        ? w.over && [`<span>${p.place === 1 ? t('Won') : t('Lost')}</span>`, crowd(w.mages.length, humansIn(w))]
+        : [ordinal(p.place), crowd(w.mages.length, humansIn(w))],
       [mmss(T), t('survived')],
       [p.kills, t(p.kills === 1 ? 'kill' : 'kills')],
       [Math.round(p.dealt), t('damage')],
     ]
+      .filter(Boolean)
       .map(([a, b]) => `<div><b>${a}</b>${b}</div>`)
       .join('')}</div>
   <div class="bd"><span class="ics">${[...p.picks].map(ic).join('')}</span><span><b>${spellName(p)}</b>${level}</span></div>` +
@@ -137,13 +128,13 @@ function drawShare(id, p, T) {
   $(id).hidden = !!w.practice;
   const daily = w.daily && resultOf(w.daily),
     text = daily ? dailyText(daily) : shareText(w, p, T, !!net);
-  shareButton($(id), moodAt(p.place, w.mages.length).button, () => ({ text }));
+  shareButton($(id), moodOfMatch(w, p).button, () => ({ text }));
 }
 
 export function showDeath() {
   const p = me(),
     k = death && death.k,
-    T = death ? death.at : w.t,
+    T = lasted(),
     by = $('deadBy');
   setEnded(true);
   hideTip();
@@ -160,7 +151,8 @@ export function showDeath() {
     s.innerHTML = [...k.picks].map(ic).join('');
     by.append(s);
   }
-  $('deadS').innerHTML = report(p, T, addRun(p, T, k ? k.name : death && death.by === p.id ? 'Yourself' : 'Storm'));
+  // A fallen mage has no result before the team has one
+  $('deadS').innerHTML = report(p, T, w.teams ? t('Your team fights on. If it wins, you win too.') : addRun(p, T, lostTo(p)));
   const sum = {};
   for (const q of hits) if (T - q.at < 8) sum[q.by] = (sum[q.by] || 0) + q.d;
   const l = Object.entries(sum)
@@ -185,7 +177,12 @@ export function showDeath() {
   }
   drawAgain('deadAgain');
   drawGo('deadGo');
-  drawShare('deadShare', p, T);
+  $('dead').classList.toggle('waits', !!w.teams);
+  $('deadEye').className = w.teams ? 'big' : 'plain wide';
+  if (w.teams) {
+    $('deadGo').className = 'plain';
+    $('deadShare').hidden = true;
+  } else drawShare('deadShare', p, T);
   show('dead');
 }
 
@@ -194,22 +191,23 @@ export function finishMatch() {
     won = p.place === 1;
   let news = '',
     got = null;
-  if (won && !w.practice && !p.saved) {
+  if (won && !w.teams && !w.practice && !p.saved) {
     save.wins++;
     if (!net && !w.custom && !w.daily) news = unlocks((got = recordWin(w.map, w.skill, w.rage)));
     news += spellLine(recordSpell(p.picks, net || w.custom ? 0 : w.skill));
   }
-  $('endT').textContent = won ? t('You won!') : t('You placed {place}', { place: ordinal(p.place) });
-  $('endJoke').textContent = won ? winLine() : '';
-  $('endD').innerHTML = news + report(p, death ? death.at : w.t, won ? addRun(p, w.t, '') : '');
+  $('endT').textContent = w.teams ? teamTitle(p) : won ? t('You won!') : t('You placed {place}', { place: ordinal(p.place) });
+  $('endJoke').textContent = w.teams ? teamLine(won) : won ? winLine() : '';
+  $('endD').innerHTML = news + report(p, lasted(), w.teams ? p.note : won ? addRun(p, w.t, '') : '');
   drawAgain('endAgain', got);
   drawGo('endGo');
-  drawShare('endShare', p, death ? death.at : w.t);
+  drawShare('endShare', p, lasted());
   setEnded(true);
   hideTip();
   drop();
   show('end');
   if (won) beep(520, 1040, 0.6, 'triangle', 0.1);
+  else if (w.teams) beep(300, 150, 0.6, 'triangle', 0.1);
 }
 
 /** With friends the way out is the lobby, so the group stays together. */

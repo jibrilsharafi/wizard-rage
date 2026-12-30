@@ -8,7 +8,7 @@ const HARD = 2;
 /** What the counters hold before the first match. */
 const EMPTY = {
   matches: 0, losses: 0, kills: 0, pads: 0, shrines: 0, gems: 0, hearts: 0, meters: 0, guards: 0,
-  bestKills: 0, bestDamage: 0, bestLevel: 0, bestBush: 0, duels: 0, duelWins: 0, ults: [], reactions: [], elements: [], pets: [], done: [],
+  bestKills: 0, bestDamage: 0, bestLevel: 0, bestBush: 0, duels: 0, duelWins: 0, teams: 0, teamWins: 0, ults: [], reactions: [], elements: [], pets: [], done: [],
 };
 const fill = () => (save.tally = { ...structuredClone(EMPTY), ...save.tally });
 export const tally = () => (save.tally?.done ? save.tally : fill());
@@ -21,7 +21,7 @@ const mapsBeaten = skill => () => [0, 1, 2, 3, 4].filter(map => beaten(map) >= s
 
 /* id, tier, goal, how far you are. Names, texts and icons are in trophy-content.js. */
 const RULES = [
-  ['play1', 'bronze', 1, total('matches')],
+  ['play1', 'bronze', 1, () => tally().matches + tally().teams],
   ['win1', 'bronze', 1, () => save.wins],
   ['win5', 'silver', 5, () => save.wins],
   ['win25', 'silver', 25, () => save.wins],

@@ -1,5 +1,6 @@
 // What is open to play. Every map has its own ladder of difficulties, and a win on a map opens the next one.
 import { BY_SIZE } from '../sim/constants.js';
+import { placed } from './runs.js';
 import { save, store } from './save.js';
 
 export const MASTER = 3;
@@ -20,7 +21,7 @@ const note = (map, skill) => {
 export function importWins() {
   if (save.beaten) return;
   save.beaten = {};
-  for (const run of save.runs) if (run.pl === 1 && !run.custom) note(run.mp, run.sk);
+  for (const run of save.runs) if (run.pl === 1 && placed(run) && !run.custom) note(run.mp, run.sk);
 }
 
 // Beating a big map opens the smaller ones too
