@@ -87,15 +87,23 @@ function impact(w, p, x, z) {
       l0: 1.7 * p.dur,
       tk: 0,
       dmg: second.W * p.dmg,
+      size: p.size, // it leaves a pool, the vortexes of the ultimates do not
+      dur: p.dur,
     });
   if (p.p[1] === 'E') S('meteor', 'F', x + ux, z + uz, 3.5, 0.85, second.E, 11);
   if (p.p[2] === 'F') P('F', 4, 4.5, { wild: 1, dmg: third.F * p.dmg, x: x + ux, z: z + uz });
-  if (p.p[2] === 'W') S('nova', 'W', x, z, 3.3, 0.8, third.W, 0, { frz: 1 }); // freezes the middle, only slows the rest
+  if (p.p[2] === 'W') S('nova', 'W', x, z, 3.3, 0.8, third.W, 0, { frz: 1, size: p.size, dur: p.dur }); // freezes the middle, only slows the rest
   if (p.p[2] === 'E') {
     S('quake', 'E', x, z, 3.4, 0.6, third.E, 3);
     S('quake', 'E', x, z, 5, 1.2, third.E, 5);
   }
 }
+
+/** Water that stays on the ground and heals its mage. what: pool or frost. */
+const well = (w, o, what, size, dur) => {
+  const { r, stay, heal } = TUNE[what];
+  w.zones.push({ t: 'p', k: what === 'frost' ? 'nova' : undefined, el: 'W', own: o.own, x: o.x, z: o.z, r: r * size, l: stay * dur, l0: stay * dur, tk: 0, dmg: 0, heal });
+};
 
 export function zones(w, dt) {
   const all = w.zones;
@@ -128,6 +136,7 @@ export function zones(w, dt) {
         } else status(w, m, o.el, o.own);
       }
       breakRocks(w, o.x, o.z, o.r * 0.8, o.dmg * 1.6, o.own);
+      if (o.size) well(w, o, 'frost', o.size, o.dur);
       continue;
     }
     o.l -= dt;
@@ -160,7 +169,8 @@ export function zones(w, dt) {
       }
     }
     if (o.l > 0) w.zones.push(o);
-    else if (o.t === 'v')
+    else if (o.t === 'v') {
+      if (o.size) well(w, o, 'pool', o.size, o.dur);
       w.zones.push({
         t: 's',
         k: 'collapse',
@@ -174,6 +184,7 @@ export function zones(w, dt) {
         dmg: o.dmg * 4.5,
         kn: 9,
       });
+    }
   }
 }
 

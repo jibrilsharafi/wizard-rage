@@ -40,5 +40,5 @@ export const tired = (m, e) => MIND.rest && back(m) > MIND.rest && !(e && e.hp +
 /** Running away with a wave ready: cast it ahead and run on the water, faster and healing. */
 export const surfs = (m, d) => MIND.escape && m.picks[0] === 'W' && m.cd <= 0 && m.stun <= 0 && d > 4;
 
-/** Hurt, with a wave ready and nobody near: cast it and walk along the stream. */
-export const drinks = m => MIND.drink && m.picks[0] === 'W' && m.cd <= 0 && m.stun <= 0 && m.hp < m.max * MIND.drink;
+/** Hurt, with a spell that leaves water ready and nobody near: cast it and walk there. */
+export const drinks = m => MIND.drink && m.picks.slice(0, 3).includes('W') && m.cd <= 0 && m.stun <= 0 && m.hp < m.max * MIND.drink;

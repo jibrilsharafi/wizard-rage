@@ -1,5 +1,5 @@
 import { clear, inside, inward } from './arena.js';
-import { landing, look, safest, steer } from './brain-danger.js';
+import { landing, look, safest, steer, waters } from './brain-danger.js';
 import { drinks, prey, space, surfs, tired } from './brain-element.js';
 import { ahead, distance, power, reaction, toughness, ultHits } from './brain-fight.js';
 import { ghost, noticeShot, remember, searchBush, sightOf } from './brain-memory.js';
@@ -277,6 +277,15 @@ export function think(w, m, dt) {
     return walk(-ex * 1.5 - ez * a.side * 0.5 + q.x * 0.3 + sx, -ez * 1.5 + ex * a.side * 0.5 + q.z * 0.3 + sz);
   }
   if (heart && !(w.duel || (weak && d < 7))) return go(heart, 1.4);
+  // A pool or the ice I left, when I get there in time
+  if (MIND.sip && k > 0.3 && m.hp < m.max * 0.9 && !(weak && d < 7)) {
+    const c = waters(w, m)
+      .filter(o => !o.wave)
+      .map(o => ({ o, d: H(o.x - m.x, o.z - m.z) }))
+      .filter(q => q.d / 4.7 + 0.8 < q.o.l && !(e && !lost && H(q.o.x - e.x, q.o.z - e.z) < 3))
+      .sort((p, q) => p.d - q.d)[0];
+    if (c) return c.d > c.o.r * 0.5 ? walk(((c.o.x - m.x) / c.d) * MIND.sip + sx, ((c.o.z - m.z) / c.d) * MIND.sip + sz) : walk(((c.o.x - m.x) / (c.d || 1)) * 0.3, ((c.o.z - m.z) / (c.d || 1)) * 0.3);
+  }
   if (lost && brave && !green && d < MIND.hunt) return walk(ex * 1.1 + sx, ez * 1.1 + sz);
   if (e && !lost && d < MIND.hunt + (w.duel ? 99 : 0) && (d < 9 || ((!green || weak) && brave && clear(w, m, e, 1)))) {
     const er = spell(e.picks, e.up),

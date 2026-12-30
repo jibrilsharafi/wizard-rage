@@ -271,6 +271,7 @@ The reasons are in the entry named after each one.
 - [Healing and shields left as they are](survival.md#healing-and-shields-left-as-they-are)
 - [A bigger shield](survival.md#a-bigger-shield)
 - [One stream of water](survival.md#one-stream-of-water)
+- [Water heals from every place in the spell](survival.md#water-heals-from-every-place-in-the-spell)
 - [The storm](survival.md#the-storm)
 - [Bushes hide you until you cast](survival.md#bushes-hide-you-until-you-cast)
 - [A hidden mage is dark, not gone, for who watches](survival.md#a-hidden-mage-is-dark-not-gone-for-who-watches)

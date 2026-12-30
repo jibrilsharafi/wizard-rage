@@ -27,6 +27,51 @@ test('a wave leaves one stream along its whole way, and it heals who walks on it
   assert.ok(w.mages[0].hp > before + SIM.TUNE.style.flow * 0.9);
 });
 
+/** Heals for a second on the water that a spell leaves around a target 6 m away. */
+const drink = picks => {
+  const w = field(picks);
+  Object.assign(w.mages[1], { x: 6, z: 0, dummy: true });
+  SIM.step(w, { 0: { x: 1, z: 0, fire: true } }, 1 / 60);
+  let o;
+  for (let i = 0; i < 300 && !o; i++) {
+    SIM.step(w, { 0: { x: 0, z: 0 } }, 1 / 60);
+    o = w.zones.find(o => o.t === 'p' && o.el === 'W' && !o.wave);
+  }
+  assert.ok(o, `${picks} leaves water`);
+  w.mages[1].x = 25;
+  Object.assign(w.mages[0], { x: o.x, z: o.z, hp: 100 });
+  run(w, { x: 0, z: 0 }, 1);
+  return { o, healed: w.mages[0].hp - 100 };
+};
+
+test('water as second element leaves a pool, as third a smaller ice that heals more', () => {
+  const pool = drink('FWF'),
+    ice = drink('FFW');
+  assert.ok(Math.abs(pool.healed - SIM.TUNE.style.flow * SIM.TUNE.pool.heal) < 0.5, `${pool.healed}`);
+  assert.ok(Math.abs(ice.healed - SIM.TUNE.style.flow * SIM.TUNE.frost.heal) < 0.5, `${ice.healed}`);
+  assert.ok(ice.o.r < pool.o.r && ice.o.k === 'nova');
+});
+
+test('pool and ice do not add up', () => {
+  const w = field('FWW'),
+    at = { t: 'p', el: 'W', own: 0, x: 0, z: 0, r: 3, l: 9, l0: 9, tk: 0, dmg: 0 };
+  w.zones.push({ ...at, heal: 1 }, { ...at, heal: 2 });
+  run(w, { x: 0, z: 0 }, 1);
+  assert.ok(Math.abs(w.mages[0].hp - 100 - SIM.flow(w.mages[0]) * 2) < 0.6);
+});
+
+test('a hurt bot walks to the pool it left', () => {
+  const w = SIM.create({ seed: 4, map: 3, skill: 3 });
+  w.mages.length = 2;
+  for (const k of ['rocks', 'areas', 'walls', 'pads', 'gems', 'hearts', 'shrines']) w[k] = [];
+  w.practice = true;
+  Object.assign(w.mages[0], { x: 0, z: 0, picks: 'FW', hp: 120, pet: '', cd: 9 });
+  Object.assign(w.mages[1], { x: 40, z: 0, dummy: true, pet: '' });
+  w.zones.push({ t: 'p', el: 'W', own: 0, x: 6, z: 0, r: 2.8, l: 5, l0: 5, tk: 0, dmg: 0, heal: 1 });
+  run(w, {}, 5);
+  assert.ok(w.mages[0].hp > 140, `${w.mages[0].hp}`);
+});
+
 test('a stream dries, and does not heal the others', () => {
   const w = field('W');
   run(w, { x: 1, z: 0, fire: true }, 0.2);

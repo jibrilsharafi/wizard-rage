@@ -25,6 +25,7 @@ export const MIND = {
   erupt: 1.5,
   wait: 6,
   drink: 0.85, // share of health under which it casts a wave to heal
+  sip: 1.2, // pull toward a pool or the ice it left, when it is hurt
   escape: 1, // 1 when it runs away on its own stream
   rest: 0.08, // share of health it could get back by itself, from which it stays out of fights
   hunt: 17, // meters it goes for an enemy

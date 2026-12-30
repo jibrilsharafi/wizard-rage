@@ -106,12 +106,12 @@ const NUM = [
   },
   {
     F: () => [SIM.TUNE.dmg.second.F * 4, t('Over 4 blasts')],
-    W: () => [SIM.TUNE.dmg.second.W * 8.85, t('Drags in')],
+    W: () => [SIM.TUNE.dmg.second.W * 8.85, t('Drags in'), t('Leaves a healing pool')],
     E: () => [SIM.TUNE.dmg.second.E, t('Lands a moment later')],
   },
   {
     F: () => [SIM.TUNE.dmg.third.F * 11, t('If they stay in it'), t('Spreads')],
-    W: () => [SIM.TUNE.dmg.third.W, t('Freezes for 0.6 s'), t('Slows')],
+    W: () => [SIM.TUNE.dmg.third.W, t('Freezes for 0.6 s'), t('Slows'), t('Leaves healing ice')],
     E: () => [SIM.TUNE.dmg.third.E * 2, t('Over 2 quakes'), t('Stuns')],
   },
 ];

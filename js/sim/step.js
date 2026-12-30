@@ -37,10 +37,10 @@ export function walk(w, m, i, dt) {
   if (!air) for (const a of areasNear(w, m)) if (H(a.x - m.x, a.z - m.z) < a.r) on = a.t;
   const fl = cnt(m, 'W'),
     er = cnt(m, 'E'),
-    wet =
-      fl > 0 &&
-      (on === 'ice' ||
-        w.zones.some(o => o.t === 'p' && o.el === 'W' && o.own === m.id && away(o, m.x, m.z) < o.r));
+    // How much the water under it heals, the best of what is there: 0 is dry, 1 a stream
+    wet = fl
+      ? w.zones.reduce((n, o) => (o.t === 'p' && o.el === 'W' && o.own === m.id && away(o, m.x, m.z) < o.r ? Math.max(n, o.heal ?? 1) : n), on === 'ice' ? 1 : 0)
+      : 0;
   m.hid = (on === 'bush' && m.cd < 0.8) || m.mist > 0;
   const sp =
       4.7 *
@@ -224,7 +224,7 @@ export function step(w, inputs, dt) {
     }
     if (!m.alive || m.dummy) continue;
     if (m.pet) petStep(w, m, dt);
-    if (wet) m.hp = Math.min(m.max, m.hp + flow(m) * dt);
+    if (wet) m.hp = Math.min(m.max, m.hp + flow(m) * wet * dt);
     if (m.heat > 0 && m.heatT <= 0) {
       m.heat--;
       m.heatT = TIMES.cool;

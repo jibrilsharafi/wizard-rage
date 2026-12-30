@@ -70,8 +70,9 @@ const styles = () => {
     card(
       `${ic('W')}${t('Flow')}<small>${t('Hit and run')}</small>`,
       facts([
-        fact(ic('W'), t('Your own water heals you'), t('Walk along the stream your waves leave.'), [
+        fact(ic('W'), t('Your own water heals you'), t('Walk along the stream your waves leave, or into the pool of a vortex. The ice of a freeze is smaller and heals twice as much.'), [
           heal(t('+{n} health per s', { n: flow })),
+          heal(t('+{n} on ice', { n: flow * SIM.TUNE.frost.heal })),
           pill(t('+{n} for each more water', { n: SIM.TUNE.style.more })),
           pill(t('+3.5% speed per water')),
           pill(t('{n} speed in your water', { n: pct(SIM.TUNE.stream.speed) })),

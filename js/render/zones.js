@@ -145,8 +145,10 @@ export function drawZones(dt, now) {
         }
       } else if (z.x0 !== undefined) stream(z, f);
       else {
-        disc(z.x, z.z, z.r, 0xbfeeff, 0.42 * f);
-        rim(z.x, z.z, z.r, 0xffffff, 0.5 * f);
+        // Ice is white with a bright edge, a pool is blue like a stream
+        const ice = z.k === 'nova';
+        disc(z.x, z.z, z.r, ice ? 0xe6fbff : 0x7fd8ff, (ice ? 0.75 : 0.5) * f);
+        rim(z.x, z.z, z.r, 0xffffff, (ice ? 1 : 0.6) * f);
         if (Math.random() < dt * 5)
           float1(z.x + (Math.random() - 0.5) * z.r, 0.2, z.z + (Math.random() - 0.5) * z.r, 1, 0xffffff, 0.13, 0.7);
       }

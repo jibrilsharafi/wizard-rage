@@ -27,6 +27,13 @@
 - Instead of: Healing of 16, which is 48 per second with three waters. A trail behind the mage, which heals who has already left.
 - When: 28 Dec 2026, version 1.3.0
 
+### Water heals from every place in the spell
+- Decided: A vortex leaves a pool with a radius of 2.8 m where it closes, which heals its mage like a stream, 10 per second. A deep freeze leaves ice with a radius of 1.6 m that heals twice as much. Both stay 5 s, and like a stream they make their mage faster and the enemies slow. Only the best water under a mage counts, they do not add up. Bots walk to them when they are hurt, and cast to drink also when water is not their first element.
+- Why: Only a wave left water, so with water as second or third element the healing was close to nothing, while heat and shield work from every place.
+- Note: In matches at Master with three elements each, who has water only later went from 0 to about 54 health per minute, and still outlives 50% of the others as before (first water 48%, no water 52%). Healing 1.8 times a stream in the pool and 3 times on ice moved the results just as little, but standing in it would feel like cheating.
+- Instead of: Healing at every hit, which asks for no movement. Pools for the ultimates too.
+- When: 30 Dec 2026, version 1.6.0
+
 ### The storm
 - Decided: The storm waits 25 to 35 s and then closes in 130 s on the Courtyard, 160 s on the Frozen Lake and 195 s on the other maps. It hurts more as the match goes on.
 - Why: not recorded. Small maps need less time to bring few mages together (deduced).

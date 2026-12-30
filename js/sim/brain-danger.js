@@ -89,8 +89,8 @@ export function look(w, m, v, foes) {
     J = w.pads.filter(o => near(o, 4)),
     R = H(m.x, m.z),
     busy = S.length || Z.length,
-    // My own streams: they heal and they are fast
-    mine = m.picks.includes('W') ? w.zones.filter(o => o.wave && o.own === m.id && o.l > 0.4) : [],
+    // My own water: it heals and it is fast
+    mine = waters(w, m),
     thirst = foes.some(f => f.aims > 0.4) ? 0 : MIND.water * (m.hp < m.max ? 1 + 2 * (1 - m.hp / m.max) : 0.5) * k;
 
   return (dx, dz) => {
@@ -162,6 +162,9 @@ export function look(w, m, v, foes) {
     return g;
   };
 }
+
+/** The streams, pools and ice of this mage that do not dry at once. */
+export const waters = (w, m) => (m.picks.includes('W') ? w.zones.filter(o => o.t === 'p' && o.el === 'W' && o.own === m.id && !o.dmg && o.l > 0.4) : []);
 
 /** The best way to walk for a goal: gx and gz say where, their length how much it matters. */
 export function steer(m, gx, gz, risk) {

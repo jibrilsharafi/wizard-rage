@@ -234,7 +234,7 @@ export function readSnap(s) {
       k = BK[((v % 28) >> 2) - 1],
       el = ELS[v % 4];
     w.zones.push(
-      t === 's' ? { t, k, el, x, z, r: ra, d: a, d0: b || 0.01, own: o } : { t, el, x, z, r: ra, l: a, l0: b, own: o },
+      t === 's' ? { t, k, el, x, z, r: ra, d: a, d0: b || 0.01, own: o } : { t, k, el, x, z, r: ra, l: a, l0: b, own: o },
     );
   }
   if (r.more())

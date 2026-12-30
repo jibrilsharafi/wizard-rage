@@ -50,6 +50,10 @@ export const TUNE = {
   ice: { middle: 0.6, stay: 2.5 },
   // The stream a wave leaves: half its width and how long it stays, in meters and seconds. How much faster its mage walks on it
   stream: { r: 1.4, stay: 2.6, speed: 0.3 },
+  // What water leaves as second and as third element: a pool where the vortex closes, and a small patch of ice. Radius, seconds
+  // and how much they heal compared to a stream
+  pool: { r: 2.8, stay: 5, heal: 1 },
+  frost: { r: 1.6, stay: 5, heal: 2 },
   // In a team: how near a friend must stand to a fallen mage and for how many seconds, how many more at each later fall, and the
   // share of health it comes back with
   raise: { near: 3, time: 3, more: 2, health: 0.4 },
