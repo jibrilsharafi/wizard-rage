@@ -4,7 +4,8 @@ import { LAW, law } from './laws.js';
 import { H, rnd } from './math.js';
 import { keep } from './near.js';
 import { TUNE } from './tuning.js';
-import { gem, heart } from './pickups.js';
+import { gem, heart, partners } from './pickups.js';
+import { outOfLava, waitOrLose } from './raise.js';
 import { both, cnt, killXp, pure, pw, shCap, spellDamage, trio } from './rules.js';
 
 export const safe = m => m.air > 0;
@@ -77,6 +78,7 @@ export function hurt(w, m, d, by, dot) {
 /** The end of a mage. By a mage, by the storm (-1), or because the player left (-2). */
 export function fall(w, m, by) {
   w.ev.push({ t: 'die', x: m.x, z: m.z, id: m.id, by });
+  if (w.teams) outOfLava(w, m);
   if (m.dummy) {
     m.hp = m.max;
     m.burn = m.frz = m.stun = 0;
@@ -86,8 +88,9 @@ export function fall(w, m, by) {
   if (law(w, 'boom'))
     w.zones.push({ t: 's', k: 'blast', el: 'F', own: m.id, x: m.x, z: m.z, r: 4, d: 0.7, d0: 0.7, dmg: 60, kn: 9 });
   // A team wins or loses together: step() gives the first place to all of the winners
+  if (w.teams) m.falls = (m.falls || 0) + 1;
   if (!w.teams) m.place = w.mages.filter(q => q.alive).length + 1;
-  else if (!w.over) m.place = 2;
+  else if (!w.over) waitOrLose(w, m, by === -2);
   if (w.duel) {
     m.lives = by === -2 ? 0 : m.lives - 1;
     m.back = TUNE.duel.back;
@@ -122,7 +125,7 @@ export function fall(w, m, by) {
         kn: 7,
       });
   }
-  if (w.duel) return; // no hearts and no crystals
+  if (w.duel || m.falls > 1) return; // no hearts and no crystals
   if (rnd(w) < 0.5) heart(w, m.x, m.z);
   for (let i = 0; i < Math.min(9, 3 + m.lvl); i++) {
     const a = rnd(w) * 6.28,

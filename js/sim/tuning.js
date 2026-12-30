@@ -50,6 +50,11 @@ export const TUNE = {
   ice: { middle: 0.6, stay: 2.5 },
   // The stream a wave leaves: half its width and how long it stays, in meters and seconds. How much faster its mage walks on it
   stream: { r: 1.4, stay: 2.6, speed: 0.3 },
+  // In a team: how near a friend must stand to a fallen mage and for how many seconds, how many more at each later fall, and the
+  // share of health it comes back with
+  raise: { near: 3, time: 3, more: 2, health: 0.4 },
+  // What friends within `near` meters get of the crystals, the kills and the hearts of a mage, the `most` nearest ones
+  share: { near: 10, part: 0.5, most: 3 },
   // Duels: falls before a round is lost, seconds before a mage comes back, and what each spell does to the damage there.
   // A blast is worth less with one rival than in a crowd. Why and how: docs/decisions/duel.md
   duel: {

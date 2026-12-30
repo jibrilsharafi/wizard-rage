@@ -9,7 +9,8 @@ import { TUNE } from './tuning.js';
 import { away, H, rnd } from './math.js';
 import { areasNear, keep, rocksNear } from './near.js';
 import { petStep } from './pets.js';
-import { gem, heart } from './pickups.js';
+import { gem, heart, partners } from './pickups.js';
+import { raise, standUp } from './raise.js';
 import { cnt, flow, need, offer, ptype, pw, shCap } from './rules.js';
 import { cast, shots, zones } from './spells.js';
 import { allies, foes, winningTeam } from './teams.js';
@@ -161,8 +162,7 @@ function waitToReturn(w, m, i, dt) {
   choose(w, m, i);
   m.back -= dt;
   if (m.back > 0) return;
-  Object.assign(m, comeBack(w, m), { alive: true, place: 0, hp: m.max, sh: shCap(m), cd: 0.6, last: 0 });
-  for (const k of ['vx', 'vz', 'kx', 'kz', 'air', 'burn', 'slow', 'stun', 'frz', 'wild', 'heat', 'mist', 'rec', 'back']) m[k] = 0;
+  standUp(m, { ...comeBack(w, m), hp: m.max, sh: shCap(m), back: 0 });
   w.ev.push({ t: 'jump', id: m.id, x: m.x, z: m.z });
 }
 
@@ -303,6 +303,7 @@ export function step(w, inputs, dt) {
   if (!w.practice) {
     w.hearts = keep(w.hearts, h => H(h.x, h.z) < w.ring + 1);
     w.gems = keep(w.gems, g => H(g.x, g.z) < w.ring + 1);
+  if (w.teams && !w.over) raise(w, dt);
     w.rocks = keep(w.rocks, o => H(o.x, o.z) < w.ring + 45);
   }
   if (!w.duel && w.gems.length < Math.min(330, w.ring * w.ring * 0.055 * feast) && rnd(w) < dt * 7 * share * feast) gem(w);
@@ -310,8 +311,9 @@ export function step(w, inputs, dt) {
     const a = w.mages.filter(m => (w.duel ? m.lives > 0 : m.alive));
     if (!a.some(m => foes(a[0], m))) {
       w.over = true;
-      if (w.teams) for (const m of w.mages) m.place = m.team === winningTeam(w) ? 1 : 2;
-      else if (a[0]) a[0].place = 1;
+      if (w.teams) {
+        for (const m of w.mages) if (m.team === winningTeam(w)) Object.assign(m, { place: 1, down: false });
+      } else if (a[0]) a[0].place = 1;
       if (w.duel) w.winner = a[0] ? a[0].id : -1; // -1 when both lost their last life at once
     }
   }

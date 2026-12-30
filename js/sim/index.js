@@ -12,6 +12,7 @@ export { cleanLaws, crowdOf, LAW, law, RAGE_RULES, rageLaws, rageRule } from './
 export { fall } from './combat.js';
 export { aim } from './aim.js';
 export { allies, cleanSplit, cleanTeams, foes, seats, SPLITS, teamLeft, teamMages, teamsIn, teamsLeft, teamsOf, winningTeam } from './teams.js';
+export { raiseTime } from './raise.js';
 export { step, walk } from './step.js';
 export { ringAt, inward, biome } from './arena.js';
 export { spellDamage, pure, spell, need, main, cnt, shCap, flow, trio, pw, ptype, recipe, hitDamage, ultCooldown } from './rules.js';

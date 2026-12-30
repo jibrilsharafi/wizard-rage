@@ -142,11 +142,13 @@ test('the match ends with one team standing, the whole team wins, and that never
   const w = scene([[1, 0, 0], [0, 5, 0], [1, 10, 0], [0, 15, 0], [1, 20, 0]]),
     [a, b, c, d, e] = w.mages;
   SIM.fall(w, a, -1);
-  assert.equal(a.place, 2, 'a team that still fights has not won');
+  assert.equal(a.place, 0, 'a team that still fights has no place yet');
+  assert.ok(a.down);
   SIM.fall(w, b, a.id);
   run(w, 0.1);
   assert.ok(!w.over);
   SIM.fall(w, d, c.id);
+  assert.deepEqual([b.place, d.place, b.down], [2, 2, false], 'the whole team is out');
   run(w, 0.1);
   assert.ok(w.over);
   assert.equal(SIM.winningTeam(w), 1);
