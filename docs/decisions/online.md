@@ -62,7 +62,7 @@
 ### Two teams
 - Decided: A match can be split in two teams of the same size, Sun and Moon. Online the host decides, people choose their side in the lobby, and everybody starts on Sun. Bots fill both, and the last team with somebody standing wins. The same match can be played alone against bots.
 - Why: Friends want to play together and not only against each other. Two teams are easy to read in the lobby, in the match and in the result. Starting on the same side means friends against bots with no tap at all.
-- Instead of: Many small squads, closer to a battle royale, but harder to read in the lobby and in a crowd. Teams on the home against bots: the point is to play with somebody.
+- Instead of: Only online. Teams on the home were turned down at first, because the point is to play with somebody, but it is a different game also with bots, and a good place to learn it.
 - When: 29 Dec 2026, version 1.5.0
 - Note: When one team has more people than half of the mages of the map, the match grows until both teams have that size: 12 friends on Sun on the Courtyard play a match of 24. So everybody plays on the side they chose, and the teams stay equal.
 
@@ -103,7 +103,7 @@
 - When: 29 Dec 2026, version 1.5.0
 
 ### A fallen mage waits for the team
-- Decided: Who dies in a team match sees Watch as the main button, watches only the team, and gets the result when the match ends: a fallen mage of the winning team has won. Going back to the lobby is fine, starting another match or leaving counts as lost. Leaving while alive counts nothing, as in the other matches, and so does a host that disappears. A dead mage does not see the enemies hidden in bushes.
+- Decided: Who falls in a team match goes to watch the team, and gets the result when the team is out or when the match ends: a fallen mage of the winning team has won. Going back to the lobby is fine, starting another match or leaving counts as lost. Leaving while standing counts nothing, as in the other matches, and so does a host that disappears. While the team fights a fallen mage does not see the enemies hidden in bushes. When it is out it may watch everybody.
 - Why: The result belongs to the team, so it is not known when you fall. Watching the other team, or seeing who hides, would tell a friend where to look.
 - When: 29 Dec 2026, version 1.5.0
 
