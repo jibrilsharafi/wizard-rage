@@ -110,10 +110,11 @@
   gap: 6px;
   font-size: 16px;
 }
+/* A long name takes two lines, it is never cut */
 #who span:last-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
 }
 /* The two teams: one after the other, each with its name and its bots */
 .sun {
@@ -133,6 +134,7 @@
   color: var(--c);
 }
 #who .team span {
+  flex: none;
   margin-left: auto;
   color: var(--dim);
   font-size: 16px;
@@ -142,6 +144,14 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
+}
+#teamPick.many {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#teamPick :disabled {
+  color: var(--dim);
+  cursor: default;
 }
 #teamPick .i {
   font-size: 20px;

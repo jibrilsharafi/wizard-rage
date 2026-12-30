@@ -1,6 +1,6 @@
 // Lobby screen: create, join and leave a game.
 import * as SIM from '../sim/index.js';
-import { EL, MAPS, PETS, SKILL } from '../core/content.js';
+import { EL, MAPS, PETS, SKILL, SPLIT } from '../core/content.js';
 import { country } from '../core/country.js';
 import { label } from '../core/label.js';
 import { $, face, ic, show } from '../core/dom.js';
@@ -18,7 +18,7 @@ import { readSnap } from './guest.js';
 import { stillPlaying } from './host.js';
 import { hostStart, joinMatch } from './match.js';
 import { MAX_PEOPLE, openRoom, watchGames } from './link.js';
-import { myPeer, seen } from './room.js';
+import { lineUp, myPeer, seen } from './room.js';
 import { keepAwake } from './wake.js';
 import { CUSTOM_BASE } from '../sim/custom.js';
 import { myArena } from '../ui/custom.js';
@@ -31,6 +31,7 @@ import { duelMode } from '../ui/modes.js';
 import { countTeam } from '../ui/results.js';
 import { beforeMatch } from '../ui/tutorial.js';
 import { myPet } from '../ui/pets.js';
+import { drawSplit, mySplit } from '../ui/split.js';
 import { openWatch } from '../ui/watch.js';
 import { shareButton, trio } from '../ui/widgets.js';
 
@@ -43,11 +44,9 @@ const TROUBLE = {
   busy: t('All the public games are taken. Join one, or create a private game.'),
   blocked: t('The two devices could not connect. Turn off any VPN, or try with both on the same Wi-Fi.'),
 };
-/** The two teams: the icon and the name. */
-const TEAMS = [
-  ['sun', t('Sun')],
-  ['moon', t('Moon')],
-];
+/** The icon and the name of a team: two of them have a name, squads have a number. */
+const teamFace = team => (net.teams === 'two' ? [['sun', t('Sun')], ['moon', t('Moon')]][team] : ['', t('Team {n}', { n: team + 1 })]);
+const squadSize = () => (net.teams === 'two' ? 0 : net.teams);
 let invited = false; // came from a friend's link, so joining is the only thing to do
 let attempt = 0; // goes up when the player gives up waiting
 
@@ -58,6 +57,7 @@ const magesHere = () => net.custom?.mages ?? SIM.ARENA[selectedMap()].mages;
 export function pickArena() {
   if (!net?.host) return;
   const arena = (net.custom = ownChosen() ? myArena() : null);
+  net.teams = net.duel ? 0 : mySplit();
   net.rm.presence({ mp: arena ? CUSTOM_BASE : selectedMap(), customName: arena?.name || '', mages: magesHere(), teams: net.teams });
   renderLobby();
 }
@@ -147,8 +147,8 @@ async function enter(joining, anyone = false, duel = false) {
       duel,
       custom: null,
       el: 'F',
-      teams: host && !duel && !!save.teams,
-      team: 0,
+      teams: 0, // how the match is split, the host decides
+      seats: {}, // the team of each device, also from the host
       nm,
       hp: null,
       gid: 0,
@@ -174,7 +174,7 @@ async function enter(joining, anyone = false, duel = false) {
     keepAwake(true);
     if (!duel) lobMsg('');
     if (anyone && !duel) rm.card = () => net && card();
-    rm.presence({ r: host ? 'h' : 'c', nm, el: 'F', cc: country(), pet: myPet(), self: packSelf(myLook()), team: 0 });
+    rm.presence({ r: host ? 'h' : 'c', nm, el: 'F', cc: country(), pet: myPet(), self: packSelf(myLook()), team: -1 });
     if (duel && host) hostWait(code, anyone);
     else pickArena();
     rm.onPeers(onPeers, () => dropNet(t('The connection to the host ended.')));
@@ -226,7 +226,7 @@ function drawGames(games, state) {
     name.textContent = cleanName(c.name);
     const map = c.map === CUSTOM_BASE && c.custom ? cleanName(c.custom) : MAPS[cleanMap(c.map)];
     const players = t('{n} of {max} players', { n: people, max: MAX_PEOPLE });
-    more.textContent = `${[players, map, SKILL[whole(c.skill, 0, 3)], ...(c.teams === true ? [t('Two teams')] : [])].join(', ')}${c.busy ? `. ${t('Match running')}` : ''}`;
+    more.textContent = `${[players, map, SKILL[whole(c.skill, 0, 3)], ...(SIM.cleanSplit(c.teams) ? [SPLIT[c.teams]] : [])].join(', ')}${c.busy ? `. ${t('Match running')}` : ''}`;
     join.className = 'plain';
     join.disabled = people >= MAX_PEOPLE;
     face(join, 'enter', t('Join'));
@@ -271,7 +271,8 @@ function onPeers() {
     if (h) {
       net.hp = h.peer;
       net.mp = cleanMap(h.presence.mp);
-      net.teams = h.presence.teams === true;
+      net.teams = SIM.cleanSplit(h.presence.teams);
+      net.seats = h.presence.seats || {};
       const { du } = h.presence;
       if (du && du !== net.du) followDuel((net.du = du));
       net.customName = typeof h.presence.customName === 'string' ? h.presence.customName.slice(0, 24) : '';
@@ -319,29 +320,48 @@ function setPet(pet) {
   $('lobPets').querySelector(`[data-pet="${pet}"]`)?.focus({ preventScroll: true });
 }
 
-/** The host chooses whether there are teams, and everybody chooses their own. */
-function drawTeams() {
-  const { host, teams, team } = net;
-  $('teamsT').hidden = $('teamsOn').hidden = !host; // the others see it in the list of players
-  for (const b of $('teamsOn').children) b.setAttribute('aria-pressed', !!b.dataset.on === teams);
-  $('teamT').hidden = $('teamPick').hidden = !teams;
-  $('teamT').textContent = t('Your team is {team}', { team: TEAMS[team][1] });
-  for (const b of $('teamPick').children) b.setAttribute('aria-pressed', +b.dataset.team === team);
+const teamOf = peer => Math.max(0, cleanTeam(net.seats[peer]));
+
+/** Only the host knows everybody, so it gives the places and tells them to all. */
+function giveSeats() {
+  const ps = net.teams ? lineUp() : [],
+    teams = SIM.seats(ps.map(p => cleanTeam(p.presence.team)), squadSize()),
+    seats = Object.fromEntries(ps.map((p, i) => [p.peer, teams[i]]));
+  if (JSON.stringify(seats) === JSON.stringify(net.seats)) return;
+  net.seats = seats;
+  net.rm.presence({ seats });
 }
 
-function setTeams(on) {
-  if (!net?.host) return;
-  save.teams = net.teams = on;
-  store();
-  net.rm.presence({ teams: on });
-  renderLobby();
+/** The host chooses whether there are teams, and everybody chooses their own: one with people and room, or the first empty one. */
+function drawTeams(ps, mages) {
+  const { host, teams } = net,
+    size = squadSize(),
+    mine = teamOf(myPeer()),
+    people = team => ps.filter(p => teamOf(p.peer) === team).length;
+  $('teamsT').hidden = $('teamsOn').hidden = !host; // the others see it in the list of players
+  drawSplit();
+  $('teamT').hidden = $('teamPick').hidden = !teams;
+  if (!teams) return;
+  $('teamT').textContent = size ? t('Choose your team') : t('Your team is {team}', { team: teamFace(mine)[1] });
+  const list = [0, 1];
+  if (size) while (list.length < Math.min(16, mages / size) && (list.length < 4 || people(list.length - 1))) list.push(list.length);
+  $('teamPick').classList.toggle('many', list.length > 4);
+  $('teamPick').innerHTML = list
+    .map(team => {
+      const [icon, name] = teamFace(team),
+        full = size && team !== mine && people(team) >= size;
+      return `<button data-team="${team}" aria-pressed="${team === mine}" ${full ? 'disabled' : ''}>${icon && ic(icon)}${name}</button>`;
+    })
+    .join('');
 }
 
 function setTeam(team) {
   if (!net) return;
-  net.team = team;
   net.rm.presence({ team });
+  // The place is mine when the host says so, but the button answers at once
+  if (!net.host) net.seats = { ...net.seats, [myPeer()]: team };
   renderLobby();
+  $('teamPick').querySelector(`[data-team="${team}"]`)?.focus({ preventScroll: true });
 }
 
 let lobKey = '';
@@ -370,9 +390,12 @@ export function renderLobby() {
   const ps = seen().filter(p => p.sameTab || p.presence.r),
     h = net.host || !!net.hp,
     busy = mode === 'match' && !w.over,
+    seated = (net.host && giveSeats(), net.seats),
     playing = net.host ? stillPlaying() : [];
   const k = JSON.stringify([
-    ps.map(p => [p.peer, p.presence.nm, p.presence.el, p.presence.r, p.presence.cc, p.presence.team]),
+    ps.map(p => [p.peer, p.presence.nm, p.presence.el, p.presence.r, p.presence.cc]),
+    seated,
+    busy && me()?.place,
     net.el,
     net.teams,
     h,
@@ -390,7 +413,6 @@ export function renderLobby() {
   lobKey = k;
   drawMaps();
   drawPets();
-  drawTeams();
   readChat(chatting());
   const { customName } = net; // only a guest has it
   $('lobbyArena').hidden = net.host || !customName;
@@ -401,12 +423,14 @@ export function renderLobby() {
   const ul = $('who'),
     open = PUBLIC.includes(net.code),
     alone = ps.length < 2,
-    sides = ps.map(p => cleanTeam(p.presence.team)),
+    sides = ps.map(p => teamOf(p.peer)),
+    size = squadSize(),
     // What the host has chosen, and more when one team has many people
     asked = net.host ? magesHere() : seen().find(p => p.peer === net.hp)?.presence.mages,
     map = Number.isInteger(asked) ? Math.min(asked, 100) : 0,
-    mages = map && net.teams ? SIM.teamMages(map, sides) : map,
+    mages = map && net.teams ? SIM.teamMages(map, sides, size) : map,
     bots = n => t(n === 1 ? '+{n} bot' : '+{n} bots', { n });
+  drawTeams(ps, mages);
   ul.textContent = '';
   const person = p => {
     const li = document.createElement('li'),
@@ -424,13 +448,15 @@ export function renderLobby() {
     );
     ul.append(li);
   };
+  // Of the squads only those with people
   if (net.teams)
-    TEAMS.forEach(([icon, name], team) => {
-      const mine = ps.filter((_, i) => sides[i] === team),
-        more = mages / 2 - mine.length;
-      ul.insertAdjacentHTML('beforeend', `<li class="team ${icon}">${ic(icon)}<b>${name}</b>${more > 0 ? `<span>${bots(more)}</span>` : ''}</li>`);
+    for (const team of size ? [...new Set(sides)].sort((a, b) => a - b) : [0, 1]) {
+      const [icon, name] = teamFace(team),
+        mine = ps.filter((_, i) => sides[i] === team),
+        more = (size || mages / 2) - mine.length;
+      ul.insertAdjacentHTML('beforeend', `<li class="team ${icon}">${icon && ic(icon)}<b>${name}</b>${more > 0 ? `<span>${bots(more)}</span>` : ''}</li>`);
       mine.forEach(person);
-    });
+    }
   else ps.forEach(person);
   $('whoT').textContent = t('Players, {n} of {max}', { n: ps.length, max: MAX_PEOPLE });
   $('elT').textContent = t('Your first element is {element}', { element: EL[net.el] });
@@ -443,10 +469,12 @@ export function renderLobby() {
     li.innerHTML = `<span>${ic('friends')}</span><span>${t(open ? 'Waiting for players' : 'Waiting for friends')}<i>.</i><i>.</i><i>.</i></span>`;
     ul.append(li);
   }
-  if (!net.teams && mages > ps.length) {
+  const others = size ? mages / size - new Set(sides).size : 0,
+    crowd = net.teams ? (others > 0 ? t(others === 1 ? '+{n} team of bots' : '+{n} teams of bots', { n: others }) : '') : mages > ps.length ? bots(mages - ps.length) : '';
+  if (crowd) {
     const li = document.createElement('li');
     li.className = 'bots';
-    li.innerHTML = `<span>\u{1F916}</span><span>${bots(mages - ps.length)}</span>`;
+    li.innerHTML = `<span>\u{1F916}</span><span>${crowd}</span>`;
     ul.append(li);
   }
   if (alone) face($('goNet'), 'friends', t(open ? 'Waiting for players' : 'Waiting for friends'));
@@ -455,7 +483,7 @@ export function renderLobby() {
   $('lobEye').hidden = !busy;
   $('lobEye').className = $('goNet').hidden ? 'big' : 'plain wide'; // the main action while nothing can start
   $('goNet').disabled = alone || !!playing.length || (net.host && (onLocked('lobby') || (ownChosen() && !net.custom)));
-  const waiting = busy && w.teams; // you fell, and the team has not finished
+  const waiting = busy && w.teams && !me().place; // you fell, and the team has not finished
   $('lobWait').textContent = net.host
     ? playing.length
       ? playing.length > 1
@@ -473,9 +501,9 @@ export function renderLobby() {
     : h
       ? t(hostBusy() ? 'A match is running. You play in the next one.' : 'You are in. The host starts the match.')
       : t('Looking for the game...');
-  if (mode === 'match' && w.teams && w.over) {
+  if (mode === 'match' && w.teams && me().place) {
     const result = document.createElement('b');
-    result.textContent = teamTitle(me());
+    result.textContent = teamTitle(w, me());
     $('lobWait').prepend(result);
   }
 }
@@ -560,14 +588,9 @@ export function initLobby() {
   $('goNet').onclick = hostStart;
   $('lobEye').onclick = () => openWatch('lobby');
   trio('elTrio', 0, setEl);
-  $('teamPick').innerHTML = TEAMS.map(([icon, name], i) => `<button data-team="${i}">${ic(icon)}${name}</button>`).join('');
   $('teamPick').onclick = e => {
     const b = e.target.closest('button');
     if (b) setTeam(+b.dataset.team);
-  };
-  $('teamsOn').onclick = e => {
-    const b = e.target.closest('button');
-    if (b) setTeams(!!b.dataset.on);
   };
   $('lobPets').onclick = e => {
     const b = e.target.closest('button');

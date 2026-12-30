@@ -12,7 +12,7 @@ import { played } from '../ui/news.js';
 import { myPet } from '../ui/pets.js';
 import { stillPlaying } from './host.js';
 import { MAX_PEOPLE } from './link.js';
-import { myPeer, seen } from './room.js';
+import { lineUp, myPeer, seen } from './room.js';
 import { myLook } from '../render/gear.js';
 import { buildWorld } from '../render/world.js';
 import { hud } from '../ui/hud.js';
@@ -56,16 +56,14 @@ function begin(g, ps, id) {
 }
 
 export function hostStart() {
-  const me0 = myPeer(),
-    cl = seen()
-      .filter(p => !p.sameTab && p.presence.r === 'c' && p.presence.self) // who has just come in has not said yet who they are
-      .slice(0, MAX_PEOPLE - 1);
+  const [own, ...cl] = lineUp(),
+    seat = p => cleanTeam(net.seats?.[p.peer]);
   if (!cl.length || stillPlaying().length) return; // nobody to play with yet, or somebody has not finished
   const sd = (Math.random() * 1e6) | 0,
     ps = [
-      [me0, net.nm, net.el, country(), myPet(), packSelf(myLook()), net.team],
-      ...cl.map(({ peer, presence: q }) => [
-        peer, cleanName(q.nm), cleanElement(q.el), cleanCountry(q.cc), cleanPet(q.pet), packSelf(cleanSelf(q.self)), cleanTeam(q.team),
+      [own.peer, net.nm, net.el, country(), myPet(), packSelf(myLook()), seat(own)],
+      ...cl.map(p => [p.peer, p.presence, seat(p)]).map(([peer, q, team]) => [
+        peer, cleanName(q.nm), cleanElement(q.el), cleanCountry(q.cc), cleanPet(q.pet), packSelf(cleanSelf(q.self)), team,
       ]),
     ];
   fresher(ps);
