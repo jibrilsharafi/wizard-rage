@@ -81,7 +81,6 @@
 - Instead of: Following the stream at all costs, which made them easy to hit and won less. Taking more risks with heat or with a full shield, and taking the style upgrade earlier, which won nothing.
 - When: 28 Dec 2026, version 1.3.0
 
-### No neural networks
 ### Bots play for their team
 - Decided: In a team match a bot counts the friends and the enemies near a fight before it goes in, and steps back only when its side is fewer. With nobody to fight it goes ahead of the closest person of its team, toward the center, and keeps a little room from its friends. Each one circles the center at a distance of its own. Both teams get the same pets.
 - Why: Before, a second mage nearby always scared a bot, also a friend. Friends together now fight together, and people on a team are not left alone.
@@ -89,6 +88,7 @@
 - When: 30 Dec 2026, version 1.5.0
 - Note: `node tools/bots.mjs teams` measures it. With bots only, each side wins about half: Sun won 675 of 1,300 matches.
 
+### No neural networks
 - Decided: Bots follow rules that can be read, with numbers found by letting versions of them fight each other.
 - Why: Up to 120 of them think on a phone. A network would have to be trained again after every change of the balance, and it learns to win, not to be a fair rival at four levels.
 - When: 28 Dec 2026
