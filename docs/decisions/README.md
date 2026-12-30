@@ -150,6 +150,7 @@ The reasons are in the entry named after each one.
 - [One word for each thing](menus.md#one-word-for-each-thing)
 - [The same action looks the same everywhere](menus.md#the-same-action-looks-the-same-everywhere)
 - [Jokes when somebody falls](menus.md#jokes-when-somebody-falls)
+- [Teams are chosen on the home](menus.md#teams-are-chosen-on-the-home)
 - [Say less on the home](menus.md#say-less-on-the-home)
 - [Five languages](menus.md#five-languages)
 - [What travels stays in English](menus.md#what-travels-stays-in-english)

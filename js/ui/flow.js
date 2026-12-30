@@ -13,6 +13,8 @@ import { arena, myArena } from './custom.js';
 import { drawDaily, playDaily, settleDaily, twistText } from './daily.js';
 import { endDuel } from './duel.js';
 import { drop, walkTip } from './input.js';
+import { countTeam } from './results.js';
+import { mySplit } from './split.js';
 import { drawMaps } from './maps.js';
 import { played } from './news.js';
 import { myPet } from './pets.js';
@@ -44,6 +46,7 @@ function startMatch(element) {
       custom,
       pets: [myPet()],
       laws: SIM.rageLaws(rage),
+      ...SIM.teamsOf(mySplit(), [-1]),
     },
     rage ? { rage } : {},
   );
@@ -66,12 +69,14 @@ export function again() {
 
 /** A solo match. about is what the world has to remember: the Rage level, or the day of the challenge. */
 function begin(match, about) {
+  countTeam(true); // the match before this one, if the team was still fighting
   leaveNet();
   setMeId(0);
   fresh();
   setMode('match');
   setWait(0);
   setWorld(Object.assign(SIM.create({ seed: setSeed(seed + 1), ...match }), about));
+  if (w.teams) w.gid = Math.random(); // see settleTeam()
   if (save.nick) me().name = save.nick;
   floats.length = 0;
   drop();

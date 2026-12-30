@@ -24,6 +24,7 @@ import { arena, myArena, tileLook } from './custom.js';
 import { duelSkill } from './duel.js';
 import { openLadder } from './ladder.js';
 import { dailyMode, duelMode } from './modes.js';
+import { mySplit } from './split.js';
 
 const OWN = 'own'; // the last card, the arena you draw
 const ORDER = [...SIM.BY_SIZE, OWN];
@@ -214,6 +215,7 @@ function hint(d, custom, locked) {
   const map = selectedMap(),
     limit = skillLimit(map);
   if (net) return t('Only solo wins open new maps and difficulties.');
+  if (mySplit()) return t('Team wins open no new maps and difficulties.');
   if (limit < MASTER) return t('Win on {skill} here to open {next}.', { skill: SKILL[limit], next: SKILL[limit + 1] });
   if (beaten(map) < MASTER) return t('Win on {skill} here to open {next}.', { skill: SKILL[MASTER], next: levelName(MASTER, 1) });
   return beaten(map) === MASTER ? t('You mastered {map}.', { map: MAPS[map] }) : '';
@@ -257,7 +259,14 @@ function drawTag() {
   if (dailyMode()) return void ($('tag').textContent = t('One challenge a day, the same for everyone.'));
   if (duelMode()) return void ($('tag').textContent = t('Two mages, one ring. You cast where you walk.'));
   const { mages } = ownChosen() ? arena() : SIM.ARENA[selectedMap()];
-  $('tag').textContent = t('{n} mages, one storm. You cast where you walk.', { n: mages });
+  const split = mySplit(),
+    size = split === 'two' ? 0 : split,
+    all = SIM.teamMages(mages, [0], size);
+  $('tag').textContent = !split
+    ? t('{n} mages, one storm. You cast where you walk.', { n: mages })
+    : size
+      ? t('{n} teams of {size}, one storm. You cast where you walk.', { n: all / size, size })
+      : t('Two teams of {n}, one storm. You cast where you walk.', { n: all / 2 });
 }
 
 export function drawMaps() {

@@ -46,6 +46,13 @@
 - Why: not recorded for the jokes. They stay out of instructions because those must be clear at once (deduced).
 - When: 25 Dec 2026 (c14c584), version 1.0.0
 
+### Teams are chosen on the home
+- Decided: Under Battle royale there is a row with Alone, Pairs, Fours and Two teams. The lobby of who hosts has the same row, and it is the same choice.
+- Why: It changes the match more than the difficulty does, so it has to be seen. One choice for both places means nobody sets it twice.
+- Instead of: A setting, where nobody would find it. A screen of its own before the match, one more tap every time.
+- When: 30 Dec 2026, version 1.5.0
+- Note: On a phone the line about the match under the title makes room for it. Names of players and choices take a second line when they are long, they are never cut.
+
 ### Say less on the home
 - Decided: Lines that say what everybody can see were removed, such as "Every difficulty is open here".
 - Why: They are obvious and take space.

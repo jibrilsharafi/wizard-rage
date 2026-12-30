@@ -22,7 +22,7 @@ import {
 } from './core/state.js';
 import { save } from './core/save.js';
 import { watchMatch } from './core/tally.js';
-import { initLobby, openInvite, renderLobby } from './net/lobby.js';
+import { initLobby, openInvite, pickArena, renderLobby } from './net/lobby.js';
 import { initWake } from './net/wake.js';
 import { netStep, netWatch } from './net/sync.js';
 import { events } from './render/events.js';
@@ -43,6 +43,7 @@ import { initLanguage } from './ui/language.js';
 import { initLadder } from './ui/ladder.js';
 import { drawMaps, initMaps } from './ui/maps.js';
 import { initModes } from './ui/modes.js';
+import { initSplit } from './ui/split.js';
 import { askPick, initPicks, setShown } from './ui/picks.js';
 import { finishMatch, initResults, showDeath, teamOver } from './ui/results.js';
 import { initProfile } from './ui/profile.js';
@@ -181,6 +182,10 @@ initLadder();
 initHud();
 initPicks();
 initResults();
+initSplit(() => {
+  drawMaps();
+  pickArena(); // tells the room, when there is one
+});
 initGuide();
 initTrophies();
 initLobby();

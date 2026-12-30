@@ -81,8 +81,25 @@
   max-width: 340px;
   margin: 12px auto 0;
 }
-#home .modes {
+/* On the home screen with the teams under it, or beside it where there is room */
+.choose {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 12px;
+  margin-top: 12px;
+}
+.choose .segments {
+  flex: 0 1 340px;
+  margin: 0;
   background: #0c272dcc;
+}
+/* Each choice as wide as its words, or four do not fit on a phone in every language */
+.segments.split {
+  grid-auto-columns: auto;
+}
+.split button {
+  white-space: nowrap;
 }
 #lobby .modes {
   margin-bottom: 14px;
@@ -277,6 +294,9 @@
   #home h1 {
     font-size: clamp(40px, 7.5vw, 80px);
   }
+  header:has(#news:not([hidden])) #tag {
+    display: none;
+  }
   #home .low {
     grid-area: 1 / 2 / 3 / 2;
     margin: auto 0;
@@ -442,8 +462,11 @@ a.plain {
     margin-bottom: 10px;
   }
 }
-/* A short screen has no room for everything while there is news */
+/* A short screen has no room for everything while there are teams to choose, or news */
 @media (min-height: 521px) and (max-height: 860px) {
+  header:has(.split:not([hidden])) #tag {
+    display: none;
+  }
   header:has(#news:not([hidden])) ~ .low .carousel {
     --card: clamp(104px, 18.5vh, 180px);
   }
@@ -456,6 +479,9 @@ a.plain {
   }
 }
 @media (min-height: 521px) and (max-height: 690px) {
+  #home header:has(.split:not([hidden])) ~ .low .carousel {
+    --card: 80px;
+  }
   header:has(#news:not([hidden])) ~ .low .hint {
     display: none;
   }

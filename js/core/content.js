@@ -134,6 +134,8 @@ export const MAPS = SIM.ARENA.map(a => t(a.name));
 /** What to expect on each map, by map number. */
 export const MAP_NOTE = [t('Fire, snow and canyon'), t('Maze of walls'), t('Lava rivers'), t('Rings of hedge'), t('Slippery ice')];
 export const SKILL = [t('Easy'), t('Normal'), t('Hard'), t('Master')];
+/** How a match can be split, see SPLITS in js/sim/teams.js. */
+export const SPLIT = { 0: t('Alone'), 2: t('Pairs'), 4: t('Fours'), two: t('Two teams') };
 /** "Hard", or "Rage 3" for the levels after Master. */
 export const levelName = (skill, rage) => (rage ? t('Rage {n}', { n: rage }) : SKILL[skill]);
 
