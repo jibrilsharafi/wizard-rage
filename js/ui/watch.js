@@ -5,24 +5,39 @@ import { $, esc, face, ic, show } from '../core/dom.js';
 import { label } from '../core/label.js';
 import { t } from '../core/lang.js';
 import { movesOf } from '../core/moves.js';
-import { me, net, w, watched, watchNext, watchPeople } from '../core/state.js';
+import { friendly, me, net, setWatch, sideOf, w, watched, watchGroups, watchNext, watchPeople } from '../core/state.js';
+import { did } from '../core/tally.js';
 import { teamTitle } from '../core/team-result.js';
 import { ultIcon } from '../core/ult-icons.js';
 import { watchers } from '../net/host.js';
 import { sayEmoji } from '../net/sync.js';
+import { drawTrophyButton } from './trophies.js';
 import { eyesText, leftText, sayButtons, spellName } from './hud.js';
 
 let from = 'dead',
   goOn = () => {},
-  drawn = '';
+  drawn = '',
+  listed = '', // the teams and the names in the list, in order
+  titled = '',
+  chosen = -1,
+  open = false;
+const roomy = matchMedia('(min-width: 900px) and (min-height: 521px)'); // the list has a place of its own, see results.css
 
 /** Watches the mages still alive, only your team while it fights, from the screens after a fall or from the lobby. People come first. */
 export function openWatch(screen) {
   if (w.over) return;
   from = screen;
   watchPeople();
-  drawWatch();
+  open = roomy.matches;
+  chosen = -1;
   show('watch');
+  drawWatch();
+}
+
+/** Somebody else was chosen, from the list or with the arrows. */
+function chose() {
+  did('backseat');
+  drawTrophyButton();
 }
 
 /** One move in words, with its icon. */
@@ -59,6 +74,45 @@ function sheet(m) {
   );
 }
 
+const teamName = team => (team === me().team ? t('Your team') : t('Team {n}', { n: team + 1 }));
+
+/**
+ * Everyone you can watch, team by team. The buttons are made again only when somebody falls or comes back, and in between they only
+ * change: a button made again between press and release never gets the click.
+ */
+function drawList(k) {
+  const box = $('watchList'),
+    groups = watchGroups(),
+    key = JSON.stringify(groups.map(g => [g.team, w.size, ...g.mages.map(m => [m.id, label(m)])])),
+    side = sideOf();
+  box.hidden = !open || w.over || !k;
+  if (box.hidden) return;
+  if (key !== listed) {
+    listed = key;
+    chosen = -1;
+    box.innerHTML = groups
+      .map(({ team, mages }) => {
+        const name = team === undefined ? t(mages[0].human ? 'People' : 'Bots') : teamName(team);
+        return `<h3 data-team="${team ?? ''}">${name}<span>${w.size ? `${mages.length}/${w.size}` : mages.length}</span></h3>${mages
+          .map(m => `<button data-id="${m.id}"><b>${esc(label(m))}</b><span></span><i></i></button>`)
+          .join('')}`;
+      })
+      .join('');
+  }
+  for (const b of box.querySelectorAll('button')) {
+    const m = w.mages[b.dataset.id],
+      level = t('Lv {n}', { n: m.lvl }),
+      [, lv, bar] = b.children;
+    if (lv.textContent !== level) lv.textContent = level;
+    bar.style.setProperty('--p', `${Math.min(100, Math.ceil((m.hp / m.max) * 100))}%`);
+    b.classList.toggle('friend', friendly(side, m));
+    b.setAttribute('aria-pressed', m === k);
+    if (m === k && chosen !== k.id) b.scrollIntoView({ block: 'nearest' });
+  }
+  for (const h of box.querySelectorAll('h3')) h.classList.toggle('friend', h.dataset.team !== '' && +h.dataset.team === side.team);
+  chosen = k.id;
+}
+
 /** What the line at the bottom says. */
 function title(k) {
   if (w.over && w.teams) return teamTitle(w, me());
@@ -81,8 +135,11 @@ function drawRise(p) {
 /** Runs at every frame while you watch. When the match ends there is nobody else to watch, and the only way is the lobby. */
 export function drawWatch() {
   const k = watched(),
-    text = title(k);
-  if ($('watchT').textContent !== text) $('watchT').textContent = text;
+    text = `${k && w.teams && !w.over ? `<b class="side">${teamName(k.team)}</b>` : ''}<span>${esc(title(k))}</span>`;
+  if (titled !== text) $('watchT').innerHTML = titled = text;
+  $('watchT').disabled = w.over || !k;
+  $('watchT').setAttribute('aria-expanded', open && !w.over);
+  drawList(k);
   for (const b of $('watch').querySelectorAll('[data-watch]')) b.hidden = w.over;
   $('watch').classList.toggle('over', w.over);
   drawRise(me());
@@ -105,9 +162,21 @@ export function initWatch(leave) {
   $('deadEye').onclick = () => openWatch('dead');
   $('endEye').onclick = () => openWatch('end');
   $('watchX').onclick = () => (net && (w.over || from === 'lobby') ? goOn() : show(from));
-  for (const b of $('watch').querySelectorAll('[data-watch]')) b.onclick = () => watchNext(+b.dataset.watch);
+  $('watchT').onclick = () => {
+    open = !open;
+    chosen = -1;
+  };
+  $('watchList').onclick = e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    setWatch(+b.dataset.id);
+    chose();
+    open = roomy.matches;
+  };
+  for (const b of $('watch').querySelectorAll('[data-watch]')) b.onclick = () => (watchNext(+b.dataset.watch), chose());
   addEventListener('keydown', e => {
     if ($('watch').hidden || w.over || !/^Arrow(Left|Right)$/.test(e.code)) return;
     watchNext(e.code === 'ArrowLeft' ? -1 : 1);
+    chose();
   });
 }

@@ -1,7 +1,7 @@
 // Draws one frame of the 3D scene.
 import { allies, TUNE } from '../sim/index.js';
 import { HEX } from '../core/content.js';
-import { ended, me, mode, w, wait, watched } from '../core/state.js';
+import { ended, friendly, me, mode, sideOf, w, wait, watched } from '../core/state.js';
 import { burst, flash, float1 } from './effects.js';
 import { dress } from './gear.js';
 import { drawGraves } from './graves.js';
@@ -66,7 +66,8 @@ export function render(dt, now) {
   sc.fog.far = D + 85;
   // Who only watches sees the mages in the bushes too, but while the team fights only as well as the mage they follow
   const plays = p && (p.alive || w.duel || (w.teams && !p.place)),
-    eye = w.teams && f ? f : p;
+    eye = w.teams && f ? f : p,
+    side = p && sideOf();
   let mates = 0;
   w.mages.forEach((m, i) => {
     const o = R3.mages[i],
@@ -80,7 +81,7 @@ export function render(dt, now) {
       o.pet?.hide();
       return;
     }
-    if (p && allies(p, m)) R3.mates.setMatrixAt(mates++, obj.matrix.makeTranslation(m.x, 0.07, m.z));
+    if (p && friendly(side, m)) R3.mates.setMatrixAt(mates++, obj.matrix.makeTranslation(m.x, 0.07, m.z));
     const y = m.air > 0 ? Math.sin((1 - m.air / 0.85) * Math.PI) * 6 : 0;
     o.g.position.set(m.x, 0, m.z);
     const mv = Math.hypot(m.vx, m.vz);

@@ -45,16 +45,33 @@ export const watchPeople = () => {
   const m = w.mages.find(m => inSight(m) && m.human);
   if (m) watch = m.id;
 };
-/** Follows the next mage still standing, or the one before with -1. */
-export const watchNext = step => {
-  const n = w.mages.length,
-    from = watched()?.id ?? 0;
-  for (let i = 1; i <= n; i++) {
-    const id = (from + step * i + n * i) % n;
-    if (inSight(w.mages[id])) return (watch = id);
+/**
+ * Whom you may watch, in the order of the list: one group for each team, [{ team, mages }], or people and bots in a match without
+ * teams, where team is undefined. People come first, both among the groups and in each one.
+ */
+export const watchGroups = () => {
+  const groups = new Map(),
+    first = m => (m.human ? 0 : 1);
+  for (const m of w.mages.filter(inSight).sort((a, b) => first(a) - first(b) || a.id - b.id)) {
+    const key = w.teams ? m.team : first(m);
+    if (!groups.has(key)) groups.set(key, { team: m.team, mages: [] });
+    groups.get(key).mages.push(m);
   }
-  return watch;
+  return [...groups.values()].sort((a, b) => first(a.mages[0]) - first(b.mages[0]) || (a.team ?? 0) - (b.team ?? 0));
 };
+/** Follows the next mage of the list, or the one before with -1. */
+export const watchNext = step => {
+  const now = watched(),
+    list = watchGroups().flatMap(g => g.mages);
+  return now ? (watch = list[(list.indexOf(now) + step + list.length) % list.length].id) : watch;
+};
+/** Whose friends are blue: your own mage, or the one you watch once your team is out. */
+export const sideOf = () => {
+  const own = me();
+  return own && w.teams && !own.alive && own.place > 0 ? watched() || own : own;
+};
+/** True for the mages drawn as friends. */
+export const friendly = (side, m) => m !== me() && side?.team !== undefined && m.team === side.team;
 
 // Imported values are read-only, so other modules write through these
 export const setWait = v => (wait = v);

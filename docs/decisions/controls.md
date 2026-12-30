@@ -78,6 +78,7 @@
 - Decided: In a team match allies have a blue health bar and a blue ring on the ground, and you see them in the bushes. The top bar counts the living of both teams, yours first. The colors are the same for both teams, seen from who plays.
 - Why: In a crowd only one question matters, friend or enemy. A color for Sun and one for Moon would have to be learned, and red, blue and gold are already the elements.
 - Instead of: Robes in the color of the team, which would take away the looks people have won.
+- Note: Since version 1.6.0, once your team is out blue is the team of the mage you watch. Before, everyone was pink and nobody could tell who fought with whom.
 - When: 29 Dec 2026, version 1.5.0
 
 ### Dark edges while you are hidden

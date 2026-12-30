@@ -157,6 +157,12 @@
 - Instead of: Always starting from who beat you.
 - When: 29 Dec 2026, version 1.4.0
 
+### A list of whom to watch
+- Decided: Watch has a list of the mages you may watch, in one section for each team, or people and bots in a match without teams. People come first, then the teams by number. Each row has the name, the level and the health. The arrows follow the same order. It is always at the right on a computer, and on a phone the name at the bottom opens it. A label by the name says "Your team" or the number of the team.
+- Why: With up to a hundred mages, going one by one with two arrows never got you to the one you wanted, and nothing said whose side they were on.
+- Instead of: Sorting by health or distance, with rows that move under the finger. Showing the enemies too while your team fights, which would tell a friend where to look, see "A fallen mage waits for the team".
+- When: 30 Dec 2026, version 1.6.0
+
 ### Numbers and moves of who you watch
 - Decided: While you watch you see the spell, the ultimate, kills, damage, health and upgrades of that mage, their last four moves, and the numbers of their hits. The same spell again only counts up.
 - Why: Watching only a mage that runs around was dull.

@@ -3,7 +3,7 @@ import * as SIM from '../sim/index.js';
 import { $ } from '../core/dom.js';
 import { label } from '../core/label.js';
 import { t } from '../core/lang.js';
-import { floats, me, stick, w } from '../core/state.js';
+import { floats, friendly, me, sideOf, stick, w } from '../core/state.js';
 import { farFriends } from './friends.js';
 import { rank } from './gear.js';
 import { drawWords } from './graves.js';
@@ -122,9 +122,10 @@ export function overlay(dt, W, H) {
       dial(x, y, s.p, '#ffe08a');
     }
   if (w.teams) drawFallen(p, pt);
-  const color = m => (m === p ? '#2fa866' : SIM.allies(p, m) ? '#2f8fd0' : '#d43f78'),
+  const side = sideOf(),
+    color = m => (m === p ? '#2fa866' : friendly(side, m) ? '#2f8fd0' : '#d43f78'),
     // The names of people are light blue, but in a team blue means a friend
-    named = m => (m.human ? (w.teams && !SIM.allies(p, m) ? '#ffa9cb' : '#8fe3ff') : rank(m.lvl) > 1 ? '#ffd35a' : '#fff3d9');
+    named = m => (m.human ? (w.teams && !friendly(side, m) ? '#ffa9cb' : '#8fe3ff') : rank(m.lvl) > 1 ? '#ffd35a' : '#fff3d9');
   w.mages.forEach((m, i) => {
     if (!m.alive || !R3.mages[i].g.visible) return;
     const [x, y] = pt(m.x, 4 + R3.mages[i].rank * 0.16, m.z); // over the hat, which tells the level

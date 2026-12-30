@@ -335,8 +335,115 @@
 }
 #watchT {
   overflow-wrap: anywhere;
+  padding: 2px 4px;
+  border-radius: 12px;
+  background: none;
+  font-weight: 700;
   text-align: center;
   line-height: 1.2;
+}
+/* What is inside is written again while you press, and the press must stay on the button */
+:is(#watchT, #watchList button) * {
+  pointer-events: none;
+}
+#watchT:not(:disabled) > span::after {
+  content: '\00a0▾';
+  color: var(--gold);
+}
+#watchT[aria-expanded='true'] > span::after {
+  content: '\00a0▴';
+}
+.side {
+  display: block;
+  width: fit-content;
+  margin: 0 auto 2px;
+  padding: 0 10px;
+  border-radius: 99px;
+  background: #8fe3ff;
+  color: #07191d;
+  font-size: 14px;
+  font-weight: 800;
+}
+/* Whom to watch: at the right on a computer, over the numbers on a phone */
+#watchList {
+  position: absolute;
+  z-index: 1;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  width: min(280px, calc(100% - 24px));
+  max-height: calc(100% - 280px);
+  padding: 0 8px 8px;
+  border-radius: 14px;
+  background: #0c272df2;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+}
+@media (max-width: 600px) {
+  #watch:has(#watchList:not([hidden])) #watchSee {
+    display: none;
+  }
+}
+#watchList h3 {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding: 8px 4px 4px;
+  background: var(--panel);
+  color: #ffa9cb;
+  font-size: 15px;
+}
+#watchList h3[data-team=''] {
+  color: var(--dim);
+}
+#watchList h3.friend {
+  color: #8fe3ff;
+}
+#watchList button {
+  position: relative;
+  scroll-margin: 36px 0 8px; /* clear of the title that stays at the top */
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 4px;
+  padding: 4px 10px 8px;
+  border-radius: 10px;
+  background: var(--sky);
+  font-size: 15px;
+  text-align: left;
+  overflow: hidden;
+}
+#watchList button b {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#watchList button span {
+  color: var(--dim);
+  font-size: 14px;
+}
+#watchList button i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: var(--p, 100%);
+  height: 4px;
+  background: #d43f78;
+}
+#watchList button.friend i {
+  background: #2f8fd0;
+}
+#watchList [aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+#watchList [aria-pressed='true'] b {
+  color: var(--gold);
 }
 [data-watch] {
   min-height: 48px;
@@ -442,6 +549,12 @@
   }
   #cheer button {
     flex: 1 0 30%;
+  }
+  #watchList {
+    max-height: calc(100% - 118px);
+  }
+  #watch:has(#watchList:not([hidden])) :is(#cheer, #lift) {
+    display: none;
   }
   /* The buttons are just below, and higher up while a friend may come */
   #watchSee li:nth-child(n + 4),

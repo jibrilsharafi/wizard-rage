@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as SIM from '../js/sim/index.js';
 import { movesOf, noteMove } from '../js/core/moves.js';
-import { fresh, setWatch, setWorld, watched, watchNext, watchPeople } from '../js/core/state.js';
+import { fresh, friendly, setMode, setWatch, setWorld, sideOf, watched, watchGroups, watchNext, watchPeople } from '../js/core/state.js';
 
 const match = () => {
   const w = SIM.create({ seed: 3, map: 3, humans: ['F', 'W', 'E'] });
@@ -46,6 +46,43 @@ test('in a team you watch only the team, people first', () => {
   assert.equal(watched(), undefined);
   w.mages[0].place = 2;
   assert.equal(watched().id, 1, 'anybody when the team is out');
+});
+
+test('the list has a section for each team, people first, and the arrows follow it', () => {
+  const w = SIM.create({ seed: 3, map: 3, humans: ['F', 'W', 'E'], teams: [0, 2, 2], size: 4 });
+  for (const m of w.mages.slice(0, 3)) m.human = true;
+  setWorld(w);
+  setMode('match');
+  fresh();
+  const own = w.mages[0],
+    mate = w.mages.find(m => m !== own && m.team === 0),
+    foe = w.mages[1];
+  own.alive = false;
+  assert.deepEqual(watchGroups().map(g => [g.team, g.mages.length]), [[0, 3]], 'only your team while it fights');
+  assert.equal(sideOf(), own);
+  assert.deepEqual([friendly(own, mate), friendly(own, foe), friendly(own, own)], [true, false, false]);
+
+  for (const m of w.mages) if (m.team === 0) m.alive = false;
+  own.place = 9;
+  const groups = watchGroups(),
+    list = groups.flatMap(g => g.mages);
+  assert.deepEqual(groups.map(g => g.team), [2, 1], 'the team with people, then by number');
+  assert.deepEqual(list.slice(0, 2).map(m => m.id), [1, 2]);
+  assert.ok(groups.every(g => g.mages.every(m => m.team === g.team)));
+  setWatch(1);
+  assert.equal(sideOf(), foe, 'blue is the team you follow');
+  assert.deepEqual([friendly(foe, foe), friendly(foe, w.mages[2]), friendly(foe, groups[1].mages[0])], [true, true, false]);
+  assert.deepEqual(list.map(() => watchNext(1)), [...list.slice(1), list[0]].map(m => m.id));
+  assert.equal(watchNext(-1), list.at(-1).id);
+  setMode('demo');
+});
+
+test('without teams the list has people and bots', () => {
+  match();
+  const groups = watchGroups();
+  assert.deepEqual(groups.map(g => g.team), [undefined, undefined]);
+  assert.deepEqual(groups[0].mages.map(m => m.id), [1, 2]);
+  assert.ok(groups[1].mages.every(m => !m.human));
 });
 
 test('the last moves of a mage, the same spell counted once', () => {
