@@ -44,6 +44,12 @@
 - Instead of: 27 equal spells. Some may be a little stronger, because defense, attack and speed win in different moments. A reload of 100% and 40 health, with which three elements won 2.9 times their fair share. Making the strong spells weaker.
 - When: 28 Dec 2026, version 1.3.0
 
+### A reaction made by two friends
+- Decided: When one friend sets fire or freezes and the other brings the second element, the reaction hits 60% harder and pays both: 15 health and a next spell 30% sooner. It says "+60%" where it happens. Who owns both elements still hits twice as hard, also with a friend.
+- Why: A reaction only looks at the enemy, so two friends could already make one, but nobody noticed. Now it is worth choosing different elements.
+- Instead of: Twice as hard for friends too: then nobody in a team would need two elements.
+- When: 30 Dec 2026, version 1.5.0
+
 ### The fourth element is worth it
 - Decided: Left as it is.
 - Why: In 290 matches where half the mages started with four elements and half with three, at the same level, those with four won 4 times as often. Without the ultimate they still won about twice as often, because the fourth element also makes its style stronger. A new element and one already owned are worth the same.

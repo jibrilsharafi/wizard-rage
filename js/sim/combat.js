@@ -140,12 +140,23 @@ export function status(w, m, el, own, wild) {
     m.burn = 2.6;
     m.by = own;
     if (wild) m.wild = 2.6;
+/** How much harder a reaction hits: for who owns both elements, or when a friend brought the first one. other is who did, told
+ * the percent more to show when two friends made it. */
+function react(w, own, other, a, b) {
+  const me = w.mages[own],
+    pair = allies(w.mages[other], me);
+  reward(me, pair);
+  if (pair) reward(w.mages[other], true);
+  const harder = Math.max(both(me, a, b), pair ? TUNE.react.pair : 1);
+  return { harder, told: pair ? { d: Math.round((harder - 1) * 100) } : {} };
+}
+
   }
   if (el === 'W') {
     if (m.burn > 0) {
       m.burn = m.wild = 0;
-      w.ev.push({ t: 'steam', x: m.x, z: m.z, id: m.id, by: own });
-      reward(w.mages[own]);
+      const { harder, told } = react(w, own, m.by, 'F', 'W');
+      w.ev.push({ t: 'steam', x: m.x, z: m.z, id: m.id, by: own, ...told });
       w.zones.push({
         t: 's',
         k: 'steam',
@@ -156,7 +167,7 @@ export function status(w, m, el, own, wild) {
         r: 2.6,
         d: 0.02,
         d0: 0.02,
-        dmg: 22 * both(w.mages[own], 'F', 'W'),
+        dmg: 22 * harder,
         kn: 3,
       });
       m.slow = 0;
@@ -169,14 +180,14 @@ export function status(w, m, el, own, wild) {
   if (el === 'E') {
     if (m.frz > 0) {
       m.frz = m.stun = 0;
-      w.ev.push({ t: 'crack', x: m.x, z: m.z, id: m.id, by: own });
-      reward(w.mages[own]);
-      hurt(w, m, 45 * both(w.mages[own], 'W', 'E'), own);
+      const { harder, told } = react(w, own, m.iced, 'W', 'E');
+      w.ev.push({ t: 'crack', x: m.x, z: m.z, id: m.id, by: own, ...told });
+      hurt(w, m, 45 * harder, own);
     } // rock on ice: shatter
     else if (m.burn > 0) {
       m.burn = m.wild = 0;
-      w.ev.push({ t: 'magma', x: m.x, z: m.z, id: m.id, by: own });
-      reward(w.mages[own]); // rock on fire: the ground melts
+      const { harder, told } = react(w, own, m.by, 'F', 'E');
+      w.ev.push({ t: 'magma', x: m.x, z: m.z, id: m.id, by: own, ...told }); // rock on fire: the ground melts
       w.zones.push(
         {
           t: 's',
@@ -188,7 +199,7 @@ export function status(w, m, el, own, wild) {
           r: 2.4,
           d: 0.02,
           d0: 0.02,
-          dmg: 20 * both(w.mages[own], 'F', 'E'),
+          dmg: 20 * harder,
           kn: 5,
         },
         { t: 'p', el: 'F', own, x: m.x, z: m.z, r: 2, l: 2.2, l0: 2.2, tk: 0.4, dmg: 5 },
@@ -200,9 +211,9 @@ export function status(w, m, el, own, wild) {
   }
 }
 
-/** A reaction pays back a mage with all three elements. */
-function reward(m) {
-  if (!m || !m.alive || !trio(m)) return;
+/** A reaction pays back a mage with all three elements, and two friends who made it together. */
+function reward(m, pair) {
+  if (!m || !m.alive || !(pair || trio(m))) return;
   m.hp = Math.min(m.max, m.hp + TUNE.react.heal);
   m.cd *= 1 - TUNE.react.reload;
 }

@@ -42,8 +42,8 @@ export const TUNE = {
     EEEE: 1,
   },
   // Damage of a reaction for who owns both its elements. With all three, each reaction also heals
-  // and takes away a share of the wait for the next spell
-  react: { own: 2, heal: 15, reload: 0.3 },
+  // and takes away a share of the wait for the next spell. In a team also when the two elements come from two friends, for both
+  react: { own: 2, pair: 1.6, heal: 15, reload: 0.3 },
   // Per element owned: damage per heat stack, healing in own water, shield points. Each water after the first heals `more`
   style: { heat: 0.055, flow: 10, more: 5, shield: 28 },
   // Deep freeze: the part of its circle that freezes, and how long the ice stays, in seconds

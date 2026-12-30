@@ -122,6 +122,7 @@ export function zones(w, dt) {
         if (o.frz && m.cold <= 0 && (o.frz > 1 || d < o.r * TUNE.ice.middle)) {
           m.stun = o.frz > 1 ? 0.8 : 0.6;
           m.frz = TUNE.ice.stay;
+          if (w.teams) m.iced = o.own;
           m.imm = m.cold = 4.5;
           m.slow = 1.8;
         } else status(w, m, o.el, o.own);
