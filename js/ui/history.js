@@ -39,7 +39,7 @@ function match(q) {
     ups = Object.entries(q.up || {}),
     ultimate = q.pk.length > 3 && SIM.ULT[SIM.recipe(q.pk)];
   return `<details class="match${q.pl === 1 ? ' first' : ''}"><summary><b>${outcome(q)}</b><span class="picks">${[...q.pk].map(ic).join('')}</span><span>${t('Lv {n}', { n: q.lv })}</span><time>${clock(q.at)}</time></summary>
-<div class="inside"><div class="pills">${q.duel ? pill('swords', t('Duel')) : pill('atlas', esc(q.custom || MAPS[q.mp] || ''))}${q.team === undefined ? '' : pill('sun', t('Teams'))}${q.sk < 0 ? pill('friends', t('Online')) : pill('rise', levelName(q.sk, q.rage))}${q.daily ? pill('day', t('Daily')) : ''}${pill('mage', q.duel && q.foe ? esc(q.foe) : rivals(q))}</div>${tiles([
+<div class="inside"><div class="pills">${q.duel ? pill('swords', t('Duel')) : pill('atlas', esc(q.custom || MAPS[q.mp] || ''))}${q.team === undefined ? '' : pill('sun', ic('moon') + t('Teams'))}${q.sk < 0 ? pill('friends', t('Online')) : pill('rise', levelName(q.sk, q.rage))}${q.daily ? pill('day', t('Daily')) : ''}${pill('mage', q.duel && q.foe ? esc(q.foe) : rivals(q))}</div>${tiles([
     q.duel ? [q.k, t(q.k === 1 ? 'round won' : 'rounds won')] : [q.k, t(q.k === 1 ? 'kill' : 'kills')],
     [number(Math.round(q.dd)), t('damage')],
     [mmss(q.t), t(q.duel ? 'of fighting' : 'survived')],
@@ -74,7 +74,7 @@ export function history() {
     ]) +
     (c.duels || c.teams
       ? `<div class="pills">${c.duels ? pill('swords', t('{won} of {all} duels won', { won: c.duelWins, all: c.duels })) : ''}${
-          c.teams ? pill('sun', t('{won} of {all} team matches won', { won: c.teamWins, all: c.teams })) : ''
+          c.teams ? pill('sun', ic('moon') + t('{won} of {all} team matches won', { won: c.teamWins, all: c.teams })) : ''
         }</div>`
       : '') +
     runs
