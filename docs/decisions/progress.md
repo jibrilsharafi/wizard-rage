@@ -139,6 +139,13 @@
 - Why: not recorded
 - When: 26 Dec 2026 (6833738), version 1.1.0
 
+### What you leave behind
+- Decided: When a mage falls, something stays there for a few seconds, with its last words over it. You choose both in the tab Farewell. A puff of smoke and two sentences are free, seven things and twelve sentences open with trophies. Bots have them too.
+- Why: To die is what happens most in this game, and it was the only moment with nothing of yours in it. The odd trophies and the losing ones open the best jokes, so a bad match gives something too.
+- Instead of: Sentences typed by the player, which strangers would read and nobody checks. Gravestones for everybody, too many of the same thing in a crowd.
+- When: 29 Dec 2026, version 1.5.0
+- Note: It is only a look. Nothing stops a mage or a spell, and everything is lower than a mage and soon gone. When the fallen mage drops a heart it stands beside it, or the heart would hide it. Only the six newest last words are written, or a massacre would cover the fight.
+
 ## Pets
 
 ### Pets that do something
