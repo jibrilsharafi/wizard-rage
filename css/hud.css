@@ -19,6 +19,15 @@
     0 1px 3px #000,
     0 0 2px #000;
 }
+/* A long line about the match takes two rows, the buttons keep their size */
+#bar button {
+  flex: none;
+}
+#alive {
+  padding: 0 8px;
+  line-height: 1.25;
+  text-align: center;
+}
 #hud #lv {
   min-height: 0;
   height: 32px;
