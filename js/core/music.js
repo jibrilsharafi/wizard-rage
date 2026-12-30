@@ -981,6 +981,10 @@ export function moodOf(w, me, mode) {
     screen: 'match',
     match: w,
     heat: Math.max(clamp((storm - 0.35) / 0.5), w.duel ? last : clamp(few), hurt),
-    end: w.duel ? (w.over ? (me.lives > 0 ? 'win' : 'loss') : null) : !me.alive ? 'loss' : w.over ? 'win' : null,
+    end: w.duel
+      ? w.over ? (me.lives > 0 ? 'win' : 'loss') : null
+      : w.teams // your team may still win without you
+        ? w.over ? (me.place === 1 ? 'win' : 'loss') : null
+        : !me.alive ? 'loss' : w.over ? 'win' : null,
   };
 }

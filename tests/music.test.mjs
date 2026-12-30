@@ -360,3 +360,13 @@ test('the mood follows the match', () => {
   // The last lesson is a real duel, but still a lesson
   assert.equal(moodOf({ ...w, ring: 5 }, me, 'practice').screen, 'menu');
 });
+
+test('in a team match the end is the one of the team', () => {
+  const w = { teams: true, over: false, ring: 60, map: 0, mages: [{ alive: false, team: 0, place: 2, hp: 0, max: 100 }, { alive: true, team: 0, hp: 1, max: 1 }, { alive: true, team: 1, hp: 1, max: 1 }] },
+    me = w.mages[0];
+  assert.equal(moodOf(w, me, 'match').end, null);
+  w.over = true;
+  assert.equal(moodOf(w, me, 'match').end, 'loss');
+  me.place = 1;
+  assert.equal(moodOf(w, me, 'match').end, 'win');
+});
