@@ -31,7 +31,11 @@ const inSight = m => !!m && m.alive && inReach(w.mages[meId], m);
 export const watched = () => {
   const k = w.mages[watch];
   if (inSight(k)) return k;
-  const n = w.mages.find(inSight);
+  // People come first in the list. In a team the nearest bot comes after them
+  const own = w.mages[meId],
+    all = w.mages.filter(inSight),
+    far = m => Math.hypot(m.x - own.x, m.z - own.z),
+    n = !w.teams || all[0]?.human ? all[0] : all.sort((a, b) => far(a) - far(b))[0];
   if (n) watch = n.id;
   return n;
 };

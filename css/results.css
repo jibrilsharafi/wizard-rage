@@ -66,16 +66,24 @@
 .match summary b span {
   font-size: 16px;
 }
-/* While the team fights on, watching it comes first. where() leaves the last word to the phone on its side, below. */
-#dead:where(.waits) .low {
+/* While the team fights on, watching it comes first, then the other two side by side */
+#dead.waits .low {
   display: flex;
   flex-wrap: wrap;
+  gap: 0 8px;
 }
 #dead:where(.waits) .low > * {
   flex: 1 0 100%;
 }
-#dead:where(.waits) .low > .row {
-  order: 1;
+#dead.waits #deadEye {
+  order: 2;
+  margin: 0 0 8px;
+}
+#dead.waits :is(#deadAgain, .row) {
+  flex: 1 1 40%;
+  order: 3;
+  min-height: 54px;
+  margin: 0;
 }
 #deadL {
   list-style: none;
@@ -101,9 +109,8 @@
   font-weight: 700;
 }
 #deadL span:first-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
 }
 .bd {
   display: flex;
@@ -181,6 +188,25 @@
   padding: 8px;
   font-weight: 700;
   margin: 0;
+}
+/* Until a friend comes: what to wait for, and how far it is */
+#lift {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 8px;
+  padding: 10px 14px 14px;
+  border-radius: 14px;
+  background: var(--panel);
+  font-weight: 700;
+  text-align: center;
+}
+#lift i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: var(--p, 0);
+  height: 5px;
+  background: #6fe08a;
 }
 #cheer {
   display: flex;
@@ -366,6 +392,21 @@
   :is(#dead, #end) .row button {
     min-height: 48px;
   }
+  /* What scrolls under the buttons does not show between them */
+  :is(#dead, #end) .low::after {
+    content: '';
+    order: 1;
+    flex: 1 0 100%;
+    position: sticky;
+    bottom: -14px;
+    height: 74px;
+    margin-bottom: -62px;
+    background: linear-gradient(transparent, #0d1a1f 14px);
+  }
+  :is(#dead, #end) .low > :is(button, .row) {
+    order: 2;
+    z-index: 1;
+  }
   :is(#dead, #end) .low > button {
     flex: 1 1 28%;
     position: sticky;
@@ -373,6 +414,12 @@
     min-height: 48px;
     margin: 0;
     padding: 6px 10px;
+  }
+  /* All in one line, or one would stick over the other */
+  #dead.waits .low > :is(#deadEye, #deadAgain, .row) {
+    flex: 1 1 28%;
+    min-height: 48px;
+    margin: 0;
   }
   :is(#dead, #end) .st {
     margin-bottom: 8px;
@@ -396,8 +443,9 @@
   #cheer button {
     flex: 1 0 30%;
   }
-  /* The buttons are just below */
-  #watchSee li:nth-child(n + 4) {
+  /* The buttons are just below, and higher up while a friend may come */
+  #watchSee li:nth-child(n + 4),
+  #watch:has(#lift:not([hidden])) #watchSee li:nth-child(n + 2) {
     display: none;
   }
 }

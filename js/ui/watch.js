@@ -10,13 +10,13 @@ import { teamTitle } from '../core/team-result.js';
 import { ultIcon } from '../core/ult-icons.js';
 import { watchers } from '../net/host.js';
 import { sayEmoji } from '../net/sync.js';
-import { eyesText, sayButtons, spellName, standing } from './hud.js';
+import { eyesText, leftText, sayButtons, spellName } from './hud.js';
 
 let from = 'dead',
   goOn = () => {},
   drawn = '';
 
-/** Watches the mages still alive, only yours when you have a team, from the screen after death or from the lobby. People come first. */
+/** Watches the mages still alive, only your team while it fights, from the screens after a fall or from the lobby. People come first. */
 export function openWatch(screen) {
   if (w.over) return;
   from = screen;
@@ -61,10 +61,21 @@ function sheet(m) {
 
 /** What the line at the bottom says. */
 function title(k) {
-  if (w.over && w.teams) return teamTitle(me());
+  if (w.over && w.teams) return teamTitle(w, me());
   if (!k) return t('Nobody won the match');
   if (w.over) return t('{name} won the match', { name: label(k) });
-  return t('{name}, level {level}. {n} alive', { name: label(k), level: k.lvl, n: standing().join('\u00a0:\u00a0') });
+  return t('{name}, level {level}. {left}', { name: label(k), level: k.lvl, left: leftText() });
+}
+
+/** How far your own mage is from coming back, or how far the nearest friend is. */
+function drawRise(p) {
+  const far = Math.min(...w.mages.filter(m => m.alive && SIM.allies(p, m)).map(m => Math.hypot(m.x - p.x, m.z - p.z)));
+  $('lift').hidden = !p.down || far === Infinity;
+  if ($('lift').hidden) return;
+  const text = p.rise > 0.02 ? t('You are coming back...') : t('A friend can bring you back. The nearest is {n} m away.', { n: Math.round(far) }),
+    [line, bar] = $('lift').children;
+  if (line.textContent !== text) line.textContent = text;
+  bar.style.setProperty('--p', `${p.rise * 100}%`);
 }
 
 /** Runs at every frame while you watch. When the match ends there is nobody else to watch, and the only way is the lobby. */
@@ -74,8 +85,10 @@ export function drawWatch() {
   if ($('watchT').textContent !== text) $('watchT').textContent = text;
   for (const b of $('watch').querySelectorAll('[data-watch]')) b.hidden = w.over;
   $('watch').classList.toggle('over', w.over);
-  face($('watchX'), 'arrow', w.over || from === 'lobby' ? t('Back to lobby') : t('Back'));
-  $('watchSee').hidden = $('cheer').hidden = !k;
+  drawRise(me());
+  face($('watchX'), 'arrow', net && (w.over || from === 'lobby') ? t('Back to lobby') : t('Back'));
+  $('watchSee').hidden = !k;
+  $('cheer').hidden = !k || !net;
   if (!k) return;
   const page = `${sheet(k)}<ul aria-label="${t('Last moves')}">${movesOf(w, k.id).map(q => moveLine(k, q)).join('')}</ul>`;
   if (page !== drawn) $('watchSee').innerHTML = drawn = page;
@@ -90,7 +103,8 @@ export function initWatch(leave) {
     if (b && net) sayEmoji(+b.dataset.say);
   };
   $('deadEye').onclick = () => openWatch('dead');
-  $('watchX').onclick = () => (w.over || from === 'lobby' ? goOn() : show('dead'));
+  $('endEye').onclick = () => openWatch('end');
+  $('watchX').onclick = () => (net && (w.over || from === 'lobby') ? goOn() : show(from));
   for (const b of $('watch').querySelectorAll('[data-watch]')) b.onclick = () => watchNext(+b.dataset.watch);
   addEventListener('keydown', e => {
     if ($('watch').hidden || w.over || !/^Arrow(Left|Right)$/.test(e.code)) return;

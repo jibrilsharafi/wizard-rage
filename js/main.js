@@ -45,7 +45,7 @@ import { drawMaps, initMaps } from './ui/maps.js';
 import { initModes } from './ui/modes.js';
 import { initSplit } from './ui/split.js';
 import { askPick, initPicks, setShown } from './ui/picks.js';
-import { finishMatch, initResults, showDeath, teamOver } from './ui/results.js';
+import { backOnFeet, finishMatch, initResults, showDeath, teamOver, waitForFriends } from './ui/results.js';
 import { initProfile } from './ui/profile.js';
 import { initTrophies } from './ui/trophies.js';
 import { coach, initTutorial } from './ui/tutorial.js';
@@ -88,13 +88,19 @@ function frame(ms) {
   }
   if (p) {
     if (!$('hud').hidden) hud();
-    if (w.teams && w.over) teamOver(dt);
-    else if (mode === 'match' && !w.duel && (!p.alive || w.over) && !ended && w.mages[meId].place) {
+    if (w.teams && mode === 'match') {
+      if (p.fell && p.alive && !w.over) backOnFeet();
+      p.fell = !p.alive;
+    }
+    if (w.teams && (w.over || p.place)) teamOver(dt);
+    else if (mode === 'match' && !w.duel && (!p.alive || w.over) && !ended && (w.teams || p.place)) {
       setWait(wait + dt);
-      if (wait > 1.3) p.place === 1 || w.practice ? finishMatch() : showDeath();
+      if (wait > 1.3) p.place === 1 || w.practice ? finishMatch() : w.teams ? waitForFriends() : showDeath();
     }
     if (!$('watch').hidden) drawWatch();
-    $('deadEye').hidden = !net || w.over; // nobody you know is left in a match with bots only
+    // Nobody you know is left in a match with bots only, unless they are your team
+    $('deadEye').hidden = w.over || !(net || (w.teams && !p.place));
+    $('endEye').hidden = w.over || !net;
   } else if (w.over) {
     setWait(wait + dt);
     if (wait > 3) {
@@ -176,16 +182,16 @@ initModes(() => {
   drawMaps();
   renderLobby();
 });
+initSplit(() => {
+  drawMaps();
+  pickArena(); // tells the room, when there is one
+});
 initHome();
 initDaily();
 initLadder();
 initHud();
 initPicks();
 initResults();
-initSplit(() => {
-  drawMaps();
-  pickArena(); // tells the room, when there is one
-});
 initGuide();
 initTrophies();
 initLobby();

@@ -13,16 +13,16 @@ import { keepRun } from '../core/runs.js';
 import { moodOfMatch, shareText } from '../core/share.js';
 import { resultOf } from '../core/daily.js';
 import { save, store } from '../core/save.js';
-import { death, hits, me, net, setEnded, w } from '../core/state.js';
+import { death, fresh, hits, me, net, setEnded, setWait, w } from '../core/state.js';
 import { renderLobby, setLobKey } from '../net/lobby.js';
 import { settle } from '../core/tally.js';
 import { settleTeam, teamTitle } from '../core/team-result.js';
 import { dailyText, settleDaily } from './daily.js';
 import { again, demo } from './flow.js';
-import { spellName } from './hud.js';
+import { hud, spellName } from './hud.js';
 import { drop } from './input.js';
 import { drawTrophyButton, trophyLines } from './trophies.js';
-import { initWatch } from './watch.js';
+import { initWatch, openWatch } from './watch.js';
 import { hideTip, mmss, shareButton } from './widgets.js';
 
 /** Keeps the match and returns what is worth saying about it: records, then trophies. */
@@ -44,16 +44,34 @@ const lostTo = p => (death?.k ? death.k.name : death?.by === p.id ? 'Yourself' :
 export function countTeam(gone = false) {
   const p = me();
   if (!p) return; // in the lobby before a match there is no mage, but the last death is still there
-  if (settleTeam(w, p, { T: lasted(), by: death ? lostTo(p) : '', gone })) drawTrophyButton();
+  if (settleTeam(w, p, { T: lasted(), by: death ? lostTo(p) : '', gone, online: !!net })) drawTrophyButton();
 }
 
 const PAUSE = 1.3; // seconds between the last fall and the end screen
-/** Runs at every frame after a team match has ended. The end screen opens on who plays, fell or watches, not on who went back to the lobby. */
+/**
+ * Runs at every frame after your team has won or is out. The end screen opens once, on who plays, fell or watches, and not on who
+ * went back to the lobby. From there you can still watch the other squads.
+ */
 export function teamOver(dt) {
   countTeam();
-  if (['hud', 'dead', 'watch'].every(id => $(id).hidden)) return;
+  if (w.told || ['hud', 'dead', 'watch'].every(id => $(id).hidden)) return;
   w.after = (w.after || 0) + dt;
   if (w.after > PAUSE) finishMatch();
+}
+
+/** You fell and your team fights on: there is time for how it happened later, behind Back. Now watch who may come for you. */
+export function waitForFriends() {
+  showDeath();
+  if (death?.by !== -2) openWatch('dead');
+}
+
+/** A friend brought you back: the match goes on, from any screen. */
+export function backOnFeet() {
+  fresh();
+  setWait(0);
+  drop();
+  show('hud');
+  hud(true);
 }
 
 function report(p, T, note) {
@@ -70,7 +88,7 @@ function report(p, T, note) {
     (note ? `<p class="best">${note}</p>` : '') +
     `<div class="st">${[
       w.teams
-        ? w.over && [`<span>${p.place === 1 ? t('Won') : t('Lost')}</span>`, crowd(w.mages.length, humansIn(w))]
+        ? p.place > 0 && (w.size ? [ordinal(p.place), t('of {n} teams', { n: SIM.teamsIn(w) })] : [`<span>${p.place === 1 ? t('Won') : t('Lost')}</span>`, crowd(w.mages.length, humansIn(w))])
         : [ordinal(p.place), crowd(w.mages.length, humansIn(w))],
       [mmss(T), t('survived')],
       [p.kills, t(p.kills === 1 ? 'kill' : 'kills')],
@@ -153,7 +171,17 @@ export function showDeath() {
     by.append(s);
   }
   // A fallen mage has no result before the team has one
-  $('deadS').innerHTML = report(p, T, w.teams ? t('Your team fights on. If it wins, you win too.') : addRun(p, T, lostTo(p)));
+  $('deadS').innerHTML = report(
+    p,
+    T,
+    !w.teams
+      ? addRun(p, T, lostTo(p))
+      : quit
+        ? t('Your team fights on. If it wins, you win too.')
+        : net
+          ? t('A friend can bring you back. If your team wins, you win too.')
+          : t('A friend can bring you back. If you start again or leave now, it counts as lost.'),
+  );
   const sum = {};
   for (const q of hits) if (T - q.at < 8) sum[q.by] = (sum[q.by] || 0) + q.d;
   const l = Object.entries(sum)
@@ -180,6 +208,7 @@ export function showDeath() {
   drawGo('deadGo');
   $('dead').classList.toggle('waits', !!w.teams);
   $('deadEye').className = w.teams ? 'big' : 'plain wide';
+  $('deadAgain').className = w.teams ? 'plain wide' : 'big';
   if (w.teams) {
     $('deadGo').className = 'plain';
     $('deadShare').hidden = true;
@@ -190,6 +219,7 @@ export function showDeath() {
 export function finishMatch() {
   const p = me(),
     won = p.place === 1;
+  w.told = true;
   let news = '',
     got = null;
   if (won && !w.teams && !w.practice && !p.saved) {
@@ -197,7 +227,7 @@ export function finishMatch() {
     if (!net && !w.custom && !w.daily) news = unlocks((got = recordWin(w.map, w.skill, w.rage)));
     news += spellLine(recordSpell(p.picks, net || w.custom ? 0 : w.skill));
   }
-  $('endT').textContent = w.teams ? teamTitle(p) : won ? t('You won!') : t('You placed {place}', { place: ordinal(p.place) });
+  $('endT').textContent = w.teams ? teamTitle(w, p) : won ? t('You won!') : t('You placed {place}', { place: ordinal(p.place) });
   $('endJoke').textContent = w.teams ? teamLine(won) : won ? winLine() : '';
   $('endD').innerHTML = news + report(p, lasted(), w.teams ? p.note : won ? addRun(p, w.t, '') : '');
   drawAgain('endAgain', got);
@@ -213,7 +243,10 @@ export function finishMatch() {
 
 /** With friends the way out is the lobby, so the group stays together. */
 function goOn() {
-  if (!net) return demo();
+  if (!net) {
+    countTeam(true);
+    return demo();
+  }
   show('lobby');
   setLobKey('');
   renderLobby();
