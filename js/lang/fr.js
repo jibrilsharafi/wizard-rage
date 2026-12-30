@@ -324,6 +324,8 @@ export default {
   '{name}, level {level}. {left}': '{name}, niveau {level}. {left}',
   'You are coming back...': 'Tu te relèves...',
   'A friend can bring you back. The nearest is {n} m away.': 'Un allié peut te relever. Le plus proche est à {n} m.',
+  '{name} disconnected. A bot plays for them now.': '{name} est hors ligne. Un bot joue à sa place.',
+  '{name} is back. The bot steps aside.': '{name} est de retour. Le bot lui laisse la place.',
   '{name} fell. Stand there to bring them back.': '{name} est à terre. Va là-bas pour le relever.',
   '{name} brought you back': "{name} t'a relevé",
   'You brought {name} back': 'Tu as relevé {name}',

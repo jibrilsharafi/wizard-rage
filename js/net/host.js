@@ -10,6 +10,11 @@ export const away = i => net.gone[i] > 180;
 export const stillPlaying = () =>
   mode === 'match' && !w.over && net?.host && net.gid ? w.mages.filter((m, i) => i && i < net.ids.length && (m.alive || m.down) && !away(i)) : [];
 
+/** Tells everybody that a bot plays for who left, or that they are back. In a duel the screen of the duel says it. */
+const changed = (t, m) => {
+  if (!w.duel && !w.over && (m.alive || m.down)) w.ev.push({ t, id: m.id, x: m.x, z: m.z });
+};
+
 export function hostInputs(own) {
   const o = { 0: own },
     ps = seen();
@@ -19,9 +24,12 @@ export function hostInputs(own) {
       p = ps.find(p => p.peer === id),
       v = p && p.presence.i;
     if (!p) {
+      const before = away(i);
       net.gone[i] = (net.gone[i] || 0) + 1;
       if (away(i)) m.bot = true;
+      if (away(i) && !before) changed('left', m);
     } else {
+      if (away(i)) changed('back', m);
       net.gone[i] = 0;
       m.bot = false;
     } // a bot takes over for whoever leaves
@@ -119,7 +127,7 @@ export function queueEvents() {
       const f = focus(i).id,
         own = [e.id, e.by].includes(i) || (e.t === 'dmg' && [e.id, e.by].includes(f)) || followed(i, e); // f is another mage only after dying
       if ((e.t === 'gem' || e.t === 'xp' || e.t === 'share') && e.id !== i) continue;
-      if (!own && (e.t === 'dmg' || !sees(focus(i), e, 1))) continue;
+      if (!own && !['left', 'back'].includes(e.t) && (e.t === 'dmg' || !sees(focus(i), e, 1))) continue;
       const line = lineOf(i);
       line.list.push({ at: now, s: (s ||= pack(e, c)) });
       line.next = (line.next + 1) % 8000;

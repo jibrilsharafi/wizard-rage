@@ -338,6 +338,8 @@ export default {
   '{name}, level {level}. {left}': '{name}, Level {level}. {left}',
   'You are coming back...': 'Du stehst wieder auf...',
   'A friend can bring you back. The nearest is {n} m away.': 'Ein Mitspieler kann dich zurückholen. Der nächste ist {n} m weg.',
+  '{name} disconnected. A bot plays for them now.': '{name} ist offline. Jetzt spielt ein Bot weiter.',
+  '{name} is back. The bot steps aside.': '{name} ist wieder da. Der Bot macht Platz.',
   '{name} fell. Stand there to bring them back.': '{name} liegt am Boden. Geh hin und hilf auf.',
   '{name} brought you back': '{name} hat dich zurückgeholt',
   'You brought {name} back': 'Du hast {name} zurückgeholt',

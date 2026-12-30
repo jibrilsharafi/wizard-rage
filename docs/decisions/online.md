@@ -133,9 +133,10 @@
 - Note: Closing the page of the host still ends the match for everyone.
 
 ### A bot takes the place of who leaves
-- Decided: When a guest leaves, a bot plays their mage. The guest can come back to it.
-- Why: not recorded
-- When: first version (11ab602), then 25 Dec 2026 (ba57c57)
+- Decided: When a guest leaves, a bot plays their mage. The guest can come back to it. A message tells everybody in the match, both times.
+- Why: Without the message a friend who suddenly plays in another way looks like a mistake of the game.
+- When: first version (11ab602), then 25 Dec 2026 (ba57c57). The message: 30 Dec 2026, version 1.5.0
+- Note: The name keeps its flag, so everybody still knows whose mage it is. Nothing is said for a mage who is already out, and a duel has its own screen for it.
 
 ### Late guests wait
 - Decided: Who joins while a match is running waits for the next one.

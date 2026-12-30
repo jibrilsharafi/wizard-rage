@@ -27,6 +27,8 @@ export const EVS = [
   'say',
   'raise',
   'share',
+  'left',
+  'back',
 ];
 
 export const BK = ['blast', 'meteor', 'nova', 'quake', 'collapse', 'steam'];

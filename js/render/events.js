@@ -83,6 +83,8 @@ export function events() {
     if (e.t === 'ult' && mineE) toast(t('{name}!', { name: t(SIM.ULT[e.k]) }));
     if (e.t === 'raise' && mineE) toast(t('{name} brought you back', { name: label(w.mages[e.by]) }), 2.5);
     if (e.t === 'raise' && p && e.by === p.id) toast(t('You brought {name} back', { name: label(w.mages[e.id]) }));
+    if (e.t === 'left' && !mineE) toast(t('{name} disconnected. A bot plays for them now.', { name: label(w.mages[e.id]) }), 3);
+    if (e.t === 'back' && !mineE) toast(t('{name} is back. The bot steps aside.', { name: label(w.mages[e.id]) }), 3);
     if (far) continue;
     if (e.t === 'raise') {
       flash(e.x, 1.4, e.z, 9, 0x8dffb0, 0.5);

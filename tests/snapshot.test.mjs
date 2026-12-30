@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as SIM from '../js/sim/index.js';
 import { setMeId, setNet, setWorld } from '../js/core/state.js';
-import { queueEvents, say, snap, watchers } from '../js/net/host.js';
+import { hostInputs, queueEvents, say, snap, watchers } from '../js/net/host.js';
 import { readSnap } from '../js/net/guest.js';
 
 const near = (a, b, by) => assert.ok(Math.abs(a - b) <= by, `${a} is not close to ${b}`);
@@ -424,4 +424,44 @@ test('when the team is out a guest may watch anybody', () => {
   const guest = ask();
   assert.equal(guest.gems.length, 1);
   assert.ok(guest.mages[2].told);
+});
+
+test('everybody is told once when a bot takes over, also far away, and when the player is back', () => {
+  const start = { seed: 3, map: 3, humans: ['F', 'W', 'E'] },
+    host = SIM.create(start),
+    guest = SIM.create(start),
+    here = { host: true, g1: true, g2: true },
+    rm = { peers: () => Object.keys(here).filter(id => here[id]).map(id => ({ peer: id, sameTab: id === 'host', presence: {} })) },
+    hostNet = { rm, host: true, gid: 1, ids: ['host', 'g1', 'g2'], ack: {}, gone: {}, lines: [], look: {}, eyes: {}, said: {}, saidAt: {}, sq: 0, rocks: [...host.rocks] },
+    play = frames => {
+      const told = [];
+      setWorld(host);
+      setNet(hostNet);
+      for (let i = 0; i < frames; i++) {
+        hostInputs({ x: 0, z: 0 });
+        queueEvents();
+        told.push(...host.ev.map(e => [e.t, e.id]));
+        host.ev.length = 0;
+      }
+      return told;
+    };
+  Object.assign(host.mages[1], { x: -30, z: -30 });
+  Object.assign(host.mages[2], { x: 30, z: 30 });
+  assert.deepEqual(play(200), []);
+  here.g2 = false;
+  assert.deepEqual(play(150), [], 'a short pause is not told');
+  assert.deepEqual(play(300), [['left', 2]]);
+  assert.ok(host.mages[2].bot);
+  const s = snap(1);
+  setWorld(guest);
+  setNet({ rocks: [...guest.rocks], hist: [], lastSq: -1, lastEv: 7999, pend: null });
+  setMeId(1);
+  readSnap(s);
+  assert.deepEqual(guest.ev.map(e => [e.t, e.id]), [['left', 2]]);
+  here.g2 = true;
+  assert.deepEqual(play(5), [['back', 2]]);
+  assert.ok(!host.mages[2].bot);
+  host.mages[2].alive = false;
+  here.g2 = false;
+  assert.deepEqual(play(300), [], 'no bot takes the place of who is out');
 });
