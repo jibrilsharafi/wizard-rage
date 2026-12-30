@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { placed } from '../js/core/runs.js';
 import { save } from '../js/core/save.js';
 import { shareText } from '../js/core/share.js';
-import { settleTeam } from '../js/core/team-result.js';
+import { settleTeam, teamTitle } from '../js/core/team-result.js';
 import { tally, won } from '../js/core/trophies.js';
 import * as SIM from '../js/sim/index.js';
 import { history } from '../js/ui/history.js';
@@ -157,7 +157,7 @@ test('the history keeps team matches apart from places and win rate', () => {
   assert.match(page, /1 of 2 team matches won/);
   assert.match(page, /<b><span>Won<\/span><\/b>/);
   assert.match(page, /<b><span>Lost<\/span><\/b>/);
-  assert.equal(page.match(/Teams<\/span>/g).length, 2);
+  assert.equal(page.match(/Two teams<\/span>/g).length, 2);
 });
 
 test('sharing tells about the team, not about a place', () => {
@@ -182,4 +182,49 @@ test('in the lobby a death from the match before counts nothing, also when nobod
   countTeam();
   countTeam(true); // Home, or Start match
   assert.deepEqual(save.runs, []);
+});
+
+/** A match of squads of two: one person with a bot. */
+function squads(gid = 30) {
+  const w = SIM.create({ seed: 3, map: 3, humans: ['F'], teams: [0], size: 2 });
+  w.gid = gid;
+  w.mages[0].human = true;
+  return w;
+}
+const out = (w, team) => w.mages.filter(m => m.alive && m.team === team).forEach(m => SIM.fall(w, m, -1));
+
+test('a squad has its result when its last mage falls, while the others fight on', () => {
+  const w = squads();
+  fell(w, 0);
+  assert.equal(see(w, 0, { online: false }), false, 'the friend can still bring them back');
+  out(w, 0);
+  assert.equal(w.over, false);
+  assert.equal(see(w, 0, { online: false }), true);
+  const [q] = save.runs;
+  assert.deepEqual([q.pl, q.size, q.teams, q.team, q.mp], [6, 2, 6, 0, 3]);
+  assert.equal(teamTitle(w, w.mages[0]), 'Your team placed 6th');
+  assert.match(shareText(w, w.mages[0], 90), /^\S+ .*My team placed 6th of 6 in Wizard Rage \(Courtyard/);
+  assert.match(history(), /Pairs<\/span>/);
+});
+
+test('who leaves a squad that still fights gets the place it would have now', () => {
+  const w = squads();
+  out(w, 1);
+  out(w, 2);
+  fell(w, 0);
+  assert.equal(see(w, 0, { gone: true, online: false }), true);
+  assert.deepEqual([save.runs[0].pl, save.runs[0].team], [4, 0]);
+});
+
+test('the best place of a squad is compared with squads of the same size only', () => {
+  save.runs = [{ pl: 1, of: 12, mp: 3, k: 0, dd: 0, team: 1, at: 1 }, { pl: 2, of: 12, mp: 3, k: 0, dd: 0, team: 0, size: 4, teams: 3, at: 2 }];
+  const w = squads(31);
+  out(w, 0);
+  see(w, 0);
+  assert.equal(w.mages[0].note, '', 'the first match in a pair');
+  const next = squads(32);
+  for (const team of [1, 2, 3]) out(next, team);
+  out(next, 0);
+  see(next, 0);
+  assert.equal(next.mages[0].note, 'Your best placement yet');
 });

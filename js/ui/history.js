@@ -1,6 +1,6 @@
 // The list of finished matches: one line each, and the rest when you open it.
 import * as SIM from '../sim/index.js';
-import { levelName, MAPS, upIcon, upName } from '../core/content.js';
+import { levelName, MAPS, SPLIT, upIcon, upName } from '../core/content.js';
 import { esc, ic } from '../core/dom.js';
 import { t } from '../core/lang.js';
 import { crowd, locale, number, ordinal } from '../core/place.js';
@@ -32,14 +32,14 @@ const tiles = list => `<div class="tiles">${list.map(([n, name]) => `<div><b>${n
 const pill = (icon, text) => `<span class="pill">${ic(icon)}${text}</span>`;
 
 /** The place, the rounds of a duel, or how the team did. */
-const outcome = q => (q.duel ? `${q.duel[0]} : ${q.duel[1]}` : q.team === undefined ? ordinal(q.pl) : `<span>${q.team ? t('Won') : t('Lost')}</span>`);
+const outcome = q => (q.duel ? `${q.duel[0]} : ${q.duel[1]}` : q.team === undefined || q.size ? ordinal(q.pl) : `<span>${q.team ? t('Won') : t('Lost')}</span>`);
 
 function match(q) {
   const mage = { picks: q.pk },
     ups = Object.entries(q.up || {}),
     ultimate = q.pk.length > 3 && SIM.ULT[SIM.recipe(q.pk)];
   return `<details class="match${q.pl === 1 ? ' first' : ''}"><summary><b>${outcome(q)}</b><span class="picks">${[...q.pk].map(ic).join('')}</span><span>${t('Lv {n}', { n: q.lv })}</span><time>${clock(q.at)}</time></summary>
-<div class="inside"><div class="pills">${q.duel ? pill('swords', t('Duel')) : pill('atlas', esc(q.custom || MAPS[q.mp] || ''))}${q.team === undefined ? '' : pill('sun', ic('moon') + t('Teams'))}${q.sk < 0 ? pill('friends', t('Online')) : pill('rise', levelName(q.sk, q.rage))}${q.daily ? pill('day', t('Daily')) : ''}${pill('mage', q.duel && q.foe ? esc(q.foe) : rivals(q))}</div>${tiles([
+<div class="inside"><div class="pills">${q.duel ? pill('swords', t('Duel')) : pill('atlas', esc(q.custom || MAPS[q.mp] || ''))}${q.team === undefined ? '' : pill('sun', ic('moon') + SPLIT[q.size || 'two'])}${q.sk < 0 ? pill('friends', t('Online')) : pill('rise', levelName(q.sk, q.rage))}${q.daily ? pill('day', t('Daily')) : ''}${pill('mage', q.duel && q.foe ? esc(q.foe) : rivals(q))}</div>${tiles([
     q.duel ? [q.k, t(q.k === 1 ? 'round won' : 'rounds won')] : [q.k, t(q.k === 1 ? 'kill' : 'kills')],
     [number(Math.round(q.dd)), t('damage')],
     [mmss(q.t), t(q.duel ? 'of fighting' : 'survived')],

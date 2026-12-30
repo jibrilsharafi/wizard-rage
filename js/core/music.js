@@ -984,7 +984,7 @@ export function moodOf(w, me, mode) {
     end: w.duel
       ? w.over ? (me.lives > 0 ? 'win' : 'loss') : null
       : w.teams // your team may still win without you
-        ? w.over ? (me.place === 1 ? 'win' : 'loss') : null
+        ? w.over || me.place ? (me.place === 1 ? 'win' : 'loss') : null
         : !me.alive ? 'loss' : w.over ? 'win' : null,
   };
 }

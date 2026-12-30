@@ -21,7 +21,7 @@ const MOODS = {
 export const moodAt = (place, of) => MOODS[place === 1 ? 'triumph' : place > of * 0.75 ? 'disgrace' : place <= 3 ? 'close' : 'usual'];
 export const moodOfDuel = won => MOODS[won ? 'triumph' : 'disgrace'];
 /** The mood of the match of mage p, by its place or by how the team did. */
-export const moodOfMatch = (w, p) => (w.teams ? moodOfDuel(p.place === 1) : moodAt(p.place, w.mages.length));
+export const moodOfMatch = (w, p) => (w.size ? moodAt(p.place, SIM.teamsIn(w)) : w.teams ? moodOfDuel(p.place === 1) : moodAt(p.place, w.mages.length));
 /** The first line of what you share: its sign, the comment and what happened. */
 export const opening = ({ sign, comment }, text) => [sign, comment, text].filter(Boolean).join(' ');
 
@@ -36,7 +36,9 @@ export function shareText(w, p, T, online) {
     opening(
       mood,
       w.teams
-        ? t(p.place === 1 ? 'My team won in Wizard Rage! ({where}, {rivals})' : 'My team lost in Wizard Rage ({where}, {rivals})', { where, rivals })
+        ? w.size && p.place > 1
+          ? t('My team placed {place} of {n} in Wizard Rage ({where}, {rivals})', { place: ordinal(p.place), n: SIM.teamsIn(w), where, rivals })
+          : t(p.place === 1 ? 'My team won in Wizard Rage! ({where}, {rivals})' : 'My team lost in Wizard Rage ({where}, {rivals})', { where, rivals })
         : p.place === 1
           ? t('I beat {n} mages in Wizard Rage! ({where})', { n: w.mages.length - 1, where })
           : t('I placed {place} in Wizard Rage ({where}, {rivals})', { place: ordinal(p.place), where, rivals }),
