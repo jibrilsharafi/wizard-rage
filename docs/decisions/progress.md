@@ -116,6 +116,13 @@
 - Instead of: Three lengths of beard and simple lists.
 - When: 26 Dec 2026 (6833738), version 1.1.0
 
+### Man or woman
+- Decided: The first tab of "Mage and pet" is Mage, with Man and Woman above the robes, both open from the start. A woman has hair in place of the beard, with eight styles of which two are free, in the same color as the beard. Only the looks change. Half of the bots are women.
+- Why: The mage was always an old man with a beard. Who plays should be able to look like they want.
+- Instead of: Hair for both. A man already has the beard, and one more tab does not fit on a phone.
+- When: 29 Dec 2026, version 1.5.0
+- Note: The rarest style, the endless hair, is a joke: it falls to the ground, coils around her and has a chick living in it. Others online see your body, your farewell and your last words. Robe, hat and hair of other people are still picked by their number.
+
 ### The long beard is tied to the side
 - Decided: No beard covers the face.
 - Why: The long one hid the face, so it made the mage worse.

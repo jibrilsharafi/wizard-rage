@@ -39,6 +39,7 @@
 - Decided: Bots wear every hat and beard but the crown and the gold beard.
 - Why: Only the best players have them.
 - When: 26 Dec 2026 (6833738), version 1.1.0
+- Note: Since 1.5.0 the endless hair, the golden statue and the last of the last words are not for bots either.
 
 ### A new brain
 - Decided: Bots remember, judge the fight and dodge better. They go close, because a spell from near cannot be dodged. They lead an enemy that walks straight and not one that keeps turning. They cast unless there is really a way out of the spell coming at them. They step behind a rock while their spell comes back, use each ultimate where it lands, keep away from a second enemy, and never jump on a pad that ends in lava or in the storm.
