@@ -107,7 +107,10 @@ const styles = () => {
         fact(`${ic('W')}<i>${t('on')}</i>${ic('F')}`, t('Steam'), t('Water on a burning enemy.'), [dmg(22), pill(t('Area'))]),
         fact(`${ic('E')}<i>${t('on')}</i>${ic('W')}`, t('Shatter'), t('Earth on a frozen enemy. Water as third element freezes.'), [dmg(45)]),
         fact(`${ic('E')}<i>${t('on')}</i>${ic('F')}`, t('Magma'), t('Earth on a burning enemy.'), [dmg(20), pill(t('Area')), pill(t('Leaves lava'))]),
-      ]) + pills([pill(t('{n} if you own both elements', { n: pct(SIM.TUNE.react.own - 1) }), 'xp')]),
+      ]) + pills([
+          pill(t('{n} if you own both elements', { n: pct(SIM.TUNE.react.own - 1) }), 'xp'),
+          pill(t('{n} if a friend brought the first one', { n: pct(SIM.TUNE.react.pair - 1) }), 'xp'),
+        ]),
     ) +
     card(
       t('All three elements'),
@@ -210,12 +213,18 @@ const world = () => {
       ]),
     ) +
     card(
-      t('Two teams'),
-      `<p>${t('Play online, and the host can split the match into Sun and Moon. Bots fill both.')}</p>` +
+      t('Teams'),
+      `<p>${t('In pairs, in fours or in two big teams, against bots or online. The last team standing wins.')}</p>` +
         facts([
           fact(`<i class="side ours"></i>`, t('Blue is your team'), t('Your spells never touch it, and fly through it. Blue arrows lead to your friends.')),
-          fact(`<i class="side"></i>`, t('Pink is the other one'), t('It wins or loses together, like yours.')),
+          fact(`<i class="side"></i>`, t('Pink is an enemy'), ''),
+          fact(ic('hp'), t('A friend fell'), t('Stand there to bring them back. No enemy may be near.'), [
+            time(`${SIM.TUNE.raise.time} s`),
+            pill(t('Back with {p}% health', { p: SIM.TUNE.raise.health * 100 })),
+            pill(t('+{n} s at each fall', { n: SIM.TUNE.raise.more })),
+          ]),
           fact(ic('eye'), t('You fell'), t('Watch your team. If it wins, you win too.')),
+          fact(ic('gem'), t('You share'), t('Friends within {n} m get half of your crystals, hearts and kills. You still get all of it.', { n: SIM.TUNE.share.near })),
           fact(trophyIcon('shrines'), t('Shrine'), t('Stand on it with your team only, and everyone on it gets the reward.')),
         ]),
     ) +

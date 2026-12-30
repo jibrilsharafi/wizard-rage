@@ -8,7 +8,9 @@ export const CHANGES = [
     version: '1.5.0',
     title: t('Now you have someone to blame.'),
     notes: [
-      ['friends', t('Two teams'), t('Online the host can split everyone into Sun and Moon. Friends together, or friends no more.')],
+      ['friends', t('Pairs, fours or two teams'), t('Against bots or online. Friends together, or friends no more.')],
+      ['hp', t('Get up, we are not done'), t('Stand by a fallen friend for three seconds and they are back. You may regret it.')],
+      ['gem', t('What is mine is half yours'), t('Friends share what they find, and a reaction made by two of you hits 60% harder.')],
       ['mage', t('Wizards and witches'), t('Be a man or a woman, with hair to win and to wear.')],
       ['skull', t('Leave in style'), t('Choose what stays where you fall: smoke, a gravestone, a garden gnome.')],
       ['pencil', t('Last words'), t('Everyone near you reads them. Trophies open the better ones.')],

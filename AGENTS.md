@@ -99,6 +99,8 @@ The same action always has the same words, icon and style.
 | XP | What fills the level bar | energy, experience |
 | health | What a mage loses when hit | HP, life |
 | lives | How many times a mage can fall in a round of a duel | health |
+| team | Mages who win together: a pair, a four or half of the map | squad, party |
+| friend | Another mage of your team, also a bot | ally, teammate |
 | Rage | The levels after Master on a map, Rage 1 and up | endless, prestige |
 | daily challenge | The match or duel of the day | quest, mission |
 | device | What the player holds | phone, except for "phone on its side" |

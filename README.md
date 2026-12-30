@@ -44,7 +44,11 @@ One on one, best of three. You both build a mage in secret, then see the other h
 
 ## Play online
 
-Tap **Play online** and create a private game for your friends, or a public one that anyone can join. Up to 16 people, everyone against everyone or in two teams, and bots fill the map.
+Tap **Play online** and create a private game for your friends, or a public one that anyone can join. Up to 16 people, and bots fill the map.
+
+## Teams
+
+Play alone, in pairs, in fours or in two big teams, against bots or online. Stand by a fallen friend to bring them back, share what you find, and set fire to somebody so that a friend can throw water on them. The last team standing wins.
 
 <div align="center">
 
