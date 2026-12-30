@@ -19,6 +19,7 @@
 - Why: not recorded for the tree. The three trees are side by side because one above the other was too long and not clear.
 - Instead of: One tall tree.
 - When: 25 Dec 2026 (aea134b, 8522fcb)
+- Note: Since version 1.6.0 the tree fills its side of the screen on a computer, because the names were too small to read.
 
 ### Fewer words, more numbers
 - Decided: The guide is made of cards, with small labels for damage, healing, time and XP, and visible Try buttons. One choice of level replaces the table of upgrades.

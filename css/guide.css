@@ -527,3 +527,22 @@
     margin: auto;
   }
 }
+/* A computer or a tablet: the tree fills its column, and is as large as the screen can show at once */
+@media (min-width: 700px) and (min-height: 521px) {
+  #all {
+    width: 100%;
+    margin-top: 0;
+  }
+}
+@media (min-width: 860px) and (min-height: 521px) {
+  #book .in {
+    max-width: 1180px;
+  }
+  #spells {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: clamp(20px, 3vw, 36px);
+  }
+  #all {
+    max-width: clamp(440px, calc(100dvh - 180px), 680px);
+  }
+}
