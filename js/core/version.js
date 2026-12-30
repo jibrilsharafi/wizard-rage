@@ -5,6 +5,18 @@ import { t } from './lang.js';
 
 export const CHANGES = [
   {
+    version: '1.6.0',
+    title: t('The best seats are for the dead.'),
+    notes: [
+      ['eye', t('Pick whom to watch'), t('A list by team, people first, with everyone\'s health. No more flipping through a hundred mages.')],
+      ['friends', t('Friend or not, at a glance'), t('While you watch, a label names the team. Once yours is out, blue is the team you follow.')],
+      ['cup', t('Fourteen new trophies'), t('They open robes, hats and last words, and close the ring at the top left.')],
+      ['cloud', t('The Typhoon has woken up'), t('It drags and hurts more, weak ultimates too. Every spell now hits the same in duels and matches.')],
+      ['bow', t('Your pet, one tap away'), t('Change it on the home screen, right under your first element.')],
+      ['W', t('Water that heals, always'), t('As second element it leaves a healing pool, as third a small patch of healing ice. Step in.')],
+    ],
+  },
+  {
     version: '1.5.0',
     title: t('Now you have someone to blame.'),
     notes: [
