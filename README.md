@@ -50,7 +50,7 @@ Tap **Play online** and create a private game for your friends, or a public one 
 
 Play alone, in pairs, in fours or in two big teams, against bots or online. Stand by a fallen friend to bring them back, share what you find, and set fire to somebody so that a friend can throw water on them. The last team standing wins.
 
-With two big teams who falls comes back after five seconds. After a minute and a half the last stand begins, and then only a friend can help.
+With two big teams who falls comes back after five seconds. After a minute and a half the last stand begins, and then only a friend can help. The history remembers who you met online, and who wins more.
 
 <div align="center">
 

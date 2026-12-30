@@ -46,7 +46,11 @@ export function cleanChat(v) {
   return line ? [whole(v[0], 0, 1e9), line] : null;
 }
 
+/** The number a device gives itself, see js/core/people.js. Nothing when it is not one. */
+export const cleanId = v => (typeof v === 'string' && /^[0-9a-f]{16}$/.test(v) ? v : '');
+
 const FROM_GUEST = {
+  me: cleanId,
   nm: v => cleanName(text(v)),
   el: cleanElement,
   cc: v => cleanCountry(text(v)),

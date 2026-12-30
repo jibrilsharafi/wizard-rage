@@ -64,6 +64,7 @@ export function events() {
       const k = w.mages[e.by];
       setDeath({
         at: w.t,
+        up: w.mages.filter(m => m.alive).map(m => m.id),
         by: e.by,
         k: k && k !== p ? { name: label(k), lvl: k.lvl, picks: k.picks, hp: Math.max(1, Math.ceil(k.hp)) } : null,
       });
@@ -83,6 +84,7 @@ export function events() {
     if (e.t === 'ult' && mineE) toast(t('{name}!', { name: t(SIM.ULT[e.k]) }));
     if (e.t === 'raise' && mineE) toast(t('{name} brought you back', { name: label(w.mages[e.by]) }), 2.5);
     if (e.t === 'raise' && p && e.by === p.id) toast(t('You brought {name} back', { name: label(w.mages[e.id]) }));
+    if (e.t === 'left' || e.t === 'back') w.mages[e.id].gone = e.t === 'left'; // see js/core/people.js
     if (e.t === 'left' && !mineE) toast(t('{name} disconnected. A bot plays for them now.', { name: label(w.mages[e.id]) }), 3);
     if (e.t === 'back' && !mineE) toast(t('{name} is back. The bot steps aside.', { name: label(w.mages[e.id]) }), 3);
     if (far) continue;
@@ -92,13 +94,13 @@ export function events() {
       burst(e.x, 1, e.z, 26, 0x8dffb0, 7, 0.28, 0.9, 1.2);
       if (p && [e.id, e.by].includes(p.id)) beep(420, 1260, 0.4, 'triangle', 0.09);
     }
-    if (e.t === 'share' && mineE) floats.push({ x: e.x, z: e.z, d: `+${e.d}`, l: 1.1, c: '#8dffb0' });
-    }
     if (e.t === 'return') {
       flash(e.x, 1.4, e.z, 7, 0xbfe6ff, 0.4);
       ringFx(e.x, e.z, 3, 0xbfe6ff, 0.6);
       burst(e.x, 1, e.z, 16, 0xbfe6ff, 6, 0.26, 0.8, 1.2);
       if (mineE) beep(420, 1260, 0.4, 'triangle', 0.09);
+    }
+    if (e.t === 'share' && mineE) floats.push({ x: e.x, z: e.z, d: `+${e.d}`, l: 1.1, c: '#8dffb0' });
     if (e.t === 'ult') {
       const c = HEX[e.k[1]];
       flash(e.x, 1.4, e.z, 15, c, 0.5);

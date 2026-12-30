@@ -5,6 +5,7 @@ import { beep } from '../core/audio.js';
 import { levelName, MAPS, SKILL, upIcon, upName } from '../core/content.js';
 import { $, face, ic, show } from '../core/dom.js';
 import { t } from '../core/lang.js';
+import { countPeople } from '../core/people.js';
 import { crowd, humansIn, ordinal } from '../core/place.js';
 import { deathLine, teamLine, winLine } from '../core/quips.js';
 import { mastered, recordSpell, SPELLS } from '../core/mastery.js';
@@ -32,6 +33,7 @@ function addRun(p, T, by) {
   const note = keepRun(w, p, T, by, !!net);
   settleDaily(w, p, T);
   p.got = settle(w, p);
+  countPeople(w, p, death?.up);
   drawTrophyButton();
   return note;
 }

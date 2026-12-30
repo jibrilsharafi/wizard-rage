@@ -1,4 +1,4 @@
-// The trophy page, shared with the match history, and the lines that tell what you have just won.
+// The trophy page, and the lines that tell what you have just won.
 import { BEARD_COLORS, BEARDS, GRAVES, HAIRS, HATS, PETS, ROBES, WORDS } from '../core/content.js';
 import { $, ic, show } from '../core/dom.js';
 import { t } from '../core/lang.js';
@@ -9,7 +9,6 @@ import { trophyIcon } from '../core/trophy-icons.js';
 import { mastered, mastery, SPELLS } from '../core/mastery.js';
 import { award, reached, share, TROPHIES, won } from '../core/trophies.js';
 import { prizes } from '../core/unlocks.js';
-import { history } from './history.js';
 import { tree } from './tree.js';
 
 const TIERS = { bronze: t('Bronze'), silver: t('Silver'), gold: t('Gold') };
@@ -85,12 +84,12 @@ export function drawTrophyButton() {
   $('toRuns').classList.toggle('fresh', fresh > 0);
   $('toRuns').style.setProperty('--p', `${p}%`);
   $('toRuns').querySelector('span').textContent = `${p}%`;
-  $('toRuns').setAttribute('aria-label', fresh > 0 ? t('Trophies and matches, {p}% of the trophies won, {n} new', { p, n: fresh }) : t('Trophies and matches, {p}% of the trophies won', { p }));
+  $('toRuns').setAttribute('aria-label', fresh > 0 ? t('Trophies, {p}% won, {n} new', { p, n: fresh }) : t('Trophies, {p}% won', { p }));
 }
 
 function draw(tab) {
   for (const b of $('runTabs').children) b.setAttribute('aria-pressed', b.dataset.tab === tab);
-  $('runsBody').innerHTML = { trophies, spells, matches: history }[tab]();
+  $('runsBody').innerHTML = { trophies, spells }[tab]();
   $('runs').scrollTop = 0;
 }
 

@@ -49,6 +49,7 @@ import { standStep } from './ui/stand.js';
 import { askPick, initPicks, setShown } from './ui/picks.js';
 import { backOnFeet, finishMatch, initResults, showDeath, teamOver, waitForFriends } from './ui/results.js';
 import { initProfile } from './ui/profile.js';
+import { initHistory } from './ui/history.js';
 import { initTrophies } from './ui/trophies.js';
 import { coach, initTutorial } from './ui/tutorial.js';
 import { drawWatch } from './ui/watch.js';
@@ -93,8 +94,8 @@ function frame(ms) {
     if (w.teams && mode === 'match') {
       if (p.fell && p.alive && !w.over) backOnFeet();
       p.fell = !p.alive;
-    }
       standStep();
+    }
     if (w.teams && (w.over || p.place)) teamOver(dt);
     else if (mode === 'match' && !w.duel && (!p.alive || w.over) && !ended && (w.teams || p.place) && !(p.back > 0)) {
       setWait(wait + dt);
@@ -198,6 +199,7 @@ initPicks();
 initResults();
 initGuide();
 initTrophies();
+initHistory();
 initLobby();
 initDuel();
 initTutorial();

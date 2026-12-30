@@ -28,7 +28,7 @@
   background: var(--ink);
   color: #14110c;
 }
-:is(#wiki, #runsBody) h3 {
+:is(#wiki, #runsBody, #historyBody) h3 {
   font-size: 21px;
   font-weight: 800;
   margin: 20px 0 6px;
@@ -36,12 +36,12 @@
   gap: 8px;
   align-items: center;
 }
-:is(#wiki, #runsBody) p {
+:is(#wiki, #runsBody, #historyBody) p {
   margin: 0 0 8px;
   font-size: 17px;
   line-height: 1.4;
 }
-:is(#wiki, #runsBody) dl {
+:is(#wiki, #runsBody, #historyBody) dl {
   margin: 0;
   display: grid;
   grid-template-columns: auto 1fr;
@@ -49,35 +49,35 @@
   font-size: 16px;
   line-height: 1.35;
 }
-:is(#wiki, #runsBody) dt {
+:is(#wiki, #runsBody, #historyBody) dt {
   font-weight: 700;
   padding: 7px 0;
   border-top: 1px solid var(--line);
 }
-:is(#wiki, #runsBody) dd {
+:is(#wiki, #runsBody, #historyBody) dd {
   margin: 0;
   padding: 7px 0;
   border-top: 1px solid var(--line);
 }
-:is(#wiki, #runsBody) .scroll {
+:is(#wiki, #runsBody, #historyBody) .scroll {
   overflow-x: auto;
   touch-action: pan-x pan-y;
 }
-:is(#wiki, #runsBody) table {
+:is(#wiki, #runsBody, #historyBody) table {
   border-collapse: collapse;
   font-size: 15px;
   width: 100%;
   font-variant-numeric: tabular-nums;
 }
-:is(#wiki, #runsBody) th,
-:is(#wiki, #runsBody) td {
+:is(#wiki, #runsBody, #historyBody) th,
+:is(#wiki, #runsBody, #historyBody) td {
   text-align: right;
   padding: 7px 6px;
   border-top: 1px solid var(--line);
   white-space: nowrap;
 }
-:is(#wiki, #runsBody) th:first-child,
-:is(#wiki, #runsBody) td:first-child {
+:is(#wiki, #runsBody, #historyBody) th:first-child,
+:is(#wiki, #runsBody, #historyBody) td:first-child {
   text-align: left;
   font-weight: 700;
 }

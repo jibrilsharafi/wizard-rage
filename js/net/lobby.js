@@ -3,6 +3,7 @@ import * as SIM from '../sim/index.js';
 import { EL, MAPS, PETS, SKILL, SPLIT } from '../core/content.js';
 import { country } from '../core/country.js';
 import { label } from '../core/label.js';
+import { myId } from '../core/people.js';
 import { $, face, ic, show } from '../core/dom.js';
 import { t } from '../core/lang.js';
 import { customSkill, ownChosen, selectedMap, selectedSkill } from '../core/progress.js';
@@ -175,7 +176,7 @@ async function enter(joining, anyone = false, duel = false) {
     keepAwake(true);
     if (!duel) lobMsg('');
     if (anyone && !duel) rm.card = () => net && card();
-    rm.presence({ r: host ? 'h' : 'c', nm, el: 'F', cc: country(), pet: myPet(), self: packSelf(myLook()), team: -1 });
+    rm.presence({ r: host ? 'h' : 'c', nm, el: 'F', cc: country(), pet: myPet(), self: packSelf(myLook()), team: -1, me: myId() });
     if (duel && host) hostWait(code, anyone);
     else pickArena();
     rm.onPeers(onPeers, () => dropNet(t('The connection to the host ended.')));

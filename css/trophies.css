@@ -1,5 +1,5 @@
-/* Trophies, in the same page as the match history */
-#runTabs {
+/* Trophies, and the history in a page of its own */
+:is(#runTabs, #historyTabs) {
   margin-bottom: 16px;
 }
 /* A ring that closes with the trophies, and how much of it is done */
@@ -237,12 +237,63 @@
 .match .tiles b {
   font-size: 22px;
 }
-#runsBody .match dl {
+#historyBody .match dl {
   margin: 8px 0 4px;
 }
-#runsBody .match dl > :is(dt, dd):nth-of-type(1) {
+#historyBody .match dl > :is(dt, dd):nth-of-type(1) {
   border-top: 0;
 }
 .match .inside > .pills:first-child {
   margin: 0 0 10px;
+}
+
+/* The people you met online */
+.people {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.person {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--sky);
+}
+.person div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+}
+.person div b {
+  font-size: 19px;
+}
+.person small {
+  color: var(--dim);
+  font-size: 14px;
+}
+.person strong {
+  font-size: 23px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.person.ahead strong {
+  color: var(--gold);
+}
+#historyBody .person p {
+  grid-column: 1 / 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin: 0;
+  color: var(--dim);
+  font-size: 16px;
+}
+.person p b {
+  color: var(--ink);
 }

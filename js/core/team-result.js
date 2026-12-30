@@ -1,5 +1,6 @@
 // When a team match counts for you. The team decides it, so it can end long after you fell, on any screen, or after you left.
 import { t } from './lang.js';
+import { countPeople } from './people.js';
 import { ordinal } from './place.js';
 import { keepRun } from './runs.js';
 import { save } from './save.js';
@@ -23,5 +24,6 @@ export function settleTeam(w, p, { T, by = '', gone = false, online = true }) {
   p.place ||= Math.max(2, teamsLeft(w));
   p.note = keepRun(w, p, T, p.place === 1 ? '' : by, online);
   p.got = settle(w, p);
+  countPeople(w, p);
   return true;
 }

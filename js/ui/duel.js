@@ -2,15 +2,17 @@
 // Online the device that created the game decides everything, the other one follows what it says.
 import { beep } from '../core/audio.js';
 import { EL, SKILL, STEP } from '../core/content.js';
+import { cleanCountry } from '../core/country.js';
 import { dice, resultOf } from '../core/daily.js';
 import { $, esc, face, ic, show } from '../core/dom.js';
 import { t } from '../core/lang.js';
+import { countDuel, person } from '../core/people.js';
 import { save, store } from '../core/save.js';
 import { moodOfDuel, opening, signs } from '../core/share.js';
 import { floats, fresh, me, net, seed, setEnded, setMeId, setMode, setSeed, setWait, setWorld, w } from '../core/state.js';
 import { settleDuel } from '../core/tally.js';
 import { ultIcon } from '../core/ult-icons.js';
-import { cleanDuel } from '../net/clean.js';
+import { cleanDuel, cleanId } from '../net/clean.js';
 import { cleanName } from '../net/codec.js';
 import { invitation, leaveNet, stopEntering } from '../net/lobby.js';
 import { hostDuel } from '../net/match.js';
@@ -68,14 +70,26 @@ const start = (about, side) => ({
   after: 0,
   drawn: '',
   got: [], // the trophies this duel gave
+  who: null, // the other person, { who, name, country }: kept here because the result can come after they left
   ...about,
 });
 const foeName = () => (D.online ? cleanName(foe()?.presence.nm ?? D.name) : D.name);
 const foe = () => seen().find(p => !p.sameTab && p.presence.r === (net.host ? 'c' : 'h'));
 
+/** Remembers who is on the other side. */
+function meet() {
+  const q = foe()?.presence;
+  if (q) D.who = { who: cleanId(q.me), name: cleanName(q.nm), country: cleanCountry(q.cc) };
+}
+/** All the duels between you two, once there is more than this one. */
+function before() {
+  const [mine, theirs] = person(D.online && D.who?.who)?.duels || [0, 0];
+  return mine + theirs > 1 ? `<p class="say">${t('All your duels: you {mine}, {name} {theirs}', { mine, theirs, name: esc(foeName()) })}</p>` : '';
+}
+
 /* ---- rounds, on the device that decides ---- */
 function newDuel() {
-  Object.assign(D, start({}, D.side), { id: 1 + ((Math.random() * 8e8) | 0), online: D.online, name: D.name, face: D.face, skill: D.skill, code: D.code, open: D.open, day: D.day });
+  Object.assign(D, start({}, D.side), { id: 1 + ((Math.random() * 8e8) | 0), online: D.online, name: D.name, who: D.who, face: D.face, skill: D.skill, code: D.code, open: D.open, day: D.day });
   if (!D.online) D.deal = SIM.dealBot(D.skill, D.day ? dice(D.day.seed) : undefined);
   nextRound();
 }
@@ -161,6 +175,7 @@ function record(won) {
   settleDay(won);
   D.got = settleDuel({ won, skill: D.online ? -1 : D.skill, lost: D.wins[1 - D.side] });
   drawTrophyButton();
+  if (D.online) countDuel(D.who || {}, won);
   save.runs = [
     {
       at: Date.now(), pl: won ? 1 : 2, of: 2, hu: D.online ? 2 : 1, k: D.wins[D.side], dd: Math.round(D.dealt), t: Math.round(D.time),
@@ -194,7 +209,7 @@ export function followDuel(value) {
   if (!D) D = start({ online: true, name: foe() ? cleanName(foe().presence.nm) : '' }, 1);
   const old = D.phase,
     fresher = du.id !== D.id || du.round !== D.round;
-  if (du.id !== D.id) D = { ...start({ online: true, name: D.name }, 1), id: du.id };
+  if (du.id !== D.id) D = { ...start({ online: true, name: D.name, who: D.who }, 1), id: du.id };
   const scored = du.wins[0] + du.wins[1] > D.log.length;
   if (scored && D.hands[0]) logRound(du.wins[1] > D.wins[1] ? 1 : 0, D.hands);
   else if (du.tie && du.phase === 'show') D.note = t('You both fell. Same spells, once more.');
@@ -289,6 +304,7 @@ function listen(dt) {
 export function duelStep(dt) {
   if (!D) return;
   D.left -= dt;
+  if (D.online) meet();
   if (D.phase === 'pick' && D.left <= 0 && !locked()) lockIn();
   if (boss() && D.online && net) listen(dt);
   if (boss() && D.phase === 'pick') {
@@ -365,7 +381,7 @@ function ending() {
     me1 = D.again[D.side],
     them = D.again[1 - D.side];
   return `<h2 class="result">${t(won ? 'You won the duel!' : 'You lost the duel')}</h2>${scoreboard()}
-${D.why === 'left' ? `<p class="say">${t('{name} left the duel', { name: esc(foeName()) })}</p>` : ''}
+${D.why === 'left' ? `<p class="say">${t('{name} left the duel', { name: esc(foeName()) })}</p>` : ''}${before()}
 <ol class="rounds">${D.log.map(r => `<li class="${r.winner === D.side ? 'won' : ''}">${icons(r.hands[D.side])}<span>${spellOf(r.hands[D.side])}</span>${ic(r.winner === D.side ? 'check' : 'skull')}<span>${spellOf(r.hands[1 - D.side])}</span>${icons(r.hands[1 - D.side])}</li>`).join('')}</ol>
 ${trophyLines(D.got)}<p class="note">${Math.round(D.dealt)} ${t('damage')}, ${mmss(D.time)}</p>
 ${alone ? '' : me1 ? `<p class="coming">${t('Waiting for {name}', { name: esc(foeName()) })}<i>.</i><i>.</i><i>.</i></p>` : `${them ? `<p class="say">${t('{name} wants a rematch', { name: esc(foeName()) })}</p>` : ''}${button('duelAgain', 'start', D.day ? t('Play again') : t('Rematch'), 'big')}`}

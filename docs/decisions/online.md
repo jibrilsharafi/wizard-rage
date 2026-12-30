@@ -251,6 +251,13 @@
 - Why: Without a server a friend can be seen only while they have the game open, nobody can be told that you are waiting, and the list goes away with the data of the browser. A link in a chat does it better.
 - When: 26 Dec 2026
 
+### You see who you met, and how it went
+- Decided: Each device makes a random number for itself the first time it goes online, and sends it to who plays with it. The device keeps the last 100 people by that number: name, day of the last match, duels, matches and matches in the same team. In a duel the point goes to the winner, in a match to who lasts longer, or to the team that wins. A match where the other person left counts nothing. It is in the tab People of the History, and the end of a duel says how all the duels between you two went.
+- Why: Friends play many times and want to know who wins. The name changes and two people can have the same, a number does not.
+- Instead of: The name alone. An account, which needs a server. Inviting somebody from the list: without a server nobody can be told, see "No list of friends".
+- When: 30 Dec 2026, version 1.7.0
+- Note: Reset game, another browser or another device is a new person. The number proves nothing: a changed program could send the one of somebody else, and only spoil the list on your device. It says nothing about who you are, but who plays with you can recognize you under a new name. There are no trophies for it, because they are won alone.
+
 ### A picture for the link
 - Decided: A link to the game shows a picture and two lines in chats and on social networks. The picture is `img/share.jpg`, published next to the page.
 - Why: A bare link looks like nothing, and this is how most people meet the game.

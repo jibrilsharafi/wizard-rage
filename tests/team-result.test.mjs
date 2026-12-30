@@ -6,7 +6,7 @@ import { shareText } from '../js/core/share.js';
 import { settleTeam, teamTitle } from '../js/core/team-result.js';
 import { tally, won } from '../js/core/trophies.js';
 import * as SIM from '../js/sim/index.js';
-import { history } from '../js/ui/history.js';
+import { matches as history } from '../js/ui/history.js';
 
 beforeEach(() => {
   for (const k of Object.keys(save)) delete save[k];

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanInput, fromGuest } from '../js/net/clean.js';
+import { cleanId, cleanInput, fromGuest } from '../js/net/clean.js';
 import { queueEvents, hostInputs } from '../js/net/host.js';
 import { setNet, setWorld } from '../js/core/state.js';
 import * as SIM from '../js/sim/index.js';
@@ -11,6 +11,12 @@ test('strange values from a guest become harmless', () => {
   assert.ok(fromGuest({ nm: 'a'.repeat(1e6) }).nm.length <= 12);
   assert.deepEqual(fromGuest(null), {});
   assert.equal(cleanInput('hello'), null);
+});
+
+test('the number of a device is sixteen signs or nothing', () => {
+  assert.equal(cleanId('00aa11bb22cc33dd'), '00aa11bb22cc33dd');
+  for (const bad of ['', '00AA11BB22CC33DD', '<b>11bb22cc33dd', ['00aa11bb22cc33dd'], 7, null, '00aa11bb22cc33dd\n']) assert.equal(cleanId(bad), '');
+  assert.deepEqual(fromGuest({ me: '__proto__' }), { me: '' });
 });
 
 test('a guest cannot stop the match of the host', () => {

@@ -82,6 +82,7 @@
 <symbol id="cloud" viewBox="0 0 24 24"><path d="M7 2a6 6 0 0 1 9.500 1.500A5 5 0 1 1 18 13.500H6A5 5 0 0 1 4.500 4 6 6 0 0 1 7 2zM11 14.500h5L13.500 18H17l-7 6 2-4.500H8.500z"/></symbol>
 <symbol id="day" viewBox="0 0 24 24"><path d="M5 1h3v3h8V1h3v3h3v19H2V4h3zM5 10v10h14V10zM8 12.500h4v4H8z" fill-rule="evenodd"/></symbol>
 <symbol id="glass" viewBox="0 0 24 24"><path d="M4 1h16v3h-1.500c0 4-2 6-4.500 8 2.500 2 4.500 4 4.500 8H20v3H4v-3h1.500c0-4 2-6 4.500-8-2.500-2-4.500-4-4.500-8H4zM8.800 5.500h6.400C14.500 7.500 13.500 8.600 12 9.700 10.500 8.600 9.500 7.500 8.800 5.500z" fill-rule="evenodd"/></symbol>
+<symbol id="past" viewBox="0 0 24 24"><path d="M12 1a11 11 0 1 1 0 22 11 11 0 0 1 0-22zm0 3.200a7.800 7.800 0 1 0 0 15.600 7.800 7.800 0 0 0 0-15.600zM10.500 6.500h3v4.700l3.600 2.500-1.700 2.500-4.900-3.400z" fill-rule="evenodd"/></symbol>
 <symbol id="gem" viewBox="0 0 24 24"><path d="M12 1l7 8-7 14L5 9zM12 5.500L8.500 9.500h7z" fill-rule="evenodd"/></symbol>
 <symbol id="sun" viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zM10.500 1h3v4h-3zM10.500 19h3v4h-3zM1 10.500h4v3H1zM19 10.500h4v3h-4zM5.300 3.200l2.800 2.800L6 8.100 3.200 5.300zM18.700 3.200l2.100 2.100L18 8.100 15.900 6zM6 15.900L8.100 18l-2.800 2.800-2.100-2.100zM18 15.900l2.800 2.800-2.100 2.100-2.800-2.800z"/></symbol>
 <symbol id="moon" viewBox="0 0 24 24"><path d="M10 1.500a9 9 0 0 0 12.500 12.500A11 11 0 1 1 10 1.500z"/></symbol>
@@ -90,7 +91,7 @@
 <canvas id="gl"></canvas><div id="cover" aria-hidden="true"></div><canvas id="fx"></canvas>
 
 <section id="home" class="screen">
-<nav class="corner" aria-label="Your mage and settings"><button id="toRuns" aria-label="Trophies and matches"><svg class="i" aria-hidden="true"><use href="#cup"/></svg><span></span></button><button id="toAccount"><svg class="i" aria-hidden="true"><use href="#mage"/></svg>Mage</button><button id="toSettings" aria-label="Settings"><svg class="i" aria-hidden="true"><use href="#cog"/></svg></button><button id="mute"></button><button id="full" hidden></button></nav>
+<nav class="corner" aria-label="Your mage and settings"><button id="toRuns" aria-label="Trophies"><svg class="i" aria-hidden="true"><use href="#cup"/></svg><span></span></button><button id="toHistory" aria-label="History"><svg class="i" aria-hidden="true"><use href="#past"/></svg></button><button id="toAccount" aria-label="Mage"><svg class="i" aria-hidden="true"><use href="#mage"/></svg><span>Mage</span></button><button id="toSettings" aria-label="Settings"><svg class="i" aria-hidden="true"><use href="#cog"/></svg></button><button id="mute"></button><button id="full" hidden></button></nav>
 <header><h1>Wizard <button id="rage" type="button">Rage</button></h1><p id="tag"></p><div class="choose"><div class="segments modes" role="group" aria-label="What to play"></div><div class="segments split" data-for="battle" role="group" aria-label="Teams"></div></div><p id="rageStatus" role="status" hidden></p><button class="plain" id="news" hidden></button></header>
 <div class="low"><div class="carousel" data-for="battle"></div><ul class="rules" data-for="duel"></ul><div id="daily" data-for="daily"></div><div class="skill" role="group" aria-label="Difficulty"></div><p class="hint"></p>
 <div class="trio" id="first" data-for="battle" role="group" aria-label="Play solo, choose your first element"></div><div class="segments" id="pets" data-for="battle" role="group" aria-label="Your pet"></div><button class="big" data-for="duel" data-icon="start" id="duelBot">Duel a bot</button>
@@ -120,7 +121,7 @@
 <div class="languages" id="languages" role="group" aria-labelledby="languageL"></div>
 <h3>Saved data</h3>
 <button class="plain wide" data-icon="bin" id="reset">Reset game</button>
-<div id="resetAsk" hidden><p class="note" id="resetNote">This deletes your progress, trophies, match history, mage, arena and settings on this device. It cannot be undone.</p>
+<div id="resetAsk" hidden><p class="note" id="resetNote">This deletes your progress, trophies, history, mage, arena and settings on this device. It cannot be undone.</p>
 <div class="reset-choice"><button class="plain" id="resetNo">Cancel</button><button class="plain" data-icon="bin" id="resetYes">Delete everything</button></div></div>
 <h3>About</h3>
 <p class="note"><span id="version"></span>Made by Jibril Sharafi. Open source, under the MIT license.</p>
@@ -147,8 +148,14 @@
 
 <section id="runs" class="screen page" hidden><div class="in">
 <header><h2>Trophies</h2><button class="plain" data-icon="house" data-home>Home</button></header>
-<div class="segments" id="runTabs" role="group" aria-label="What to show"><button data-tab="trophies">Trophies</button><button data-tab="spells">Spells</button><button data-tab="matches">Matches</button></div>
+<div class="segments" id="runTabs" role="group" aria-label="What to show"><button data-tab="trophies">Trophies</button><button data-tab="spells">Spells</button></div>
 <div id="runsBody" class="wiki"></div>
+</div></section>
+
+<section id="history" class="screen page" hidden><div class="in">
+<header><h2>History</h2><button class="plain" data-icon="house" data-home>Home</button></header>
+<div class="segments" id="historyTabs" role="group" aria-label="What to show"><button data-tab="matches">Matches</button><button data-tab="people">People</button></div>
+<div id="historyBody" class="wiki"></div>
 </div></section>
 
 <section id="ladder" class="screen page" hidden><div class="in">

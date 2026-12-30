@@ -37,10 +37,21 @@
 .corner #mute {
   margin-left: auto;
 }
-/* Five buttons in one row where there is little room */
+/* Six buttons in one row where there is little room */
 @media (max-width: 400px), (max-height: 520px) and (orientation: landscape) {
   .corner {
     gap: 6px;
+  }
+}
+/* Then the hat alone says Mage */
+@media (max-width: 389px), (max-width: 880px) and (max-height: 520px) and (orientation: landscape) {
+  .corner #toAccount {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  #toAccount span {
+    display: none;
   }
 }
 #home header {
@@ -311,9 +322,6 @@
   .corner {
     flex-wrap: wrap;
     gap: 6px;
-  }
-  .corner #toAccount {
-    padding: 0 12px 0 10px;
   }
   .corner #mute {
     margin-left: 0;

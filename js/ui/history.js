@@ -1,8 +1,10 @@
-// The list of finished matches: one line each, and the rest when you open it.
+// The history page. Matches: one line each, and the rest when you open it. People: how it went with everybody you met online.
 import * as SIM from '../sim/index.js';
 import { levelName, MAPS, SPLIT, upIcon, upName } from '../core/content.js';
-import { esc, ic } from '../core/dom.js';
+import { flag } from '../core/country.js';
+import { $, esc, ic, show } from '../core/dom.js';
 import { t } from '../core/lang.js';
+import { people } from '../core/people.js';
 import { crowd, locale, number, ordinal } from '../core/place.js';
 import { placed } from '../core/runs.js';
 import { save } from '../core/save.js';
@@ -55,13 +57,13 @@ function match(q) {
   }</div></details>`;
 }
 
-export function history() {
+export function matches() {
   const runs = save.runs;
   if (!runs.length) return `<p>${t('No matches yet. Every match you finish shows up here, saved on this device only.')}</p>`;
   const c = tally(),
-    matches = runs.filter(placed),
-    best = key => Math.max(0, ...matches.map(q => q[key])),
-    played = Math.max(c.matches, matches.length);
+    alone = runs.filter(placed),
+    best = key => Math.max(0, ...alone.map(q => q[key])),
+    played = Math.max(c.matches, alone.length);
   let day = '';
   return (
     tiles([
@@ -86,4 +88,44 @@ export function history() {
       })
       .join('')
   );
+}
+
+const score = ([a, b]) => `${number(a)} : ${number(b)}`;
+const sum = (...pairs) => pairs.reduce((all, q) => [all[0] + q[0], all[1] + q[1]], [0, 0]);
+
+/** One person: all the times you were against each other, then what they were made of. */
+function met({ name, cc, at, duels, matches, team }) {
+  const [mine, theirs] = sum(duels, matches),
+    parts = [
+      [t('Times met'), number(sum(duels, matches, team).reduce((a, b) => a + b))],
+      duels[0] + duels[1] > 0 && [t('Duels'), score(duels)],
+      matches[0] + matches[1] > 0 && [t('Matches'), score(matches)],
+      team[0] + team[1] > 0 && [t('Same team'), t('{won} of {all} won', { won: team[0], all: team[0] + team[1] })],
+    ].filter(Boolean);
+  return `<li class="person${mine > theirs ? ' ahead' : ''}"><div><b>${esc(name)} ${flag(cc)}</b><small>${dayName(at)}</small></div>${
+    mine + theirs ? `<strong aria-label="${t('You {mine}, {name} {theirs}', { mine, theirs, name: esc(name) })}">${score([mine, theirs])}</strong>` : ''
+  }<p>${parts.map(([k, v]) => `<span>${k} <b>${v}</b></span>`).join('')}</p></li>`;
+}
+
+export function everyone() {
+  const list = people();
+  if (!list.length) return `<p>${t('Nobody yet. Play online, and everybody you meet shows up here with your score against them.')}</p>`;
+  return `<p class="note">${t('Your points first, then theirs. In a duel the point goes to the winner, in a match to who lasts longer. A new name changes nothing, a new device is a new person.')}</p><ul class="people">${list.map(met).join('')}</ul>`;
+}
+
+function draw(tab) {
+  for (const b of $('historyTabs').children) b.setAttribute('aria-pressed', b.dataset.tab === tab);
+  $('historyBody').innerHTML = { matches, people: everyone }[tab]();
+  $('history').scrollTop = 0;
+}
+
+export function initHistory() {
+  $('historyTabs').onclick = e => {
+    const b = e.target.closest('button');
+    if (b) draw(b.dataset.tab);
+  };
+  $('toHistory').onclick = () => {
+    show('history');
+    draw('matches');
+  };
 }
