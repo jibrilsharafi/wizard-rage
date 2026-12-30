@@ -196,7 +196,10 @@ export function step(w, inputs, dt) {
       if (m.lv > 0.4) {
         m.lv = 0;
         hurt(w, m, 12, m.by, 1);
-        if (m.alive && !safe(m)) m.burn = Math.max(m.burn, 1.2);
+        if (m.alive && !safe(m)) {
+          if (w.teams && m.burn <= 0) m.lit = -1; // no friend lit this fire
+          m.burn = Math.max(m.burn, 1.2);
+        }
       }
     }
     if (m.burn > 0) {

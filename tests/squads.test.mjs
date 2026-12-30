@@ -175,6 +175,23 @@ test('hearts, crystals and kills pay a part to the friends who are close', () =>
   assert.deepEqual([me.hp, near.hp, far.hp, enemy.hp], [180, 140, 100, 100]);
   assert.deepEqual([me.xp, near.xp, far.xp, enemy.xp], [1, 0.5, 0, 0]);
   assert.deepEqual(ev.filter(e => e.t === 'share').map(e => [e.id, e.d]), [[near.id, 40]]);
+test('fire from lava is nobody\'s, also when a friend had burned the same enemy before', () => {
+  const w = scene([[0, -20, 0], [0, -20, 8], [1, 0, 0]]),
+    [me, friend, enemy] = w.mages;
+  Object.assign(enemy, { hp: 900, max: 900 });
+  status(w, enemy, 'F', friend.id);
+  run(w, 3);
+  assert.ok(enemy.burn <= 0);
+  w.areas = [{ t: 'lava', x: 0, z: 0, r: 6 }];
+  run(w, 0.6);
+  assert.ok(enemy.burn > 0);
+  w.ev = [];
+  status(w, enemy, 'W', me.id);
+  const steam = w.ev.find(e => e.t === 'steam');
+  assert.ok(steam);
+  assert.equal(steam.d, undefined);
+});
+
   w.gems = [];
   const had = near.xp;
   SIM.fall(w, enemy, me.id);

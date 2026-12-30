@@ -156,12 +156,13 @@ export function status(w, m, el, own, wild) {
   if (el === 'F') {
     m.burn = 2.6;
     m.by = own;
+    if (w.teams) m.lit = own;
     if (wild) m.wild = 2.6;
   }
   if (el === 'W') {
     if (m.burn > 0) {
       m.burn = m.wild = 0;
-      const { harder, told } = react(w, own, m.by, 'F', 'W');
+      const { harder, told } = react(w, own, m.lit, 'F', 'W');
       w.ev.push({ t: 'steam', x: m.x, z: m.z, id: m.id, by: own, ...told });
       w.zones.push({
         t: 's',
@@ -192,7 +193,7 @@ export function status(w, m, el, own, wild) {
     } // rock on ice: shatter
     else if (m.burn > 0) {
       m.burn = m.wild = 0;
-      const { harder, told } = react(w, own, m.by, 'F', 'E');
+      const { harder, told } = react(w, own, m.lit, 'F', 'E');
       w.ev.push({ t: 'magma', x: m.x, z: m.z, id: m.id, by: own, ...told }); // rock on fire: the ground melts
       w.zones.push(
         {
