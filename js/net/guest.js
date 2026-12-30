@@ -109,6 +109,8 @@ export function readSnap(s) {
       dealt: de,
       offer: of.length ? of : null,
     });
+    // My place tells who won even when the storm has got the winners since
+    if (w.teams && w.over) w.won ??= pl === 1 ? m.team : SIM.winningTeam(w);
     if (net.pend && net.pend[0] !== k) net.pend = null;
     // Compare with where this phone thought it was when it sent that input, and ease the difference in.
     const h = net.hist.find(q => q.n % 8000 === ack);

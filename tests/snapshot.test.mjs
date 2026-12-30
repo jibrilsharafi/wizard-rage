@@ -236,3 +236,102 @@ test('the host waits for the guests still in the match', async () => {
     setNet({ host: true, gid: 5, ids: ['host', 'g1', 'g2'], gone: { [i]: 200 } });
   }
 });
+
+const online = (rocks, more = {}) => ({ host: true, ids: ['host', 'g1', 'g2'], ack: {}, gone: {}, lines: [], look: {}, eyes: {}, said: {}, saidAt: {}, sq: 0, rocks: [...rocks], ...more });
+const listening = guest => ({ rocks: [...guest.rocks], hist: [], lastSq: -1, lastEv: 7999, pend: null });
+const receive = (guest, net, id, s) => {
+  setWorld(guest);
+  setNet(net);
+  setMeId(id);
+  readSnap(s);
+};
+
+test('two teams: host and guest have the same sides, rocks and winner', () => {
+  for (const [winner, id] of [[0, 1], [1, 2], [0, 2], [-1, 1]]) {
+    const start = { seed: 6, map: 3, humans: ['F', 'W', 'E'], teams: [0, 0, 1] },
+      host = SIM.create(start),
+      guest = SIM.create(start),
+      hostNet = online(host.rocks),
+      guestNet = listening(guest);
+    const read = () => {
+      setWorld(host);
+      setNet(hostNet);
+      hostNet.sq++;
+      receive(guest, guestNet, id, snap(id));
+    };
+    assert.deepEqual(guest.mages.map(m => [m.team, m.x, m.z]), host.mages.map(m => [m.team, m.x, m.z]));
+    host.mages.forEach(m => (m.bot = true));
+    for (let i = 0; i < 300; i++) {
+      SIM.step(host, {}, 1 / 60);
+      host.ev.length = 0;
+      if (i % 3 === 0) read();
+    }
+    read();
+    assert.deepEqual(guest.rocks.map(o => o.id), host.rocks.map(o => o.id));
+    assert.equal(SIM.winningTeam(guest), undefined);
+    for (const m of host.mages) if (m.alive && m.team !== winner) SIM.fall(host, m, -1);
+    SIM.step(host, {}, 1 / 60);
+    // The storm gets the winners too, and the first snapshot after the end was lost
+    for (const m of host.mages) if (m.alive) SIM.fall(host, m, -1);
+    read();
+    assert.ok(guest.over);
+    assert.equal(guest.mages[id].place, winner === host.mages[id].team ? 1 : 2);
+    if (winner === host.mages[id].team) assert.equal(SIM.winningTeam(guest), winner);
+    assert.equal(SIM.winningTeam(host), winner);
+  }
+});
+
+test('a fallen guest never gets what is around an enemy, whatever they ask for', () => {
+  const start = { seed: 3, map: 0, humans: ['F', 'W', 'E'], teams: [0, 0, 1] },
+    host = SIM.create(start),
+    [friend, me, enemy] = host.mages;
+  for (const m of host.mages.slice(3)) Object.assign(m, { x: 0, z: m.team ? 60 : -60 });
+  Object.assign(friend, { x: -60, z: 0 });
+  Object.assign(enemy, { x: 60, z: 0 });
+  me.alive = false;
+  host.gems = [{ x: -60, z: 2 }, { x: 61, z: 2 }, { x: 1, z: 61 }];
+  const ask = look => {
+    host.ev = [{ t: 'cast', id: 2, a: 0, x: 60, z: 0 }];
+    setWorld(host);
+    setNet(online(host.rocks, { look: { 1: look }, eyes: { 1: look }, sq: 1 }));
+    queueEvents();
+    const guest = SIM.create(start);
+    receive(guest, listening(guest), 1, snap(1));
+    return guest;
+  };
+  const theirs = host.mages.findIndex((m, i) => i > 2 && m.team === 1);
+  for (const look of [2, theirs, -1, 999]) {
+    const guest = ask(look);
+    assert.deepEqual(guest.gems.map(g => Math.round(g.x)), [-60], `asked for ${look}`);
+    assert.equal(guest.ev.length, 0);
+    assert.ok(!guest.mages[2].told);
+  }
+  // With no friend left it is a bot of the team
+  friend.alive = false;
+  assert.deepEqual(ask(2).gems, []);
+  setWorld(host);
+  setNet(online(host.rocks, { look: { 1: 2 } }));
+  say(1, 3);
+  assert.deepEqual([host.ev.at(-1).t, host.mages[host.ev.at(-1).id].team], ['say', 0], 'and the emoji goes there too');
+});
+
+test('the arrow to a friend far away in a crowd is right, because everyone travels often enough', () => {
+  const start = { seed: 5, map: 0, humans: ['F', 'W'], teams: [0, 0] },
+    host = SIM.create(start),
+    guest = SIM.create(start),
+    [friend, me] = host.mages,
+    hostNet = online(host.rocks),
+    guestNet = listening(guest);
+  Object.assign(me, { x: -60, z: 0 });
+  Object.assign(friend, { x: 40, z: 0, vx: 0, vz: 7 });
+  for (let i = 0; i < 24; i++) {
+    friend.z += 7 / 20; // a snapshot every twentieth of a second
+    setWorld(host);
+    setNet(hostNet);
+    hostNet.sq++;
+    receive(guest, guestNet, 1, snap(1));
+    if (i < 4) continue;
+    assert.ok(host.mages.filter(m => m.alive).length === 100 && guest.mages[0].alive);
+    assert.ok(Math.hypot(guest.mages[0].tx - friend.x, guest.mages[0].tz - friend.z) < 1.5, `after ${i} snapshots`);
+  }
+});

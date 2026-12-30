@@ -115,6 +115,40 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* The two teams: one after the other, each with its name and its bots */
+.sun {
+  --c: var(--gold);
+}
+.moon {
+  --c: #c9c4ff;
+}
+#who .team {
+  grid-column: 1 / -1;
+  gap: 8px;
+  margin-top: 6px;
+  padding-top: 0;
+  border-bottom: 1px solid var(--line);
+}
+#who .team b {
+  color: var(--c);
+}
+#who .team span {
+  margin-left: auto;
+  color: var(--dim);
+  font-size: 16px;
+}
+#teamPick button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+#teamPick .i {
+  font-size: 20px;
+}
+#teamPick [aria-pressed='true'] .i {
+  --c: #14110c;
+}
 #findT {
   margin: 4px 0 0;
 }
@@ -225,6 +259,12 @@
 #lobGo button {
   margin: 10px 0 0;
 }
+/* How the last match of your team went */
+#lobWait b {
+  display: block;
+  color: var(--gold);
+  font-size: 19px;
+}
 #lobMsg {
   color: var(--gold);
   min-height: 1.4em;
@@ -234,6 +274,9 @@
 }
 #lobIn .hint {
   margin-top: 5px;
+}
+#lobIn .segments {
+  margin-top: 8px;
 }
 #lobIn .skill {
   margin-top: 4px;

@@ -18,10 +18,12 @@ import { buildWorld } from '../render/world.js';
 import { hud } from '../ui/hud.js';
 import { drop } from '../ui/input.js';
 import { setShown } from '../ui/picks.js';
+import { countTeam } from '../ui/results.js';
 import { controlsTip } from '../ui/tutorial.js';
 
 /* A person in the start message: [device, name, element or hand, country, pet, look, team] */
 function begin(g, ps, id) {
+  countTeam(true); // the match before this one, if it was still going on
   setMode('match');
   setMeId(id);
   setWait(0);
@@ -36,6 +38,7 @@ function begin(g, ps, id) {
       ? SIM.createDuel({ seed, hands: ps.map(p => p[2]), humans: 2, pets })
       : SIM.create({ seed, humans: ps.map(p => p[2]), map: cleanMap(g.mp), skill, custom, pets, teams }),
   );
+  w.gid = g.id;
   ps.forEach((p, i) => {
     w.mages[i].name = cleanName(p[1]);
     w.mages[i].human = true;
@@ -55,7 +58,7 @@ function begin(g, ps, id) {
 export function hostStart() {
   const me0 = myPeer(),
     cl = seen()
-      .filter(p => !p.sameTab && p.presence.r === 'c')
+      .filter(p => !p.sameTab && p.presence.r === 'c' && p.presence.self) // who has just come in has not said yet who they are
       .slice(0, MAX_PEOPLE - 1);
   if (!cl.length || stillPlaying().length) return; // nobody to play with yet, or somebody has not finished
   const sd = (Math.random() * 1e6) | 0,

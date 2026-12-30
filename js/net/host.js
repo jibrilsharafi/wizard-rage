@@ -46,9 +46,14 @@ export function hostInputs(own) {
   return o;
 }
 
-const alive = i => (w.mages[i]?.alive ? w.mages[i] : null);
-/** Whose surroundings guest i gets: their own mage, or the one they watch after it died. */
-const focus = i => alive(i) || alive(net.look[i]) || w.mages.find(m => m.alive) || w.mages[i];
+/** Whose surroundings guest i gets: their own mage, or the one they watch after it died, never an enemy of their team. */
+function focus(i) {
+  const own = w.mages[i],
+    mate = m => !!m && m.alive && m.team === own.team;
+  if (own.alive) return own;
+  const look = w.mages[net.look[i]];
+  return mate(look) ? look : w.mages.find(mate) || own;
+}
 
 /** How many people who died have this mage on their screen. A guest knows it only for the mage they follow. */
 export const watchers = id => (!net ? 0 : net.host ? net.ids.filter((_, i) => net.eyes[i] === id && !w.mages[i].alive && !away(i)).length : net.watching || 0);
