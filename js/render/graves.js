@@ -207,14 +207,14 @@ export function leave(w, e) {
 const drop = o => o.g && R3.world.remove(o.g);
 const life = o => AWAY[o.shape] ?? STAY;
 
-/** What is still there after dt more seconds. Of a mage that came back nothing is left, and one that waits for a friend stays. */
+/** What is still there after dt more seconds. Of a mage that came back nothing is left, and a friend who waits for you stays. */
 export function pass(dt) {
   if (w !== world) left = [];
   left = left.filter(o => {
     const m = w.mages[o.id];
     if (m.alive && o.age > 1 && w.teams) return void drop(o);
     o.age += dt;
-    if (m.down && !AWAY[o.shape]) o.age = Math.min(o.age, STAY - SINK);
+    if (m.down && m.team === me()?.team && !AWAY[o.shape]) o.age = Math.min(o.age, STAY - SINK);
     if (o.age < life(o)) return true;
     drop(o);
   });

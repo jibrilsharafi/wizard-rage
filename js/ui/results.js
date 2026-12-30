@@ -54,6 +54,7 @@ const PAUSE = 1.3; // seconds between the last fall and the end screen
  */
 export function teamOver(dt) {
   countTeam();
+  if (!$('lobby').hidden) w.told = true; // it is written there
   if (w.told || ['hud', 'dead', 'watch'].every(id => $(id).hidden)) return;
   w.after = (w.after || 0) + dt;
   if (w.after > PAUSE) finishMatch();
