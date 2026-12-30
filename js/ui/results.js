@@ -43,6 +43,7 @@ const lostTo = p => (death?.k ? death.k.name : death?.by === p.id ? 'Yourself' :
 /** Counts the match of your team when its time has come. gone: you leave the game, or the next match starts. */
 export function countTeam(gone = false) {
   const p = me();
+  if (!p) return; // in the lobby before a match there is no mage, but the last death is still there
   if (settleTeam(w, p, { T: lasted(), by: death ? lostTo(p) : '', gone })) drawTrophyButton();
 }
 

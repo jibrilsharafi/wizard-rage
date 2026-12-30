@@ -168,3 +168,18 @@ test('sharing tells about the team, not about a place', () => {
   assert.match(text, /^💀 What a disgrace\. My team lost in Wizard Rage \(/);
   assert.match(text, /Can you do worse\?/);
 });
+
+test('in the lobby a death from the match before counts nothing, also when nobody caused it', async () => {
+  const element = () => ({ getContext: () => ({}), classList: { toggle() {}, add() {}, remove() {} }, style: {}, addEventListener() {} });
+  Object.assign(globalThis, { document: { getElementById: element, addEventListener() {}, querySelectorAll: () => [] }, matchMedia: () => ({ matches: false, addEventListener() {} }) });
+  Object.assign(globalThis, { innerWidth: 390, innerHeight: 844, addEventListener() {}, self: 0, top: 0 });
+  const { countTeam } = await import('../js/ui/results.js'),
+    { me, setDeath, setMode, setWorld } = await import('../js/core/state.js');
+  setWorld(match());
+  setMode('demo');
+  setDeath({ by: -1, k: null, at: 5 }); // the storm
+  assert.equal(me(), null);
+  countTeam();
+  countTeam(true); // Home, or Start match
+  assert.deepEqual(save.runs, []);
+});
