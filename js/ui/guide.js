@@ -240,6 +240,11 @@ const world = () => {
             pill(t('Back with {p}% health', { p: SIM.TUNE.raise.health * 100 })),
             pill(t('+{n} s at each fall', { n: SIM.TUNE.raise.more })),
           ]),
+          fact(ic('glass'), t('Two teams'), t('Until the last stand, who falls comes back alone with full health. After it, only a friend can bring them back, and never from the storm.'), [
+            time(`${SIM.TUNE.two.back} s`),
+            pill(t('Last stand after {n} s', { n: SIM.TUNE.two.until })),
+            pill(t('A friend takes {n} s', { n: SIM.TUNE.two.time })),
+          ]),
           fact(ic('eye'), t('You fell'), t('Watch your team. If it wins, you win too.')),
           fact(ic('gem'), t('You share'), t('Friends within {n} m get half of your crystals, hearts and kills. You still get all of it.', { n: SIM.TUNE.share.near })),
           fact(trophyIcon('shrines'), t('Shrine'), t('Stand on it with your team only, and everyone on it gets the reward.')),

@@ -24,6 +24,7 @@ export const OPENS = {
     2: 'peace', 3: 'self', 4: 'second', 5: 'friend', 6: 'storm', 7: 'manual',
     8: 'kills100', 9: 'bush', 10: 'streak7', 11: 'rage5', 12: 'grimoire', 13: 'platinum',
     14: 'team10', 15: 'raised', 16: 'combo', 17: 'fallenwin', 18: 'backseat', 19: 'duelclean', 20: 'daily5',
+    21: 'comeback', 22: 'crowd20',
   },
 };
 

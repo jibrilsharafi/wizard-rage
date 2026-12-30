@@ -266,6 +266,7 @@ test('two teams: host and guest have the same sides, rocks and winner', () => {
       host.ev.length = 0;
       if (i % 3 === 0) read();
     }
+    host.t = SIM.TUNE.two.until; // the last stand
     read();
     assert.deepEqual(guest.rocks.map(o => o.id), host.rocks.map(o => o.id));
     assert.equal(SIM.winningTeam(guest), undefined);
@@ -401,6 +402,42 @@ test('a guest knows which friends wait to come back, where, and how far that is'
   read();
   assert.ok(guest.mages.every(m => !m.down));
   assert.equal(guest.mages[1].place, SIM.teamsLeft(host) + 1);
+});
+
+test('a guest knows in how many seconds it comes back alone, and sees it happen', () => {
+  const start = { seed: 3, map: 0, humans: ['F', 'W', 'E'], teams: [0, 0, 1] },
+    host = SIM.create(start),
+    guest = SIM.create(start),
+    hostNet = online(host.rocks),
+    guestNet = listening(guest);
+  const read = () => {
+    setWorld(host);
+    setNet(hostNet);
+    queueEvents();
+    host.ev.length = 0;
+    hostNet.sq += 4;
+    receive(guest, guestNet, 1, snap(1));
+  };
+  host.mages = host.mages.slice(0, 3); // no bots, and the friend is far away
+  guest.mages = guest.mages.slice(0, 3);
+  host.mages.forEach((m, i) => Object.assign(m, { x: 30 * (i - 1), z: 0 }));
+  SIM.fall(host, host.mages[1], 2);
+  read();
+  assert.deepEqual([guest.mages[1].alive, guest.mages[1].down, guest.mages[1].place], [false, true, 0]);
+  near(guest.mages[1].back, SIM.TUNE.two.back, 0.1);
+  guest.ev.length = 0;
+  for (let i = 0; i < (SIM.TUNE.two.back + 0.1) * 60; i++) {
+    SIM.step(host, {}, 1 / 60);
+    setWorld(host);
+    setNet(hostNet);
+    queueEvents();
+    host.ev.length = 0;
+    if (i % 3 === 0) read();
+  }
+  read();
+  assert.deepEqual([guest.mages[1].alive, guest.mages[1].down, guest.mages[1].back], [true, false, 0]);
+  assert.ok(guest.ev.some(e => e.t === 'return' && e.id === 1));
+  near(guest.mages[1].tx ?? guest.mages[1].x, host.mages[1].x, 0.05);
 });
 
 test('when the team is out a guest may watch anybody', () => {

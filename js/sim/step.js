@@ -318,11 +318,11 @@ export function step(w, inputs, dt) {
   }
   if (!w.duel && w.gems.length < Math.min(330, w.ring * w.ring * 0.055 * feast) && rnd(w) < dt * 7 * share * feast) gem(w);
   if (!w.practice && !w.over) {
-    const a = w.mages.filter(m => (w.duel ? m.lives > 0 : m.alive));
+    const a = w.mages.filter(m => (w.duel ? m.lives > 0 : m.alive || m.back > 0));
     if (!a.some(m => foes(a[0], m))) {
       w.over = true;
       if (w.teams) {
-        for (const m of w.mages) if (m.team === winningTeam(w)) Object.assign(m, { place: 1, down: false });
+        for (const m of w.mages) if (m.team === winningTeam(w)) Object.assign(m, { place: 1, down: false, back: 0 });
       } else if (a[0]) a[0].place = 1;
       if (w.duel) w.winner = a[0] ? a[0].id : -1; // -1 when both lost their last life at once
     }

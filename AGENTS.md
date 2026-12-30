@@ -107,6 +107,7 @@ The same action always has the same words, icon and style.
 | XP | What fills the level bar | energy, experience |
 | health | What a mage loses when hit | HP, life |
 | lives | How many times a mage can fall in a round of a duel | health |
+| last stand | The end of a match with two teams, when nobody comes back alone any more | sudden death, overtime |
 | team | Mages who win together: a pair, a four or half of the map | squad, party |
 | friend | Another mage of your team, also a bot | ally, teammate |
 | Rage | The levels after Master on a map, Rage 1 and up | endless, prestige |

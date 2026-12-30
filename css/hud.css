@@ -295,6 +295,14 @@
 .sides b + b {
   color: #ff8fbd;
 }
+.stand {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  vertical-align: middle;
+  color: var(--gold);
+  white-space: nowrap;
+}
 #toast {
   position: absolute;
   left: 16px;

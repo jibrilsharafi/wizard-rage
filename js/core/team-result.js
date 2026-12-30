@@ -14,11 +14,11 @@ export const teamTitle = (w, p) =>
  * Counts the match of mage p, and tells whether it did. It can be called at any time and as often as you like:
  * - when the match is over, or nobody of the team stands, the result is the one of the team, also for who fell before
  * - when a fallen mage goes away before that (gone: they leave the game, or the next match starts), it is lost
- * - in every other case nothing counts yet
+ * - in every other case nothing counts yet, also for who is about to come back alone
  * Who leaves gets the place the team would have if it fell now. The game is remembered by its number, because a page that reloads goes into the same match again.
  */
 export function settleTeam(w, p, { T, by = '', gone = false, online = true }) {
-  if (!w.teams || !p || save.teamGame === w.gid || !(w.over || p.place || (gone && !p.alive))) return false;
+  if (!w.teams || !p || save.teamGame === w.gid || !(w.over || p.place || (gone && !p.alive && !(p.back > 0)))) return false;
   save.teamGame = w.gid;
   p.place ||= Math.max(2, teamsLeft(w));
   p.note = keepRun(w, p, T, p.place === 1 ? '' : by, online);

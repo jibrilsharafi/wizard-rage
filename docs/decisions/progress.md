@@ -39,6 +39,12 @@
 - Instead of: Everything in each line, and the best place at the top.
 - When: 26 Dec 2026 (5fd6a9e), version 1.1.0
 
+### Kills with two teams have their own trophy
+- Decided: Kills, damage and level of a match with two teams do not count for the records and for the trophies of 5 and 10 kills. Two trophies are only for that match: 20 kills, and a win after starting the last stand with fewer mages.
+- Why: There the enemies come back, so many more fall. The best of a hundred Master bots gets about 24 kills in a match, and 10 would be a gift. Who starts the last stand behind wins about half of the times, so that trophy is bronze.
+- Instead of: One count for every match, with higher goals for everybody.
+- When: 30 Dec 2026, version 1.7.0
+
 ### One way out at the end of a match
 - Decided: At the end of a match there are the facts, a share button and Home. Online there is Back to lobby.
 - Why: From the home you choose map, difficulty and element again. Online the group stays together.

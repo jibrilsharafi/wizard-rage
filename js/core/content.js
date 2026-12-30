@@ -264,6 +264,8 @@ export const WORDS = [
   t('I can see you from here'),
   t('Best of five?'),
   t('Same time tomorrow'),
+  t('Not my last stand'),
+  t('See you in five seconds'),
 ];
 /** What bots never wear, because only the best players have it. */
 export const RARE = { hat: [11, 12], hair: [7], grave: [7], words: [13] };

@@ -124,9 +124,9 @@ function title(k) {
 /** How far your own mage is from coming back, or how far the nearest friend is. */
 function drawRise(p) {
   const far = Math.min(...w.mages.filter(m => m.alive && SIM.allies(p, m)).map(m => Math.hypot(m.x - p.x, m.z - p.z)));
-  $('lift').hidden = !p.down || far === Infinity;
+  $('lift').hidden = !p.down || (far === Infinity && !(p.back > 0));
   if ($('lift').hidden) return;
-  const text = p.rise > 0.02 ? t('You are coming back...') : t('A friend can bring you back. The nearest is {n} m away.', { n: Math.round(far) }),
+  const text = p.back > 0 ? t('Back in {n} s', { n: Math.ceil(p.back) }) : p.rise > 0.02 ? t('You are coming back...') : t('A friend can bring you back. The nearest is {n} m away.', { n: Math.round(far) }),
     [line, bar] = $('lift').children;
   if (line.textContent !== text) line.textContent = text;
   bar.style.setProperty('--p', `${p.rise * 100}%`);

@@ -165,6 +165,34 @@ test('a team win has its own trophies: with the friend, alone, or from the groun
   assert.equal(save.wins, 0);
 });
 
+test('a comeback starts the last stand with fewer mages and still wins', () => {
+  const play = (behind, last) => {
+    const m = teamMatch(0);
+    m.w.mages.filter(o => o !== m.me && o.team === (behind ? 0 : 1)).slice(0, 2).forEach(o => (o.alive = false));
+    m.w.t = 20;
+    see(m.w);
+    if (last) m.w.t = 90;
+    see(m.w);
+    // It looks only at the moment when the last stand begins
+    for (const o of m.w.mages) o.alive = o === m.me || !behind === (o.team === 0);
+    return finish(m);
+  };
+  assert.ok(!play(true, false).includes('comeback'), 'won before the last stand');
+  assert.ok(!play(false, true).includes('comeback'), 'ahead');
+  assert.ok(play(true, true).includes('comeback'));
+});
+
+test('kills with two teams have a trophy of their own', () => {
+  const m = teamMatch(0);
+  m.me.kills = 20;
+  const got = finish(m);
+  assert.ok(got.includes('crowd20') && !got.includes('kills5'));
+  assert.deepEqual([tally().crowdKills, tally().bestKills], [20, 0]);
+  const pair = teamMatch();
+  pair.me.kills = 5;
+  assert.ok(finish(pair).includes('kills5'), 'in a squad the enemies do not come back alone');
+});
+
 test('who falls after the match is won did not win from the ground', () => {
   const m = teamMatch();
   m.w.over = true;

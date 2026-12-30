@@ -59,7 +59,8 @@ function after(w, id, casts) {
   c.walls = w.walls;
   for (const m of c.mages) m.ai.t = m.id === id ? 0 : 1;
   tick(c);
-  return c.mages[id];
+  const { place, ...m } = c.mages[id]; // the spell of a friend may just have won the match
+  return m;
 }
 
 test('in whole matches, what friends cast changes nothing for a bot: not its health, not its walk, not what it decides', t => {

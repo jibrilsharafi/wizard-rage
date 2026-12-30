@@ -246,10 +246,10 @@ export function readSnap(s) {
     }
   if (r.more()) net.watching = r.a();
   if (r.more()) {
-    for (const m of w.mages) m.down = false;
+    for (const m of w.mages) Object.assign(m, { down: false, back: 0 });
     for (let c = r.a(); c--;) {
       const m = w.mages[r.b()],
-        at = { x: r.x(), z: r.x(), rise: r.a() / 90 };
+        at = { x: r.x(), z: r.x(), rise: r.a() / 90, back: r.a() / 10 };
       if (m && !m.alive) Object.assign(m, at, { down: true });
     }
   }
@@ -275,6 +275,7 @@ export function puppet(i, dt) {
   for (const k of ['cd', 'ucd', 'rec', 'heatT', 'shcd', 'mcd']) if (p[k] > 0) p[k] -= dt;
   p.last += dt;
   for (const m of w.mages) {
+    if (m.back > 0) m.back = Math.max(0.01, m.back - dt); // the host says when it is over
     if (!m.alive) continue;
     if (m.wait > 0) m.wait -= dt;
     if (m !== p && m.ucd > 0) m.ucd -= dt; // for who watches them

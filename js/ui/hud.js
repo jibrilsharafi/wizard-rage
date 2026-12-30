@@ -34,6 +34,10 @@ export const leftText = ([a, b] = standing()) =>
 const sides = left =>
   `<span class="sides" role="img" aria-label="${teamsLeft(left)}">${w.size ? `<b>${left[0]}</b>/${w.size}</span> · ${leftText(left)}` : `<b>${left[0]}</b> : <b>${left[1]}</b></span>`}`;
 
+/** With two teams, how long the fallen still come back alone. */
+const standText = () => t('Last stand in {time}', { time: mmss(Math.ceil(SIM.untilStand(w))) });
+const stand = () => (SIM.untilStand(w) ? ` <span class="stand" role="img" aria-label="${standText()}">${ic('glass')}${mmss(Math.ceil(SIM.untilStand(w)))}</span>` : '');
+
 let hk = '',
   ultShown = '';
 
@@ -65,7 +69,7 @@ export function hud(force) {
   const ping = net && !net.host && net.ping ? Math.round(net.ping / 10) * 10 : 0,
     eyes = w.duel ? 0 : watchers(p.id),
     xp = Math.floor(p.xp), // friends share halves
-    k = [eyes, left, p.kills, p.picks, p.lvl, p.n, xp, p.max, ping, $('menu').hidden ? 0 : Math.floor(w.t), w.duel && w.mages.map(m => m.lives)].join();
+    k = [eyes, left, p.kills, p.picks, p.lvl, p.n, xp, p.max, ping, $('menu').hidden ? 0 : Math.floor(w.t), Math.ceil(SIM.untilStand(w)), w.duel && w.mages.map(m => m.lives)].join();
   if (k === hk && !force) return;
   hk = k;
   const kills = t(p.kills === 1 ? '{n} kill' : '{n} kills', { n: p.kills });
@@ -75,12 +79,12 @@ export function hud(force) {
   $('alive').innerHTML = w.practice
     ? ''
     : w.duel ? `${duelLine()}${ping ? `<small>${ping} ms</small>` : ''}`
-    : `${w.teams ? sides(left) : leftText(left)}${p.kills ? ` · ${kills}` : ''}${ping ? ` · ${ping} ms` : ''}${eyesText(eyes)}`;
+    : `${w.teams ? sides(left) + stand() : leftText(left)}${p.kills ? ` · ${kills}` : ''}${ping ? ` · ${ping} ms` : ''}${eyesText(eyes)}`;
   $('lv').textContent = `${t('Lv {n}', { n: p.lvl })} ▾`;
   face($('quit'), w.practice && !w.lesson ? 'arrow' : 'leave', w.lesson ? t('Leave tutorial') : w.practice ? t('Back to guide') : t(w.duel ? 'Leave duel' : 'Leave match'));
   $('facts').innerHTML = w.practice || w.lesson
     ? `<b>${t(w.lesson ? 'Tutorial' : 'Practice')}</b>`
-    : `<b>${w.duel ? t('Duel') : esc(w.custom ? w.custom.name : MAPS[w.map])}, ${net ? t('online') : levelName(w.skill, w.rage)}</b><span>${w.duel ? duelLine() : w.teams ? teamsLeft(left) : t('{n} of {all} alive', { n: left[0], all: w.mages.length })}, ${mmss(w.t)}</span><span>${kills}, ${t('{n} damage', { n: Math.round(p.dealt) })}</span>${w.laws ? `<span class="laws">${Object.entries(w.laws).map(([k, n]) => lawText(k, n)).join(' · ')}</span>` : ''}`;
+    : `<b>${w.duel ? t('Duel') : esc(w.custom ? w.custom.name : MAPS[w.map])}, ${net ? t('online') : levelName(w.skill, w.rage)}</b><span>${w.duel ? duelLine() : w.teams ? teamsLeft(left) : t('{n} of {all} alive', { n: left[0], all: w.mages.length })}, ${mmss(w.t)}</span>${SIM.untilStand(w) ? `<span>${standText()}</span>` : ''}<span>${kills}, ${t('{n} damage', { n: Math.round(p.dealt) })}</span>${w.laws ? `<span class="laws">${Object.entries(w.laws).map(([k, n]) => lawText(k, n)).join(' · ')}</span>` : ''}`;
   $('lv').style.setProperty('--x', ((w.practice && !w.lesson) || w.duel ? 100 : (p.xp / SIM.need(p.lvl)) * 100) + '%');
   $('ics').innerHTML = [...p.picks.slice(0, 3)].map(ic).join('');
   $('ups').innerHTML =
@@ -156,7 +160,7 @@ export function initHud() {
     if (w.practice && !w.lesson) return openBook();
     // This device runs the match: the host's mage falls, and the others play on
     if (!w.duel && stillPlaying().length) {
-      if (me().alive) SIM.fall(w, me(), -2);
+      if (me().alive || me().back > 0) SIM.fall(w, me(), -2);
       return menu('');
     }
     stopTutorial();

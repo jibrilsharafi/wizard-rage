@@ -87,7 +87,7 @@ test('a friend who stays close brings back a fallen mage, slower at each fall', 
   assert.ok(!m.alive);
   run(w, 0.4);
   assert.ok(m.alive);
-  assert.equal(SIM.raiseTime({ falls: 3 }), 7);
+  assert.equal(SIM.raiseTime(w, { falls: 3 }), 7);
 });
 
 test('no enemy may be there, and the work done fades when the friend walks away', () => {

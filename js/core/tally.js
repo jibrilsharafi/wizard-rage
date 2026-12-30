@@ -4,6 +4,7 @@ import { placed } from './runs.js';
 import { save, store } from './save.js';
 import { MASTER } from './progress.js';
 import { award, tally } from './trophies.js';
+import { teamLeft, twoTeams, untilStand } from '../sim/index.js';
 
 const DOUBLE = 3, // seconds between two kills
   CLOSE = 60, // health left
@@ -21,7 +22,7 @@ let run = null;
 
 /** Reads one frame of a match, before its events are cleared. p is your mage. */
 export function watchMatch(w, p, dt) {
-  if (run?.w !== w) run = { w, x: p.x, z: p.z, bush: 0, lastKill: -Infinity, ult: false, over: null };
+  if (run?.w !== w) run = { w, x: p.x, z: p.z, bush: 0, lastKill: -Infinity, ult: false, over: null, behind: null };
   const t = tally();
   for (const e of w.ev) {
     const mine = e.id === p.id,
@@ -62,6 +63,7 @@ export function watchMatch(w, p, dt) {
   }
   run.x = p.x;
   run.z = p.z;
+  if (twoTeams(w) && !w.over && !untilStand(w)) run.behind ??= teamLeft(w, p.team) < teamLeft(w, 1 - p.team); // as the last stand begins
   if (w.over) run.over ??= { hp: p.hp, alive: p.alive, friends: w.mages.filter(m => m !== p && m.alive && m.team === p.team).length };
 }
 
@@ -69,9 +71,13 @@ export function watchMatch(w, p, dt) {
 export function settle(w, p) {
   const t = tally(),
     won = p.place === 1;
-  t.bestKills = Math.max(t.bestKills, p.kills);
-  t.bestDamage = Math.max(t.bestDamage, Math.round(p.dealt));
-  t.bestLevel = Math.max(t.bestLevel, p.lvl);
+  // With two teams the enemies come back, so its numbers are of another size
+  if (twoTeams(w)) t.crowdKills = Math.max(t.crowdKills, p.kills);
+  else {
+    t.bestKills = Math.max(t.bestKills, p.kills);
+    t.bestDamage = Math.max(t.bestDamage, Math.round(p.dealt));
+    t.bestLevel = Math.max(t.bestLevel, p.lvl);
+  }
   if (humansIn(w) > 1) mark('friend');
   // One side of two wins half of the times, so a team match has a count of its own and nothing else
   if (w.teams) {
@@ -85,9 +91,11 @@ export function settle(w, p) {
 
 /** The storm can still get somebody after the end, so what counts is who stood when the match was won. */
 function winTeam(w, p, t) {
-  const { alive, friends } = (run?.w === w && run.over) || { alive: p.alive };
+  const own = run?.w === w ? run : {},
+    { alive, friends } = own.over || { alive: p.alive };
   t.teamWins++;
   add(t.splits, w.size || 'two');
+  if (own.behind) mark('comeback');
   if (!alive) mark('fallenwin');
   else if (w.size && friends === 0) mark('carry');
 }

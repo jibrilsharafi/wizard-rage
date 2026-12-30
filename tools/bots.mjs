@@ -5,7 +5,8 @@
 //   node tools/bots.mjs cross --ref main --n 1000             new Easy against old Normal, and so on
 //   node tools/bots.mjs spells --n 6000                       share of duels won by each spell
 //   node tools/bots.mjs game  --n 40 --skill 3                normal matches: length, storm, lava
-//   node tools/bots.mjs teams --n 80 --skill 3 --map 3        everyone alone, squads of 2 and 4, two teams: length, falls, who comes back
+//   node tools/bots.mjs teams --n 80 --skill 3 --map 3        everyone alone, squads of 2 and 4, two teams: length, falls, who comes back, and
+//                                                            for two teams how often who is ahead at half wins (ahead) and how often the lead changes
 //   node tools/bots.mjs play  --n 300                         simple players with one habit against each difficulty
 //   node tools/bots.mjs cost  --ref main                      milliseconds for a tick, with 100 mages
 // --set far.F=0.5,rush=2 changes numbers of the new brain for one run.
@@ -82,9 +83,10 @@ async function work({ dir, set }) {
     if (!(last in at)) throw Error(`No ${path}`);
     at[last] = v;
   }
-  const play = (w, extra = () => ({}), limit = 480) => {
+  const play = (w, extra = () => ({}), limit = 480, counts = null) => {
     const dead = {};
     while (!w.over && w.t < limit) {
+      if (counts && w.t >= counts.length) counts.push([0, 1].map(team => SIM.teamLeft(w, team)));
       SIM.step(w, extra(w), 1 / 60);
       for (const e of w.ev) if (e.t === 'die') dead[e.id] = e.by;
       w.ev.length = 0;
@@ -111,9 +113,11 @@ async function work({ dir, set }) {
       if (all) w.mages.forEach(m => (m.ai.old = true));
       if (mixed) w.mages.forEach((m, i) => (m.ai.old = i % 2 === odd));
       if (k) w.mages.forEach((m, i) => (m.ai.k = k[(i + odd) % k.length]));
-      const by = play(w, habit ? w => ({ 0: { ...HABITS[habit](w, w.mages[0], s), pick: 0 } }) : undefined);
+      const counts = split === 'two' ? [] : null, // who stands in each team, second by second
+        by = play(w, habit ? w => ({ 0: { ...HABITS[habit](w, w.mages[0], s), pick: 0 } }) : undefined, 480, counts);
       return {
         t: w.t,
+        counts,
         won: SIM.winningTeam(w),
         over: w.over,
         falls: w.mages.reduce((n, m) => n + (m.falls || 0), 0),
@@ -182,6 +186,20 @@ function runAll(dir, set, jobs) {
     }
   });
 }
+/** With two teams: how often the one with more mages after half of the match wins it. 0.5 is a coin, 1 is decided. */
+const ahead = out => {
+  const r = out.filter(x => x.won >= 0).map(({ counts, won }) => {
+    const [a, b] = counts[counts.length >> 1];
+    return a === b ? 0.5 : (a > b ? 0 : 1) === won ? 1 : 0;
+  });
+  return r.reduce((a, b) => a + b, 0) / r.length;
+};
+/** How many times in a match the other team takes the lead, by two mages at least. */
+const swaps = out =>
+  out.reduce((n, { counts }) => {
+    const leads = counts.filter(([a, b]) => Math.abs(a - b) > 1).map(([a, b]) => a > b);
+    return n + leads.filter((q, i) => i && q !== leads[i - 1]).length;
+  }, 0) / out.length;
 const median = l => [...l].sort((a, b) => a - b)[l.length >> 1];
 
 export async function measure(what, o = {}) {
@@ -344,7 +362,7 @@ export async function measure(what, o = {}) {
             endless: out.filter(x => !x.over).length,
             storm: all.filter(m => m.by === -1).length / all.length,
             ...(split ? { nobody: won(-1), back: out.reduce((a, x) => a + x.falls - x.last, 0) / n } : {}), // times somebody came back, for each match
-            ...(split === 'two' ? { sun: won(0), moon: won(1) } : {}),
+            ...(split === 'two' ? { sun: won(0), moon: won(1), ahead: ahead(out), swaps: swaps(out) } : {}),
           });
         }
       return r;

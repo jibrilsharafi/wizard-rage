@@ -8,7 +8,7 @@ const HARD = 2;
 /** What the counters hold before the first match. */
 const EMPTY = {
   matches: 0, losses: 0, kills: 0, pads: 0, shrines: 0, gems: 0, hearts: 0, meters: 0, guards: 0,
-  bestKills: 0, bestDamage: 0, bestLevel: 0, bestBush: 0, duels: 0, duelWins: 0, teams: 0, teamWins: 0, raises: 0, combos: 0, splits: [], ults: [], reactions: [], elements: [], pets: [], done: [],
+  bestKills: 0, crowdKills: 0, bestDamage: 0, bestLevel: 0, bestBush: 0, duels: 0, duelWins: 0, teams: 0, teamWins: 0, raises: 0, combos: 0, splits: [], ults: [], reactions: [], elements: [], pets: [], done: [],
 };
 const fill = () => (save.tally = { ...structuredClone(EMPTY), ...save.tally });
 export const tally = () => (save.tally?.done ? save.tally : fill());
@@ -71,6 +71,8 @@ const RULES = [
   ['combo', 'silver', 10, total('combos')],
   ['fallenwin', 'bronze', 1, once('fallenwin')],
   ['carry', 'silver', 1, once('carry')],
+  ['comeback', 'bronze', 1, once('comeback')],
+  ['crowd20', 'silver', 20, total('crowdKills')],
   ['backseat', 'bronze', 1, once('backseat')],
   ['duel1', 'bronze', 1, total('duelWins')],
   ['duel25', 'silver', 25, total('duelWins')],

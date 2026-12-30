@@ -58,7 +58,7 @@ export function hostInputs(own) {
 function focus(i) {
   const own = w.mages[i],
     mate = m => !!m && m.alive && inReach(own, m);
-  if (own.alive) return own;
+  if (own.alive || own.back > 0) return own; // who comes back alone keeps looking at where they fell
   const look = w.mages[net.look[i]];
   return mate(look) ? look : w.mages.find(mate) || own;
 }
@@ -241,9 +241,9 @@ export function snap(i) {
   const streams = zo.filter(z => z.wave).slice(0, 18);
   s += e1(streams.length) + streams.map(z => e1(zo.indexOf(z)) + ex(z.x0) + ex(z.z0)).join('');
   s += e1(watchers(f.id));
-  // Who waits for me to come back, and how far that is
+  // Who waits for me to come back, how far that is, and in how many seconds they come back alone
   const down = fallen(i);
-  s += e1(down.length) + down.map(m => e2(m.id) + ex(m.x) + ex(m.z) + e1(m.rise * 90)).join('');
+  s += e1(down.length) + down.map(m => e2(m.id) + ex(m.x) + ex(m.z) + e1(m.rise * 90) + e1(m.back * 10)).join('');
   // How the mage they watch is doing, also left out by a device that does not know it
   if (f.id !== i)
     s += e2(f.id) + e1(f.kills) + e2(f.dealt / 10) + e2(f.ucd > 0 ? f.ucd * 100 : 0) + KEYS.map(k => e1(f.up[k] || 0)).join('');

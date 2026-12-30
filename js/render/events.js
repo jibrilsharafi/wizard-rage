@@ -13,10 +13,10 @@ import { shootArrow } from './pet.js';
 import { R3 } from './scene.js';
 import { toast } from '../ui/widgets.js';
 
-/** Tells when a friend falls: everybody of a squad, only the people of a big team. */
+/** Tells when a friend falls and needs you: everybody of a squad, only the people of a big team. */
 function newFallen(p) {
   for (const m of w.mages) {
-    if (m.down && !m.noted && SIM.allies(p, m) && p.alive && (m.human || w.size)) toast(t('{name} fell. Stand there to bring them back.', { name: label(m) }), 3);
+    if (m.down && !(m.back > 0) && !m.noted && SIM.allies(p, m) && p.alive && (m.human || w.size)) toast(t('{name} fell. Stand there to bring them back.', { name: label(m) }), 3);
     m.noted = !!m.down;
   }
 }
@@ -93,6 +93,12 @@ export function events() {
       if (p && [e.id, e.by].includes(p.id)) beep(420, 1260, 0.4, 'triangle', 0.09);
     }
     if (e.t === 'share' && mineE) floats.push({ x: e.x, z: e.z, d: `+${e.d}`, l: 1.1, c: '#8dffb0' });
+    }
+    if (e.t === 'return') {
+      flash(e.x, 1.4, e.z, 7, 0xbfe6ff, 0.4);
+      ringFx(e.x, e.z, 3, 0xbfe6ff, 0.6);
+      burst(e.x, 1, e.z, 16, 0xbfe6ff, 6, 0.26, 0.8, 1.2);
+      if (mineE) beep(420, 1260, 0.4, 'triangle', 0.09);
     if (e.t === 'ult') {
       const c = HEX[e.k[1]];
       flash(e.x, 1.4, e.z, 15, c, 0.5);

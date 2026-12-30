@@ -19,11 +19,11 @@ export const teamsIn = w => (w.size ? w.mages.length / w.size : 2);
 
 /**
  * The team that won, or -1 when nobody was left. undefined while the match runs, and in every match without teams.
- * It is kept in the world the first time, because the storm can still get a winner after the end.
+ * Who is about to come back alone still counts. It is kept in the world the first time, because the storm can still get a winner after the end.
  */
 export function winningTeam(w) {
   if (!w.teams || !w.over) return undefined;
-  return (w.won ??= w.mages.find(m => m.alive)?.team ?? -1);
+  return (w.won ??= w.mages.find(m => m.alive || m.back > 0)?.team ?? -1);
 }
 
 const MOST = 16; // squads people can choose from

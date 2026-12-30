@@ -28,7 +28,7 @@ function dial(x, y, part, color) {
   fx.stroke();
 }
 
-/** Over each friend who waits, and over you: a plus, how far it is, and the name. */
+/** Over each friend who waits, and over you: a plus, or the seconds left for who comes back alone, how far that is, and the name. */
 function drawFallen(p, pt) {
   for (const m of w.mages) {
     if (!m.down || m.team !== p.team || Math.abs(m.x - R3.cx) > R3.wide || Math.abs(m.z - R3.cz) > R3.deep) continue;
@@ -37,10 +37,15 @@ function drawFallen(p, pt) {
     fx.beginPath();
     fx.arc(x, y, 17, 0, 7);
     fx.fill();
-    dial(x, y, m.rise || 0, RAISE);
+    dial(x, y, Math.max(m.rise || 0, m.back > 0 ? 1 - m.back / SIM.TUNE.two.back : 0), RAISE);
     fx.fillStyle = RAISE;
-    fx.fillRect(x - 8, y - 2.5, 16, 5);
-    fx.fillRect(x - 2.5, y - 8, 5, 16);
+    if (m.back > 0) {
+      fx.font = '800 21px "Alegreya Sans",sans-serif';
+      fx.fillText(Math.ceil(m.back), x, y + 7);
+    } else {
+      fx.fillRect(x - 8, y - 2.5, 16, 5);
+      fx.fillRect(x - 2.5, y - 8, 5, 16);
+    }
     if (m.rise) continue; // the name of the friend who stands there is in the same place
     fx.font = '700 13px "Alegreya Sans",sans-serif';
     fx.lineWidth = 3;

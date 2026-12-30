@@ -141,6 +141,7 @@ test('a shrine is for the team that is alone on it, and everyone on it gets the 
 test('the match ends with one team standing, the whole team wins, and that never changes', () => {
   const w = scene([[1, 0, 0], [0, 5, 0], [1, 10, 0], [0, 15, 0], [1, 20, 0]]),
     [a, b, c, d, e] = w.mages;
+  w.t = SIM.TUNE.two.until;
   SIM.fall(w, a, -1);
   assert.equal(a.place, 0, 'a team that still fights has no place yet');
   assert.ok(a.down);
@@ -165,9 +166,89 @@ test('the match ends with one team standing, the whole team wins, and that never
 
 test('with nobody left both teams lose', () => {
   const w = scene([[0, 0, 0], [1, 5, 0]]);
+  w.t = SIM.TUNE.two.until;
   for (const m of w.mages) SIM.fall(w, m, -1);
   run(w, 0.1);
   assert.ok(w.over);
   assert.equal(SIM.winningTeam(w), -1);
   assert.deepEqual(w.mages.map(m => m.place), [2, 2]);
+});
+
+test('until the last stand who falls comes back alone, healthy, near friends and away from enemies', () => {
+  const w = scene([[0, -20, 0], [0, -10, 0], [1, 20, 0], [1, 18, 0]]),
+    [a, friend, enemy] = w.mages,
+    told = [];
+  Object.assign(a, { sh: 0, burn: 2, lvl: 6, picks: 'FWEF' });
+  SIM.fall(w, a, enemy.id);
+  assert.ok(a.down && a.place === 0);
+  run(w, SIM.TUNE.two.back - 0.2);
+  assert.ok(!a.alive);
+  run(w, 0.4, {}, ev => told.push(...ev.filter(e => e.t === 'return').map(e => e.id)));
+  assert.deepEqual(told, [a.id]);
+  assert.ok(a.alive && !a.down && a.hp === a.max && !a.burn);
+  assert.deepEqual([a.lvl, a.picks], [6, 'FWEF'], 'it keeps what it has learned');
+  const far = m => Math.hypot(m.x - a.x, m.z - a.z);
+  assert.ok(far(enemy) > far(friend));
+});
+
+test('a team is not out while somebody is about to come back', () => {
+  const w = scene([[0, 0, 0], [1, 5, 0]]),
+    [a, b] = w.mages;
+  SIM.fall(w, a, b.id);
+  run(w, 1);
+  assert.ok(!w.over && a.place === 0);
+  SIM.fall(w, b, a.id);
+  run(w, 1);
+  assert.ok(!w.over, 'also when both are on the ground');
+  run(w, SIM.TUNE.two.back);
+  assert.ok(a.alive && b.alive && !w.over);
+});
+
+test('in the last stand only a friend brings you back, in one second at every fall', () => {
+  const w = scene([[0, 0, 0], [0, 10, 0], [1, 0, 14]]),
+    [a, friend] = w.mages;
+  w.t = SIM.TUNE.two.until - 1;
+  assert.equal(Math.round(SIM.untilStand(w)), 1);
+  run(w, 1.1);
+  assert.equal(SIM.untilStand(w), 0);
+  for (let i = 0; i < 3; i++) {
+    Object.assign(friend, { x: a.x + 10, z: a.z });
+    SIM.fall(w, a, 2);
+    run(w, SIM.TUNE.two.back + 1);
+    assert.ok(!a.alive && a.down, 'nobody came');
+    Object.assign(friend, { x: a.x + 1, z: a.z });
+    run(w, SIM.TUNE.two.time + 0.1);
+    assert.ok(a.alive && a.hp < a.max / 2);
+  }
+});
+
+test('who fell just before the last stand still comes back, who left the match does not', () => {
+  const w = scene([[0, 0, 0], [0, 10, 0], [1, 30, 0], [1, 34, 0]]),
+    [a, , b] = w.mages;
+  w.t = SIM.TUNE.two.until - 1;
+  SIM.fall(w, a, 2);
+  SIM.fall(w, b, -2);
+  run(w, SIM.TUNE.two.back + 0.2);
+  assert.ok(a.alive);
+  assert.ok(!b.alive && !b.down);
+});
+
+test('a faster storm brings the last stand sooner, and other matches have none', () => {
+  const start = more => SIM.create({ seed: 3, map: 0, humans: ['F'], ...more });
+  assert.equal(SIM.untilStand(start({ teams: [0] })), SIM.TUNE.two.until);
+  const fast = SIM.untilStand(start({ teams: [0], laws: { storm: 6 } }));
+  assert.ok(fast > 20 && fast < SIM.TUNE.two.until, `${fast}`);
+  assert.equal(SIM.untilStand(start({})), 0);
+  assert.equal(SIM.untilStand(start({ teams: [0], size: 4 })), 0);
+});
+
+test('in the last stand the storm takes who lies on the ground, so no group lives in it for ever', () => {
+  const w = scene([[0, 34, 0], [0, 35, 0], [0, 34, 1], [0, 35, 1], [1, 0, 0]]);
+  w.t = SIM.TUNE.two.until;
+  for (const m of w.mages) Object.assign(m, { hp: 60 });
+  Object.assign(w.mages[4], { hp: 300, picks: 'W' });
+  run(w, 60);
+  assert.ok(w.over);
+  assert.equal(SIM.winningTeam(w), 1);
+  assert.ok(w.mages.slice(0, 4).every(m => !m.falls || m.falls < 3));
 });

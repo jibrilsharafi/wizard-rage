@@ -17,6 +17,7 @@ beforeEach(() => {
 function match(gid = 7) {
   const w = SIM.create({ seed: 3, map: 3, humans: ['F', 'W', 'E'], teams: [0, 0, 1] });
   w.gid = gid;
+  w.t = SIM.TUNE.two.until; // the last stand
   for (const m of w.mages.slice(0, 3)) m.human = true;
   return w;
 }
@@ -69,6 +70,15 @@ test('who goes away after falling has lost, who does it alive has no result', ()
   assert.deepEqual(counts(), [1, 0, [0]]);
 });
 
+test('who leaves while about to come back alone has no result, as who leaves alive', () => {
+  const w = match();
+  w.t = 20;
+  fell(w, 0);
+  assert.ok(w.mages[0].back > 0);
+  assert.equal(see(w, 0, { gone: true }), false);
+  assert.deepEqual(counts(), [0, 0, []]);
+});
+
 test('the next match starts before the end of this one', () => {
   const w = match(1),
     next = match(2);
@@ -113,12 +123,13 @@ test('teams are apart from the wins, the places and what a win opens', () => {
   Object.assign(w.mages[0], { kills: 6, dealt: 900, lvl: 9, picks: 'FWE', hp: 20 });
   end(w, 0);
   see(w, 0);
-  assert.deepEqual(Object.keys(save.trophies).sort(), ['friend', 'kills5', 'play1', 'team1']);
+  assert.deepEqual(Object.keys(save.trophies).sort(), ['friend', 'play1', 'team1']);
   const lost = match(8);
   end(lost, 1);
   see(lost, 0);
+  assert.equal(tally().crowdKills, 6, 'the enemies come back, so these kills have a count of their own');
   const { matches, losses, bestKills, bestDamage, bestLevel, elements, done } = tally();
-  assert.deepEqual({ matches, losses, bestKills, bestDamage, bestLevel, elements, done }, { matches: 0, losses: 0, bestKills: 6, bestDamage: 900, bestLevel: 9, elements: [], done: ['friend'] });
+  assert.deepEqual({ matches, losses, bestKills, bestDamage, bestLevel, elements, done }, { matches: 0, losses: 0, bestKills: 0, bestDamage: 0, bestLevel: 0, elements: [], done: ['friend'] });
   assert.deepEqual([save.wins, save.beaten, save.mastery, won('second')], [0, {}, {}, undefined]);
 });
 
@@ -153,7 +164,7 @@ test('the history keeps team matches apart from places and win rate', () => {
   const page = history();
   assert.match(page, /<b>2<\/b>matches/);
   assert.match(page, /<b>50%<\/b>win rate/);
-  assert.match(page, /<b>7<\/b>most kills/);
+  assert.match(page, /<b>2<\/b>most kills/);
   assert.match(page, /1 of 2 team matches won/);
   assert.match(page, /<b><span>Won<\/span><\/b>/);
   assert.match(page, /<b><span>Lost<\/span><\/b>/);

@@ -55,14 +55,14 @@ export function teamAround(m, mates) {
 
 /**
  * The fallen friend that bot m should bring back, with the way to it, or null: { o, d, x, z }. People come first, then the nearest.
- * Only the closest standing bot goes, so the others go on fighting. In a squad no friend is too far.
+ * Who comes back alone needs nobody. Only the closest standing bot goes, so the others go on fighting. In a squad no friend is too far.
  */
 export function rescue(w, m, mates) {
   const far = w.size ? Infinity : MIND.rescue,
     gap = (a, b) => H(a.x - b.x, a.z - b.z);
   let best = null;
   for (const o of w.mages) {
-    if (!o.down || !allies(m, o)) continue;
+    if (!o.down || o.back > 0 || !allies(m, o)) continue;
     const d = gap(o, m);
     if (d > far * (o.bot ? 1 : 2) || H(o.x, o.z) > w.ring - 3) continue;
     if (best && (best.o.bot === o.bot ? best.d <= d : !best.o.bot)) continue;

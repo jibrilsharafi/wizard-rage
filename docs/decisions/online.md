@@ -76,9 +76,16 @@
 ### Friends bring you back
 - Decided: A fallen mage can come back. A friend stands within 3 m of it for 3 s, with no enemy that near, and it stands up where it fell with 40% of its health. Each later fall of the same mage takes 2 s more. It works as long as somebody of the team is standing: when the last one falls, the whole team is out.
 - Why: In a team a fall was the end of the game for you and only half of a loss for the others, so there was a long wait with nothing to hope for.
-- Instead of: Coming back alone after some seconds, which gives friends nothing to do. A mage that crawls before it dies, one more state to draw and to explain on a phone. 4 s within 2.4 m: bots brought a person back after 15 s, now after 11 s.
+- Instead of: Coming back alone after some seconds, which gives friends nothing to do (since version 1.7.0 it is so with two teams, for the first 90 s). A mage that crawls before it dies, one more state to draw and to explain on a phone. 4 s within 2.4 m: bots brought a person back after 15 s, now after 11 s.
 - When: 30 Dec 2026, version 1.5.0
 - Note: Who falls in the lava lies on the nearest ground. From the second fall a mage leaves no crystals and no hearts and gives less XP, or a team could farm it. Bots bring a person back about once in three times on the Courtyard in fours, and once in seven in pairs. The other times the team falls first.
+
+### With two teams who falls comes back alone, until the last stand
+- Decided: With two teams, in the first 90 s who falls comes back alone after 5 s, with full health, near friends and away from enemies. Then the last stand begins: only a friend can bring you back, in 1 s at every fall. The time left is next to the numbers of the two teams, and a faster storm shortens it. In the last stand the storm takes who lies on the ground in it. Pairs and fours keep the 3 s and the 2 s more at each fall.
+- Why: A match of 50 against 50 was decided in the first seconds. With Master bots the first team ahead by 5 mages, after 14 s, won 83% of the times, and the one ahead halfway always won. Who has more mages loses fewer, and holds the ground where the others would be brought back. Now the first lead of 5 wins 47% of the times, the lead changes 9 times in a match, and the end is still quick.
+- Instead of: Friends that bring you back in 1 s and nothing else: the first lead still won 78%, because the winners stand on the bodies. A number of comebacks shared by the team: the leader still won 85% or more. Groups that come back together every 8 s, and a hidden help for who is behind: no better than the simple rule, and a hidden help is not fair. Coming back alone was turned down for squads, and still is, because there everybody has a friend near who has nothing else to do.
+- When: 30 Dec 2026, version 1.7.0
+- Note: Measured on 20 to 60 matches for each map. A match on the Wildlands now lasts about 128 s instead of 59, and a mage waits 5 s after a fall instead of 26. Without the rule on the storm, 3 matches of 16 on the Labyrinth never ended: friends in the storm kept each other on their feet for ever.
 
 ### Friends share what they find
 - Decided: Crystals, hearts and the XP of a kill also give half to the friends within 10 m, three at most. Who picks up or wins gets the same as always.
@@ -95,7 +102,7 @@
 - Decided: A line in a random direction, different in every match, cuts the map in two halves with the same number of places. The people of a team start next to each other.
 - Why: The first seconds are for finding your friends, not for being shot by the mage next to you.
 - When: 30 Dec 2026, version 1.5.0
-- Note: Team matches are shorter, because nobody has to hunt the last mage: with bots only half of them end within 42 s on the Courtyard and 71 s on the Wildlands, against 69 and 139 s.
+- Note: Team matches were shorter, because nobody has to hunt the last mage: with bots only half of them ended within 42 s on the Courtyard and 71 s on the Wildlands, against 69 and 139 s. Since version 1.7.0 they last longer, see "With two teams who falls comes back alone, until the last stand".
 
 ### Your spells never touch your team
 - Decided: No damage, push, freeze or fire on allies, and spells fly through them. Exploding crystals spare them too.
@@ -111,6 +118,7 @@
 - Decided: Won and lost team matches are counted apart, as duels are. They give no wins, no medals for spells and open nothing on the maps. They do count as finished matches, and kills, damage and level count as always.
 - Why: One side of two wins half of the times, one mage of a hundred does not. With the same count, trophies such as 100 wins would lose their value.
 - When: 29 Dec 2026, version 1.5.0
+- Note: Since version 1.7.0 kills, damage and level of a match with two teams do not count either, see "Kills with two teams have their own trophy".
 
 ### Solo and online are two separate paths
 - Decided: On the home the first element starts a solo match. Online the element is chosen after joining, and each step says what to do.

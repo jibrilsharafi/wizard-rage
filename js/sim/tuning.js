@@ -61,6 +61,9 @@ export const TUNE = {
   // In a team: how near a friend must stand to a fallen mage and for how many seconds, how many more at each later fall, and the
   // share of health it comes back with
   raise: { near: 3, time: 3, more: 2, health: 0.4 },
+  // With two teams: how long who falls comes back alone, and after how many seconds. Then the last stand begins. How many seconds a
+  // friend has to stay, at every fall. Why: docs/decisions/online.md
+  two: { until: 90, back: 5, time: 1 },
   // What friends within `near` meters get of the crystals, the kills and the hearts of a mage, the `most` nearest ones
   share: { near: 10, part: 0.5, most: 3 },
   // Duels: falls before a round is lost, and seconds before a mage comes back. Why: docs/decisions/duel.md
