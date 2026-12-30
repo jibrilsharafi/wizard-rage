@@ -4,6 +4,7 @@ import { TURN } from './constants.js';
 import { away, H } from './math.js';
 import { areasNear, rocksNear } from './near.js';
 import { MIND } from './brain-mind.js';
+import { foes as against } from './teams.js';
 
 const STEP = 0.12,
   N = 9, // steps ahead
@@ -67,7 +68,7 @@ export function look(w, m, v, foes) {
     S = [],
     Z = [];
   for (const p of w.shots) {
-    if (p.own === m.id || !near(p, 17) || p.hit.includes(m.id) || !sees(p.id)) continue;
+    if (!against(w.mages[p.own], m) || !near(p, 17) || p.hit.includes(m.id) || !sees(p.id)) continue;
     const T = Math.min(p.left / p.sp, N * STEP),
       rx = m.x - p.x,
       rz = m.z - p.z,
@@ -77,7 +78,7 @@ export function look(w, m, v, foes) {
   }
   for (const o of w.zones)
     if (
-      (o.own !== m.id || o.all) &&
+      (against(w.mages[o.own], m) || (o.own === m.id && o.all)) &&
       near(o, o.r + 6) &&
       !(o.t === 'p' && o.el === 'W' && !o.dmg) &&
       sees(Math.round(o.x * 9 + o.z * 7) + 900)

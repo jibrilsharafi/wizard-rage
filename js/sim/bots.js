@@ -4,11 +4,13 @@ import { drinks, prey, space, surfs, tired } from './brain-element.js';
 import { ahead, distance, power, reaction, toughness, ultHits } from './brain-fight.js';
 import { ghost, noticeShot, remember, searchBush, sightOf } from './brain-memory.js';
 import { MIND } from './brain-mind.js';
+import { teamAround } from './brain-team.js';
 import { blocked } from './combat.js';
 import { FAV, TURN } from './constants.js';
 import { H, rnd } from './math.js';
 import { PET } from './pets.js';
 import { cnt, main, ptype, spell } from './rules.js';
+import { allies, foes as against } from './teams.js';
 import { TUNE } from './tuning.js';
 
 export { MIND };
@@ -64,10 +66,11 @@ export function think(w, m, dt) {
 
   // --- who is around
   const foes = [],
+    mates = [],
     sight = sightOf(w);
   for (const p of w.shots)
     if (
-      p.own !== m.id &&
+      against(w.mages[p.own], m) &&
       Math.abs(p.x - m.x) < 9 &&
       Math.abs(p.z - m.z) < 9 &&
       Math.abs((p.x - m.x) * p.vz - (p.z - m.z) * p.vx) < 2 * p.sp &&
@@ -76,6 +79,10 @@ export function think(w, m, dt) {
       noticeShot(w, m, p);
   for (const o of w.mages) {
     if (!o.alive || o === m) continue;
+    if (allies(m, o)) {
+      mates.push(o);
+      continue;
+    }
     const x = o.x - m.x,
       z = o.z - m.z;
     if (Math.abs(x) > sight || Math.abs(z) > sight) continue;
@@ -83,7 +90,8 @@ export function think(w, m, dt) {
     if (d > sight || (o.hid && d > 4)) continue;
     foes.push({ o, d, ux: x / d, uz: z / d, aims: 0 });
   }
-  const g = ghost(w, m);
+  const g = ghost(w, m),
+    team = teamAround(m, mates);
 
   // --- who to fight
   let t = null,
@@ -217,10 +225,10 @@ export function think(w, m, dt) {
     for (let i = 0; i < Math.min(5, c.length); i++) if (clear(w, m, c[i].o, 1)) return c[i];
     return null;
   };
-  // The others around push it away, the nearer the more
-  let sx = 0,
-    sz = 0;
-  if (crowd > 1 || (crowd && (low || lost)))
+  // The others around push it away, the nearer the more. Friends only when they are too near
+  let sx = team.px,
+    sz = team.pz;
+  if (crowd > 1 + team.friends || (crowd > team.friends && (low || lost)))
     for (const f of foes)
       if (f !== t && f.d < 13) {
         const q = MIND.shy * k * (1 - f.d / 13) * (f.o.stun > 0 ? 0.4 : 1);
@@ -233,10 +241,12 @@ export function think(w, m, dt) {
       hurtful &&
       w.hearts.length &&
       pick(w.hearts, 18 + 14 * k, k > 0.4 ? (o, g) => -g - (e && !lost && H(o.x - e.x, o.z - e.z) < g ? 8 : 0) : null);
-  const mine = e ? power(m) / power(e) : 9,
+  // The friends of the enemy count too. Without teams it has none: the others around fight it as well
+  const threat = w.teams ? foes.reduce((n, f) => n + (f !== t && f.d < MIND.side ? power(f.o) : 0), 0) : 0,
+    mine = e ? (power(m) + team.help) / (power(e) + threat) : 9,
     weak = e && toughness(e) < e.max * 0.35,
     rest = e && !lost && k > 0.3 && R < w.ring - 10 && d > spell(e.picks, e.up).range * 0.75 && tired(m, e),
-    brave = !rest && (w.duel || (mine > MIND.brave - 0.3 * a.mood * k + (1 - k) * 0.2 && crowd < 3) || (weak && !low));
+    brave = !rest && (w.duel || (mine > MIND.brave - 0.3 * a.mood * k + (1 - k) * 0.2 && crowd - team.friends < 3) || (weak && !low));
   if (e && !lost && low && d < 14 && !w.duel && !(weak && mine > 1) && !(heart && heart.d < d * 1.2)) {
     const pad =
       k > 0.4 &&
@@ -289,22 +299,28 @@ export function think(w, m, dt) {
     if (b) return walk((b.x - m.x) / 4, (b.z - m.z) / 4);
   }
   const sr = k > 0.25 && pick(w.shrines, 16 + 20 * k, null, o => o.cool <= 0);
-  if (sr && (sr.d < 12 || a.mood > 0.45)) return sr.d > 1.4 ? go(sr) : walk(0, 0);
-  const near = w.gems.filter(g => Math.abs(g.x - m.x) < 15 && Math.abs(g.z - m.z) < 15),
+  if (sr && (sr.d < 12 || a.mood > 0.45)) return sr.d > 1.4 ? go(sr) : walk(team.px, team.pz);
+  const { home } = team,
+    near = w.gems.filter(g => Math.abs(g.x - m.x) < 15 && Math.abs(g.z - m.z) < 15),
     gem = pick(
       near,
       15,
-      k > 0.4
+      k > 0.4 || home
         ? (o, q) => {
-            let n = 0;
-            for (const j of near) if (Math.abs(j.x - o.x) < 3.5 && Math.abs(j.z - o.z) < 3.5) n++;
-            return n / (q + 2.5);
+            let n = k > 0.4 ? 0 : 1;
+            if (!n) for (const j of near) if (Math.abs(j.x - o.x) < 3.5 && Math.abs(j.z - o.z) < 3.5) n++;
+            // Those on the way back to the team are worth more
+            const pull = home ? 1 + (0.8 * ((o.x - m.x) * home.x + (o.z - m.z) * home.z)) / (q || 1) : 1;
+            return (n * pull) / (q + 2.5);
           }
         : null,
     );
   if (gem) return go(gem);
   if (e && !lost && m.lvl > 3 && brave) return walk(ex, ez);
+  // Back to the team, when the way is open. Otherwise toward the center, where everyone ends up
+  if (home && clear(w, m, { x: m.x + home.x * 9, z: m.z + home.z * 9 }, 1)) return walk(home.x + sx, home.z + sz);
+  // Around the center, 24 m from it. The mages of a team each at their own distance, or the two sides would stop out of sight of each other
   const q = inward(w, m.x, m.z),
-    f = R < 24 ? -1 : 1;
+    f = R < 24 * (w.teams ? a.mood : 1) ? -1 : 1;
   return walk(q.x * f + q.z * a.side * 0.4 + sx, q.z * f - q.x * a.side * 0.4 + sz);
 }

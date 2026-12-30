@@ -28,4 +28,10 @@ export const MIND = {
   escape: 1, // 1 when it runs away on its own stream
   rest: 0.08, // share of health it could get back by itself, from which it stays out of fights
   hunt: 17, // meters it goes for an enemy
+  // In a team, see brain-team.js. In meters: how near a friend counts in a fight, how near is too near, and how far a team
+  // of one spreads, which grows with the root of how many they are. Then how far ahead it goes, from its people to the center
+  side: 12,
+  elbow: 6,
+  room: 6,
+  front: 0.5,
 };
