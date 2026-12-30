@@ -525,7 +525,7 @@ const friendLook = ({ id, look }) => ({
   ...look,
 });
 // A person who left and is played by a bot keeps its own look
-export const otherLook = m => (m.bot && !m.look ? botLook(m.id) : friendLook(m));
+export const otherLook = m => (m.bot && !m.look ? botLook(m.face ?? m.id) : friendLook(m));
 
 /** Builds robe, head, hat and beard or hair on b. color is for who has no robe of their own. Returns what dress() and the wardrobe need. */
 export function style(b, { robe, hat, beard, beardColor, size = [1, 1], body = 0, hair: cut = 0 }, color, belt = true) {

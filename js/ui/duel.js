@@ -16,7 +16,7 @@ import { invitation, leaveNet, stopEntering } from '../net/lobby.js';
 import { hostDuel } from '../net/match.js';
 import { seen } from '../net/room.js';
 import { buildWorld } from '../render/world.js';
-import { DUEL_MAP } from '../sim/constants.js';
+import { BOTS, DUEL_MAP } from '../sim/constants.js';
 import * as SIM from '../sim/index.js';
 import { dailyText, settleDailyDuel, twistText } from './daily.js';
 import { demo } from './flow.js';
@@ -73,7 +73,7 @@ const foe = () => seen().find(p => !p.sameTab && p.presence.r === (net.host ? 'c
 
 /* ---- rounds, on the device that decides ---- */
 function newDuel() {
-  Object.assign(D, start({}, D.side), { id: 1 + ((Math.random() * 8e8) | 0), online: D.online, name: D.name, skill: D.skill, code: D.code, open: D.open, day: D.day });
+  Object.assign(D, start({}, D.side), { id: 1 + ((Math.random() * 8e8) | 0), online: D.online, name: D.name, face: D.face, skill: D.skill, code: D.code, open: D.open, day: D.day });
   if (!D.online) D.deal = SIM.dealBot(D.skill, D.day ? dice(D.day.seed) : undefined);
   nextRound();
 }
@@ -104,7 +104,7 @@ function fight() {
     setWait(0);
     setWorld(SIM.createDuel({ seed: D.day ? D.day.seed + D.round : setSeed(seed + 1), hands: D.hands, skill: D.skill, pets: [myPet()], laws: D.day?.laws }));
     if (save.nick) me().name = save.nick;
-    w.mages[1].name = D.name;
+    Object.assign(w.mages[1], { name: D.name, face: D.face }); // its number is always 1, so its look has another one
     floats.length = 0;
     drop();
     buildWorld();
@@ -412,7 +412,7 @@ const resultText = () =>
 /** The duel of the daily challenge: its bot plays the same hands against everybody. */
 export function startDailyDuel(day) {
   leaveNet();
-  D = start({ online: false, skill: day.skill, name: day.foe, day }, 0);
+  D = start({ online: false, skill: day.skill, name: day.foe, face: BOTS.indexOf(day.foe), day }, 0);
   show('duel');
   newDuel();
 }
@@ -425,8 +425,9 @@ export function initDuel() {
   $('duelBot').onclick = () =>
     beforeMatch('F', () => {
       leaveNet();
-      const names = ['Orlo', 'Brina', 'Vesper', 'Isolde', 'Wren', 'Zeno'];
-      D = start({ online: false, skill: duelSkill(), name: names[(Math.random() * names.length) | 0] }, 0);
+      const names = ['Orlo', 'Brina', 'Vesper', 'Isolde', 'Zeno', 'Wren'], // a man, a woman and so on, see botLook()
+        n = (Math.random() * names.length) | 0;
+      D = start({ online: false, skill: duelSkill(), name: names[n], face: n }, 0);
       show('duel');
       newDuel();
     });

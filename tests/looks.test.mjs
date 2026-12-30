@@ -91,6 +91,12 @@ test('half of the bots are women, from the first ones, and any hat goes on both'
   assert.ok(new Set(bots.slice(1, 11).filter(look => look.body).map(look => look.hair)).size >= 5);
 });
 
+test('the bot of a duel looks like its own number, not like the second mage', () => {
+  const seen = [0, 1, 2, 3, 4, 5].map(face => otherLook({ id: 1, bot: true, face }));
+  assert.deepEqual(seen.map(look => look.body), [0, 1, 0, 1, 0, 1]);
+  assert.equal(new Set(seen.map(look => look.words)).size, 6);
+});
+
 test('a person online looks as they chose, also after a bot takes their place', () => {
   const look = { body: 1, grave: 7, words: 13 };
   for (const bot of [false, true]) {
