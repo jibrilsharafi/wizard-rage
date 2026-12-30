@@ -55,7 +55,7 @@ const KINDS = {
   },
   hair: { values: numbers(HAIRS), name: v => HAIRS[v], picture: v => hairPicture(v, wearing()) },
   grave: { values: numbers(GRAVES), name: v => GRAVES[v][0], picture: gravePicture },
-  words: { values: numbers(WORDS), name: v => `“${WORDS[v]}”` },
+  words: { values: numbers(WORDS), name: v => t('“{words}”', { words: WORDS[v] }) },
   pet: { values: Object.keys(PETS), name: v => PETS[v]?.[0] ?? t('No pet yet'), picture: petPicture },
 };
 /* What a screen reader calls each group. The two of the farewell are also written below. */

@@ -1052,6 +1052,7 @@ export default {
   '{name} hair': 'Chioma {name}',
   '{name} hair and beard': 'Chioma e barba {name}',
   '{name} farewell': "{name} per l'addio",
+  '“{words}”': '“{words}”',
   'Last words “{words}”': 'Ultime parole “{words}”',
   'What stays where you fall': 'Cosa resta dove cadi',
   'Your last words': 'Le tue ultime parole',

@@ -973,6 +973,7 @@ export default {
   '{name} hair': 'Melena {name}',
   '{name} hair and beard': 'Melena y barba {name}',
   '{name} farewell': '{name} para el adiós',
+  '“{words}”': '“{words}”',
   'Last words “{words}”': 'Últimas palabras “{words}”',
   'What stays where you fall': 'Lo que queda donde caes',
   'Your last words': 'Tus últimas palabras',

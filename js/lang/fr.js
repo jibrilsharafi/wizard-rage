@@ -430,6 +430,7 @@ export default {
   '{name} hair': 'Chevelure : {name}',
   '{name} hair and beard': 'Barbe ou chevelure : {name}',
   '{name} farewell': 'Adieux : {name}',
+  '“{words}”': '« {words} »',
   'Last words “{words}”': 'Derniers mots « {words} »',
   '{n} of {all}': '{n} sur {all}',
   '{n} of {all} trophies': '{n} trophées sur {all}',
