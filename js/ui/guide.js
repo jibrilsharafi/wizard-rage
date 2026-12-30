@@ -209,6 +209,16 @@ const world = () => {
         fact('', t('Jump pads'), t('Throw you far. Nothing hits you in the air.')),
       ]),
     ) +
+    card(
+      t('Two teams'),
+      `<p>${t('Play online, and the host can split the match into Sun and Moon. Bots fill both.')}</p>` +
+        facts([
+          fact(`<i class="side ours"></i>`, t('Blue is your team'), t('Your spells never touch it, and fly through it. Blue arrows lead to your friends.')),
+          fact(`<i class="side"></i>`, t('Pink is the other one'), t('It wins or loses together, like yours.')),
+          fact(ic('eye'), t('You fell'), t('Watch your team. If it wins, you win too.')),
+          fact(trophyIcon('shrines'), t('Shrine'), t('Stand on it with your team only, and everyone on it gets the reward.')),
+        ]),
+    ) +
     card(t('Bots'), `<p>${t('They have your body, your speed and your spells. Difficulty only makes them think better.')}</p><p>${t('Win on Master on a map to open Rage there: levels that add one rule each, and never end.')}</p>`)
   );
 };
