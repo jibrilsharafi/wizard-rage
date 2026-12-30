@@ -5,6 +5,16 @@ import { t } from './lang.js';
 
 export const CHANGES = [
   {
+    version: '1.5.0',
+    title: t('Now you have someone to blame.'),
+    notes: [
+      ['friends', t('Two teams'), t('Online the host can split everyone into Sun and Moon. Friends together, or friends no more.')],
+      ['mage', t('Wizards and witches'), t('Be a man or a woman, with hair to win and to wear.')],
+      ['skull', t('Leave in style'), t('Choose what stays where you fall: smoke, a gravestone, a garden gnome.')],
+      ['pencil', t('Last words'), t('Everyone near you reads them. Trophies open the better ones.')],
+    ],
+  },
+  {
     version: '1.4.0',
     title: t('Dead, but not quiet.'),
     notes: [
