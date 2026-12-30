@@ -26,7 +26,7 @@ export function hurt(w, m, d, by, dot) {
     foe = src && src !== m;
   if (foe) {
     d *= pure(src.picks) * (1 + TUNE.style.heat * src.heat * pw(src)) * (1 + LAW.power * law(w, 'power'));
-    d *= spellDamage(src.picks, w.duel);
+    d *= spellDamage(src.picks);
     if (cnt(src, 'W') > 1 && (m.slow > 0 || m.frz > 0)) d *= 1.2;
     src.dealt += Math.min(d, m.hp);
     if (!dot && src.alive) {

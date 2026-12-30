@@ -4,9 +4,12 @@ export const TUNE = {
   heal: 80, // health from a heart
   // Damage of three equal elements, against the reactions and styles that a mix has
   pure: { F: 1.6, W: 1.15, E: 1.05 },
-  // Damage of the spells that were too weak in a match, the others are 1. A duel has its own numbers
+  // Damage of the spells that were too weak or too strong, the others are 1. The same in a match and in a duel
   // prettier-ignore
-  spell: { FFW: 1.25, FFE: 1.08, FWF: 1.25, FWW: 1.25, FEF: 1.18, FEW: 1.15, FEE: 1.12, WFF: 1.08, WWF: 1.1, WWE: 1.2, EWE: 1.3 },
+  spell: {
+    FFF: 1.1, FFW: 1.4, FFE: 1.22, FWF: 1.25, FWW: 1.25, FEF: 1.35, FEW: 1.15, FEE: 1.12,
+    WFF: 1.08, WFE: 0.88, WWF: 1.02, WWW: 0.95, WWE: 1.08, WEW: 0.93, WEE: 0.93, EWF: 0.8, EWE: 1.3,
+  },
   ultCooldown: 16,
   // Degrees a player's spell may bend toward an enemy. Keys only have eight directions, 45 degrees apart
   aim: { keys: 15, touch: 6 },
@@ -59,17 +62,10 @@ export const TUNE = {
   raise: { near: 3, time: 3, more: 2, health: 0.4 },
   // What friends within `near` meters get of the crystals, the kills and the hearts of a mage, the `most` nearest ones
   share: { near: 10, part: 0.5, most: 3 },
-  // Duels: falls before a round is lost, seconds before a mage comes back, and what each spell does to the damage there.
-  // A blast is worth less with one rival than in a crowd. Why and how: docs/decisions/duel.md
+  // Duels: falls before a round is lost, and seconds before a mage comes back. Why: docs/decisions/duel.md
   duel: {
     lives: 3,
     back: 2,
-    // prettier-ignore
-    spell: {
-      FFF: 0.97, FFW: 1.31, FFE: 1.09, FWF: 1.09, FWW: 1.01, FWE: 0.83, FEF: 1.24, FEW: 1.11, FEE: 0.95,
-      WFF: 0.88, WFW: 0.83, WFE: 0.63, WWF: 0.71, WWW: 0.78, WWE: 0.83, WEF: 0.72, WEW: 0.74, WEE: 0.7,
-      EFF: 0.87, EFW: 1.05, EFE: 0.92, EWF: 0.6, EWW: 0.86, EWE: 1.11, EEF: 0.73, EEW: 0.78, EEE: 0.84,
-    },
   },
   // Gain per upgrade level. Range also speeds spells up and widens the view; area also makes effects last longer.
   up: { dmg: 0.15, rate: 0.19, range: 0.2, size: 0.13, move: 0.085, hp: 0, style: 0.28 },

@@ -71,7 +71,7 @@
 - Why: Over 1000 matches on all maps and difficulties water was 2.9 points above the average, earth 0.7 and fire 2.2 below. Small changes of damage, tried over 500 matches, moved almost nothing, and the game felt balanced to play.
 - Instead of: Small corrections of damage.
 - When: 25 Dec 2026
-- Note: Duels have their own numbers, see "Damage of its own for each of the 27 spells".
+- Note: Since 1.6.0 Magma Sink does 20% less, see "One damage for each spell, in duels too".
 
 ### Walls stop spells, rocks stop two elements
 - Decided: Walls stop every spell, but blasts reach behind them. Rocks and trees stop fire and water, and earth drills through. Orange crystals explode and hurt everyone, also who hit them.

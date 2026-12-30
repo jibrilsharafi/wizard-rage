@@ -66,6 +66,15 @@
 - Why: With the stream, the bigger shield, ice that can be shattered and stronger reactions, water won 63 to 68% of the rounds on Normal and Hard. Now, in 5,000 rounds for each skill, fire, water and earth win 44, 53 and 53% on Normal, 43, 55 and 52% on Hard, 62, 41 and 46% at Master.
 - When: 28 Dec 2026, version 1.3.0
 - Note: Rounds between Master bots last about 38 s, because they rest to get their shield back.
+- Status: replaced by "One damage for each spell, in duels too"
+
+### One damage for each spell, in duels too
+- Decided: A spell does the same damage in a duel and in a match. The 27 factors only for duels are gone. Everywhere, Magma Sink does 20% less, four spells that start with fire 10 to 14% more and six that start with water 5 to 12% less.
+- Why: A match often ends one against one, so a spell held back only in duels makes no sense to who plays. It is easier to understand, also when the duels are less even. Magma Sink was too strong in both: in 1,119 matches it won about 1.8 times its fair share, and in duels it won 68% of the rounds on Normal and 78% at Master.
+- Note: Magma Sink does the most to a single rival, 304 for each cast against 124 to 265 of the others. Its rock hits, the vortex holds the rival in the fire, and both reactions with fire go off, steam and magma. With 20% less it wins 56% of the duel rounds on Normal and 70% at Master.
+- Note: With Magma Sink alone corrected, water won 61% of the duel rounds on average, more than the 60% that a test allows. After the other small corrections fire, water and earth win 42, 60 and 48% on Normal, 40, 63 and 47% on Hard, 57, 50 and 43% at Master. With the factors only for duels it was 46, 52 and 52%, 44, 55 and 51%, 61, 41 and 49%. In matches the three elements outlive as many mages as before, within one point.
+- Instead of: The 27 factors measured again after the healing pools, 0.55 to 1.35, which brought the spells to 1.4 points from even. Magma Sink had 55% of its damage in a duel and all of it in a match.
+- When: 30 Dec 2026, version 1.6.0
 
 ### Every round ends
 - Decided: The storm waits 30 s and closes the ring completely at 90 s. When both lose their last life together, the round is played again with the same cards.

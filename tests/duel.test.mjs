@@ -112,16 +112,17 @@ test('the third fall loses the round, and so does leaving', () => {
   assert.deepEqual([w.over, w.winner], [true, 0]);
 });
 
-test('every spell has one damage in a duel and another in a match', () => {
-  assert.deepEqual(Object.keys(SIM.TUNE.duel.spell).sort(), Object.keys(SIM.NAMES).sort());
+test('a spell does the same damage in a duel and in a match', () => {
   const hit = duel => {
-    const w = SIM.createDuel({ seed: 1, hands: ['FFWF', 'FEWF'], humans: 2 });
+    const w = SIM.createDuel({ seed: 1, hands: ['EWFF', 'FEWF'], humans: 2 });
     w.duel = duel;
     w.ev.length = 0;
     hurt(w, w.mages[1], 10, 0);
     return w.ev.find(e => e.t === 'dmg').d;
   };
-  assert.ok(Math.abs(hit(true) / hit(false) - SIM.TUNE.duel.spell.FFW / SIM.TUNE.spell.FFW) < 1e-9);
+  assert.equal(hit(true), hit(false));
+  assert.ok(SIM.TUNE.spell.EWF < 1, 'Magma Sink is held back in both');
+  assert.ok(Object.keys(SIM.TUNE.spell).every(k => SIM.NAMES[k]));
 });
 
 test('no element is a mistake', () => {

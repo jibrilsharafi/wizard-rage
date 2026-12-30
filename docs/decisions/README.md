@@ -99,6 +99,7 @@ The reasons are in the entry named after each one.
 - [Damage of its own for each of the 27 spells](duel.md#damage-of-its-own-for-each-of-the-27-spells)
 - [New damage for the spells of a duel](duel.md#new-damage-for-the-spells-of-a-duel)
 - [Duel damage after the stream and the shield](duel.md#duel-damage-after-the-stream-and-the-shield)
+- [One damage for each spell, in duels too](duel.md#one-damage-for-each-spell-in-duels-too)
 - [Every round ends](duel.md#every-round-ends)
 - [The first ultimate after 8 seconds](duel.md#the-first-ultimate-after-8-seconds)
 - [An arrow to the rival](duel.md#an-arrow-to-the-rival)

@@ -107,7 +107,7 @@ function stat(p, o, n) {
   const s = SIM.spell(p.picks, { ...p.up, [o]: n }),
     q = 1 + n * SIM.TUNE.up[o];
   return {
-    dmg: [s.dmg * SIM.hitDamage(p.picks[0]) * SIM.pure(p.picks) * SIM.spellDamage(p.picks, w.duel), 0, '{n}'],
+    dmg: [s.dmg * SIM.hitDamage(p.picks[0]) * SIM.pure(p.picks) * SIM.spellDamage(p.picks), 0, '{n}'],
     rate: [s.cd, 2, '{n} s'],
     range: [s.range, 0, '{n} m'],
     size: [s.size * 100, 0, '{n}%'],
