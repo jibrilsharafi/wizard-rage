@@ -4,7 +4,7 @@ import { drinks, prey, space, surfs, tired } from './brain-element.js';
 import { ahead, distance, power, reaction, toughness, ultHits } from './brain-fight.js';
 import { ghost, noticeShot, remember, searchBush, sightOf } from './brain-memory.js';
 import { MIND } from './brain-mind.js';
-import { teamAround } from './brain-team.js';
+import { rescue, teamAround } from './brain-team.js';
 import { blocked } from './combat.js';
 import { FAV, TURN } from './constants.js';
 import { H, rnd } from './math.js';
@@ -149,8 +149,12 @@ export function think(w, m, dt) {
     }
   }
 
+  // --- a friend to bring back, when nobody is near enough to stop it
+  const help = w.teams && !(low && d < 14) && rescue(w, m, mates),
+    calm = help && !foes.some(f => f.d < MIND.safe || H(f.o.x - help.o.x, f.o.z - help.o.z) < MIND.free);
+
   // --- the storm
-  if (R > w.ring - 6 - 7 * k) {
+  if (!(calm && R < w.ring - 1) && R > w.ring - 6 - 7 * k) {
     const q = inward(w, m.x, m.z);
     if (!(see && m.cd < 0.1 && R < w.ring - 2 && d < s.range * 0.9 && rnd(w) < k * 0.5)) return walk(q.x * 2.4, q.z * 2.4);
   }
@@ -191,7 +195,11 @@ export function think(w, m, dt) {
   // --- a wall or a corner holds it: pick an open way and keep to it for a while
   if (w.t - (a.at?.t ?? -9) > 1.6) {
     const near =
-      a.at && w.t - a.at.t < 2.2 && H(a.at.x - m.x, a.at.z - m.z) < 0.9 && !w.shrines.some(o => H(o.x - m.x, o.z - m.z) < 3);
+      a.at &&
+      w.t - a.at.t < 2.2 &&
+      H(a.at.x - m.x, a.at.z - m.z) < 0.9 &&
+      !w.shrines.some(o => H(o.x - m.x, o.z - m.z) < 3) &&
+      !(help && help.d < 3);
     a.at = { x: m.x, z: m.z, t: w.t };
     a.way = null;
     if (near)
@@ -203,6 +211,7 @@ export function think(w, m, dt) {
       }
   }
   if (a.way && (!e || d > 9)) return walk(a.way.x * 1.8, a.way.z * 1.8);
+  if (calm) return walk(help.x * 1.4, help.z * 1.4);
 
   // --- a drink from my own stream
   if ((!e || d > 11) && drinks(m)) {
@@ -242,7 +251,7 @@ export function think(w, m, dt) {
       w.hearts.length &&
       pick(w.hearts, 18 + 14 * k, k > 0.4 ? (o, g) => -g - (e && !lost && H(o.x - e.x, o.z - e.z) < g ? 8 : 0) : null);
   // The friends of the enemy count too. Without teams it has none: the others around fight it as well
-  const threat = w.teams ? foes.reduce((n, f) => n + (f !== t && f.d < MIND.side ? power(f.o) : 0), 0) : 0,
+  const threat = w.teams ? foes.reduce((n, f) => n + (f !== t && f.d < MIND.side && allies(f.o, e) ? power(f.o) : 0), 0) : 0,
     mine = e ? (power(m) + team.help) / (power(e) + threat) : 9,
     weak = e && toughness(e) < e.max * 0.35,
     rest = e && !lost && k > 0.3 && R < w.ring - 10 && d > spell(e.picks, e.up).range * 0.75 && tired(m, e),

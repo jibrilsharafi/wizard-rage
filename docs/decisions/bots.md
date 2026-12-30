@@ -88,6 +88,12 @@
 - When: 30 Dec 2026, version 1.5.0
 - Note: `node tools/bots.mjs teams` measures it. With bots only, each side wins about half: Sun won 675 of 1,300 matches.
 
+### Bots bring back their friends
+- Decided: The nearest standing bot of the team goes to a fallen friend, people first, when no enemy is within 5 m of it and 3 m of the fallen. In a squad it goes from anywhere, in two teams from 20 m, or 40 m for a person. It walks around walls and lava.
+- Why: Without it only people would bring anybody back, and who plays with bots would just wait.
+- Instead of: Keeping the squad within 7 or 11 m of each other: they brought back fewer people and won 28 of 120 matches instead of 40.
+- When: 30 Dec 2026, version 1.5.0
+
 ### No neural networks
 - Decided: Bots follow rules that can be read, with numbers found by letting versions of them fight each other.
 - Why: Up to 120 of them think on a phone. A network would have to be trained again after every change of the balance, and it learns to win, not to be a fair rival at four levels.

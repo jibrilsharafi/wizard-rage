@@ -44,10 +44,10 @@ function nav(w) {
     const k = Math.floor((o.x + 110) / 4) * 64 + Math.floor((o.z + 110) / 4);
     g.has(k) ? g.get(k).push(o) : g.set(k, [o]);
   }
-  c = { g, by: new Map(), lava: w.areas.filter(a => a.t === 'lava'), d: new Float32Array(CN * CN).fill(1e9) };
-  CACHE.set(w.walls, c);
   const shut = new Uint8Array(CN * CN),
-    lava = c.lava;
+    lava = w.areas.filter(a => a.t === 'lava');
+  c = { g, by: new Map(), lava, shut, to: new Map() };
+  CACHE.set(w.walls, c);
   for (let i = 0; i < CN; i++)
     for (let j = 0; j < CN; j++) {
       const x = i * 2 - 103,
@@ -55,8 +55,15 @@ function nav(w) {
       if (!inside(w, x, z) || hitWall(w, x, z, 0.75) || lava.some(a => H(a.x - x, a.z - z) < a.r + 0.4))
         shut[i * CN + j] = 1;
     }
-  const q = [52 * CN + 52];
-  c.d[q[0]] = 0;
+  c.d = flood(shut, 52 * CN + 52);
+  return c;
+}
+
+/** Steps from every cell to this one, around walls and lava. */
+function flood(shut, from) {
+  const d = new Float32Array(CN * CN).fill(1e9),
+    q = [from];
+  d[from] = 0;
   for (let n = 0; n < q.length; n++) {
     const k = q[n],
       i = (k / CN) | 0,
@@ -68,14 +75,14 @@ function nav(w) {
           e = x * CN + z;
         if (x < 0 || z < 0 || x >= CN || z >= CN || shut[e] || (a && b && (shut[i * CN + z] || shut[x * CN + j])))
           continue;
-        const v = c.d[k] + (a && b ? 1.41 : 1);
-        if (v < c.d[e] - 0.01) {
-          c.d[e] = v;
+        const v = d[k] + (a && b ? 1.41 : 1);
+        if (v < d[e] - 0.01) {
+          d[e] = v;
           q.push(e);
         }
       }
   }
-  return c;
+  return d;
 }
 
 export function around(w, x, z, fn) {
@@ -93,9 +100,23 @@ export function around(w, x, z, fn) {
 
 export const hitWall = (w, x, z, r) => (w.walls.length ? around(w, x, z, o => H(o.x - x, o.z - z) < WR + r) : null);
 
-export function inward(w, x, z) {
-  // unit step along the shortest open way to the center
-  const d = nav(w).d;
+/** Unit step along the shortest open way to the center. */
+export const inward = (w, x, z) => along(nav(w).d, x, z, 0, 0);
+
+const WAYS = 24; // places whose ways are remembered
+/** Unit step along the shortest open way to the place at. */
+export function toward(w, x, z, at) {
+  const { to, shut } = nav(w),
+    k = cell(at.x) * CN + cell(at.z);
+  if (!to.has(k)) {
+    if (to.size >= WAYS) to.delete(to.keys().next().value);
+    to.set(k, flood(shut, k));
+  }
+  return along(to.get(k), x, z, at.x, at.z);
+}
+
+/** Follows the steps down from (x, z) to (tx, tz), or goes straight when they do not help. */
+function along(d, x, z, tx, tz) {
   let i = cell(x),
     j = cell(z);
   for (let s = 0; s < 3; s++) {
@@ -120,9 +141,9 @@ export function inward(w, x, z) {
     dz = j * 2 - 103 - z,
     l = H(dx, dz);
   if (l < 0.5 || d[i * CN + j] > 1e8) {
-    dx = -x;
-    dz = -z;
-    l = H(x, z) || 1;
+    dx = tx - x;
+    dz = tz - z;
+    l = H(dx, dz) || 1;
   }
   return { x: dx / l, z: dz / l };
 }

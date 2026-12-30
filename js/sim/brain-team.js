@@ -1,7 +1,9 @@
 // How a bot plays with its team. In a match without teams nobody is on its side, and nothing here changes what it does.
+import { clear, toward } from './arena.js';
 import { power } from './brain-fight.js';
 import { MIND } from './brain-mind.js';
 import { H } from './math.js';
+import { allies } from './teams.js';
 
 const ALONE = { friends: 0, help: 0, px: 0, pz: 0, home: null };
 
@@ -49,4 +51,25 @@ export function teamAround(m, mates) {
   // The more they are, the more room they take
   if (d > MIND.room * Math.sqrt((n + 1) / (people || 1))) out.home = { x: hx / d, z: hz / d };
   return out;
+}
+
+/**
+ * The fallen friend that bot m should bring back, with the way to it, or null: { o, d, x, z }. People come first, then the nearest.
+ * Only the closest standing bot goes, so the others go on fighting. In a squad no friend is too far.
+ */
+export function rescue(w, m, mates) {
+  const far = w.size ? Infinity : MIND.rescue,
+    gap = (a, b) => H(a.x - b.x, a.z - b.z);
+  let best = null;
+  for (const o of w.mages) {
+    if (!o.down || !allies(m, o)) continue;
+    const d = gap(o, m);
+    if (d > far * (o.bot ? 1 : 2) || H(o.x, o.z) > w.ring - 3) continue;
+    if (best && (best.o.bot === o.bot ? best.d <= d : !best.o.bot)) continue;
+    if (!mates.some(q => q.bot && gap(q, o) < d)) best = { o, d };
+  }
+  if (!best) return null;
+  const { o, d } = best;
+  if (d < 1.2) return { ...best, x: 0, z: 0 };
+  return { ...best, ...(clear(w, m, o, 1) ? { x: (o.x - m.x) / d, z: (o.z - m.z) / d } : toward(w, m.x, m.z, o)) };
 }

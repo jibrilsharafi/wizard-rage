@@ -5,7 +5,7 @@
 //   node tools/bots.mjs cross --ref main --n 1000             new Easy against old Normal, and so on
 //   node tools/bots.mjs spells --n 6000                       share of duels won by each spell
 //   node tools/bots.mjs game  --n 40 --skill 3                normal matches: length, storm, lava
-//   node tools/bots.mjs teams --n 80 --skill 3                normal matches against matches in two teams: length, who wins, storm
+//   node tools/bots.mjs teams --n 80 --skill 3 --map 3        everyone alone, squads of 2 and 4, two teams: length, falls, who comes back
 //   node tools/bots.mjs play  --n 300                         simple players with one habit against each difficulty
 //   node tools/bots.mjs cost  --ref main                      milliseconds for a tick, with 100 mages
 // --set far.F=0.5,rush=2 changes numbers of the new brain for one run.
@@ -105,8 +105,8 @@ async function work({ dir, set }) {
       );
       return { winner: w.winner ?? -1, t: w.t, kills: w.mages.map(m => m.kills), dealt: w.mages.map(m => m.dealt) };
     },
-    match({ seed, map, skill, mixed, all, k, odd, habit, teams }) {
-      const w = SIM.create({ seed, map, skill, player: habit && 'FWE'[seed % 3], teams: teams ? [] : null }),
+    match({ seed, map, skill, mixed, all, k, odd, habit, split }) {
+      const w = SIM.create({ seed, map, skill, player: habit && 'FWE'[seed % 3], ...SIM.teamsOf(split, []) }),
         s = helpers(w);
       if (all) w.mages.forEach(m => (m.ai.old = true));
       if (mixed) w.mages.forEach((m, i) => (m.ai.old = i % 2 === odd));
@@ -115,6 +115,9 @@ async function work({ dir, set }) {
       return {
         t: w.t,
         won: SIM.winningTeam(w),
+        over: w.over,
+        falls: w.mages.reduce((n, m) => n + (m.falls || 0), 0),
+        last: w.mages.filter(m => !m.alive).length,
         left: w.mages.filter(m => m.alive).length,
         mages: w.mages.map(m => ({
           old: !!m.ai.old,
@@ -329,16 +332,19 @@ export async function measure(what, o = {}) {
     if (what === 'teams') {
       const r = [];
       for (const map of o.map === undefined ? [3, 4, 2, 1, 0] : [o.map])
-        for (const teams of [false, true]) {
-          const out = await runAll(dir, set, seeds.map(seed => ({ type: 'match', seed, map, skill: o.skill ?? 3, teams }))),
+        for (const split of [0, 2, 4, 'two']) {
+          const out = await runAll(dir, set, seeds.map(seed => ({ type: 'match', seed, map, skill: o.skill ?? 3, split }))),
             all = out.flatMap(x => x.mages),
             won = team => out.filter(x => x.won === team).length / n;
           r.push({
             map,
-            teams,
+            split,
             t: median(out.map(x => x.t)),
+            longest: Math.max(...out.map(x => x.t)),
+            endless: out.filter(x => !x.over).length,
             storm: all.filter(m => m.by === -1).length / all.length,
-            ...(teams ? { sun: won(0), moon: won(1), nobody: won(-1), left: median(out.map(x => x.left)) } : {}),
+            ...(split ? { nobody: won(-1), back: out.reduce((a, x) => a + x.falls - x.last, 0) / n } : {}), // times somebody came back, for each match
+            ...(split === 'two' ? { sun: won(0), moon: won(1) } : {}),
           });
         }
       return r;

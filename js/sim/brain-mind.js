@@ -34,4 +34,7 @@ export const MIND = {
   elbow: 6,
   room: 6,
   front: 0.5,
+  rescue: 20, // meters a bot goes to bring back a bot of its team, twice as far for a person. In a squad it always goes
+  safe: 5, // meters from the nearest enemy, and from the friend to the nearest enemy, to try it
+  free: 3,
 };
