@@ -55,6 +55,9 @@ function focus(i) {
   return mate(look) ? look : w.mages.find(mate) || own;
 }
 
+/** The fall of the mage guest i was watching. By now focus() is on the next one, who can be far away. */
+const followed = (i, e) => e.t === 'die' && e.id === net.look[i] && !w.mages[i].alive && w.mages[e.id].team === w.mages[i].team;
+
 /** How many people who died have this mage on their screen. A guest knows it only for the mage they follow. */
 export const watchers = id => (!net ? 0 : net.host ? net.ids.filter((_, i) => net.eyes[i] === id && !w.mages[i].alive && !away(i)).length : net.watching || 0);
 
@@ -104,7 +107,7 @@ export function queueEvents() {
     let s = '';
     for (const i of guests) {
       const f = focus(i).id,
-        own = [e.id, e.by].includes(i) || (e.t === 'dmg' && [e.id, e.by].includes(f)); // f is another mage only after dying
+        own = [e.id, e.by].includes(i) || (e.t === 'dmg' && [e.id, e.by].includes(f)) || followed(i, e); // f is another mage only after dying
       if ((e.t === 'gem' || e.t === 'xp') && e.id !== i) continue;
       if (!own && (e.t === 'dmg' || !sees(focus(i), e, 1))) continue;
       const line = lineOf(i);

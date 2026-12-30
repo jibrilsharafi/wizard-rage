@@ -335,3 +335,28 @@ test('the arrow to a friend far away in a crowd is right, because everyone trave
     assert.ok(Math.hypot(guest.mages[0].tx - friend.x, guest.mages[0].tz - friend.z) < 1.5, `after ${i} snapshots`);
   }
 });
+
+test('who watches a mage sees it fall, also when the next one is far away', () => {
+  const start = { seed: 3, map: 0, humans: ['F', 'W', 'E'], teams: [0, 0, 1] };
+  /** What guest 1 hears of the fall of mage id, seen from far away. */
+  const hears = (id, { look = id, alive = false, teams } = {}) => {
+    const host = SIM.create({ ...start, teams }),
+      { x, z } = Object.assign(host.mages[id], { x: 60, z: 0, alive: false });
+    host.mages.forEach((m, i) => i !== id && Object.assign(m, { x: -60, z: 0 }));
+    host.mages[1].alive = alive;
+    host.ev = [{ t: 'die', id, by: 5, d: 0, x, z }];
+    setWorld(host);
+    setNet(online(host.rocks, { look: { 1: look }, eyes: { 1: look }, sq: 1 }));
+    queueEvents();
+    const guest = SIM.create({ ...start, teams });
+    receive(guest, listening(guest), 1, snap(1));
+    return guest.ev.map(e => [e.t, e.id]);
+  };
+  const { teams } = start;
+  assert.deepEqual(hears(0, { teams }), [['die', 0]], 'a friend');
+  assert.deepEqual(hears(2), [['die', 2]], 'anyone in a match without teams');
+  // A changed program could ask for these
+  assert.deepEqual(hears(2, { teams }), [], 'an enemy');
+  assert.deepEqual(hears(2, { alive: true }), [], 'by who is still alive');
+  assert.deepEqual(hears(2, { look: 0 }), [], 'somebody else');
+});
