@@ -9,10 +9,12 @@ export const OPENS = {
   robe: {
     1: 'ult1', 2: 'bush', 3: 'kills5', 4: 'maps', 5: 'hearts', 6: 'storm', 7: 'self',
     8: 'gems', 9: 'kills100', 10: 'pets', 11: 'noult', 12: 'peace', 13: 'ult15', 14: 'masters', 15: 'platinum',
+    16: 'team1', 17: 'duel1', 18: 'raised', 19: 'carry', 20: 'splits', 21: 'duelmaster',
   },
   hat: {
     1: 'elements', 2: 'shrines',
     3: 'last', 4: 'walk', 5: 'ambush', 6: 'pads', 7: 'second', 8: 'arena', 9: 'guard', 10: 'friend', 11: 'win100',
+    12: 'raise10', 13: 'duel25',
   },
   beard: { 1: 'close', 3: 'win25', 4: 'arena', 5: 'kills10', 6: 'kills500', 7: 'master', 8: 'walk' },
   beardColor: { 1: 'manual', 2: 'reactions', 3: 'lose10', 4: 'double', 5: 'spells27', 6: 'guard', 7: 'win100' },
@@ -21,6 +23,7 @@ export const OPENS = {
   words: {
     2: 'peace', 3: 'self', 4: 'second', 5: 'friend', 6: 'storm', 7: 'manual',
     8: 'kills100', 9: 'bush', 10: 'streak7', 11: 'rage5', 12: 'grimoire', 13: 'platinum',
+    14: 'team10', 15: 'raised', 16: 'combo', 17: 'fallenwin', 18: 'backseat', 19: 'duelclean', 20: 'daily5',
   },
 };
 

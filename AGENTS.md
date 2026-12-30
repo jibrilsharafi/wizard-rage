@@ -45,6 +45,14 @@ npm run decisions  # rewrite the index of docs/decisions
 - Something new: an icon, a playful title and one short sentence. A fix: an icon and one sentence that says what works now. Six in all at most, the most useful first.
 - Every note has an icon that fits it, one of the `<symbol>`s in `index.html`. A version with something new also has a title with a joke, such as "Dead, but not quiet."
 
+## Trophies
+
+- Every new feature, mode, map, pet or rule gets its trophies in the same version. Look at the ones there are, change those the new rules made too easy, impossible or wrong, and add new challenges where something has none.
+- A trophy can be won alone, against bots. Only `friend` needs another person.
+- It opens something when it can: a new look goes at the end of its list in `js/core/content.js`, because the save keeps positions.
+- What to touch: the rule in `js/core/trophies.js`, what is counted in `tally.js`, name and text in `trophy-content.js`, a picture of its own in `trophy-icons.js`, what it opens in `unlocks.js`, a test in `tests/trophies.test.mjs`.
+- An id never changes, and a trophy already won is never taken back.
+
 ## Buttons
 
 The same action always has the same words, icon and style.

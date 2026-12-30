@@ -6,6 +6,7 @@
 }
 .corner {
   display: flex;
+  align-items: center;
   gap: 8px;
   flex: none;
 }
@@ -33,9 +34,6 @@
 #toAccount .i {
   font-size: 22px;
 }
-.corner .short {
-  display: none;
-}
 .corner #mute {
   margin-left: auto;
 }
@@ -43,12 +41,6 @@
 @media (max-width: 400px), (max-height: 520px) and (orientation: landscape) {
   .corner {
     gap: 6px;
-  }
-  .corner .more {
-    display: none;
-  }
-  .corner .short {
-    display: inline;
   }
 }
 #home header {

@@ -217,6 +217,8 @@ The reasons are in the entry named after each one.
 - [Longer life without equipment](progress.md#longer-life-without-equipment)
 - [A medal for every spell](progress.md#a-medal-for-every-spell)
 - [Three trophies for the long run](progress.md#three-trophies-for-the-long-run)
+- [Trophies for teams, duels and the days](progress.md#trophies-for-teams-duels-and-the-days)
+- [A ring that closes on the home screen](progress.md#a-ring-that-closes-on-the-home-screen)
 - [One challenge a day, the same for everybody](progress.md#one-challenge-a-day-the-same-for-everybody)
 - [The week gets harder](progress.md#the-week-gets-harder)
 - [Only the first try counts](progress.md#only-the-first-try-counts)

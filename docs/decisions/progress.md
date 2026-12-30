@@ -69,6 +69,18 @@
 - Why: They point to the new things. Rage 5 and not 10, because the platinum must stay within reach.
 - When: 28 Dec 2026, version 1.3.0
 
+### Trophies for teams, duels and the days
+- Decided: Fourteen more trophies: six about teams and friends who come back, one for a win in each kind of team, one for choosing whom to watch, one for winning while down, four for duels, one for 5 daily challenges won. Duels and team matches count only for their own trophies, never for those of the usual matches. The platinum asks for all of them, and who already has it keeps it. What was already counted gives its trophies at the first start.
+- Why: Teams, duels and the daily challenge had almost nothing to win, and new things were added without a goal that points to them.
+- Instead of: Trophies for cheering or for public games, which need other people. A trophy for Rage 10, too far for the platinum.
+- When: 30 Dec 2026, version 1.6.0
+- Note: They open six robes, a halo, a top hat and seven last words. Bots do not wear the halo.
+
+### A ring that closes on the home screen
+- Decided: The trophies button is the first at the top left, with a ring around the cup that fills up and the percent under it.
+- Why: You see how far you are as soon as the game opens, without going to the page.
+- When: 30 Dec 2026, version 1.6.0
+
 ## Daily challenge
 
 ### One challenge a day, the same for everybody

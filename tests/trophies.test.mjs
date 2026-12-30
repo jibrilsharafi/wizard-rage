@@ -1,8 +1,8 @@
 import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { save } from '../js/core/save.js';
-import { did, importHistory, settle, watchMatch } from '../js/core/tally.js';
-import { award, reached, tally, TROPHIES, won } from '../js/core/trophies.js';
+import { did, importHistory, settle, settleDuel, watchMatch } from '../js/core/tally.js';
+import { award, reached, share, tally, TROPHIES, won } from '../js/core/trophies.js';
 import { create, step } from '../js/sim/index.js';
 
 beforeEach(() => {
@@ -130,7 +130,68 @@ test('older players get what their history proves and keep their look', () => {
 test('the platinum needs every other one', () => {
   for (const t of TROPHIES.slice(0, -2)) save.trophies[t.id] = 1;
   assert.deepEqual(award(), []);
-  assert.equal(TROPHIES.at(-2).id, 'friend');
-  did('friend');
+  assert.equal(TROPHIES.at(-2).id, 'daily5');
+  assert.equal(share(), Math.floor(((TROPHIES.length - 2) / TROPHIES.length) * 100));
+  save.daily = { wins: 5 };
+  award();
   assert.ok(won('platinum'));
+  assert.equal(share(), 100);
+});
+
+/** A team match: you and a friend against one enemy. */
+function teamMatch(size = 2) {
+  const w = create({ seed: 4, map: 3, humans: ['F'], teams: [0], size });
+  const [me] = w.mages,
+    mate = w.mages.find(m => m !== me && m.team === 0);
+  return { w, me, mate };
+}
+const finish = ({ w, me }) => {
+  w.over = true;
+  me.place = 1;
+  see(w);
+  return settle(w, me).map(t => t.id);
+};
+
+test('a team win has its own trophies: with the friend, alone, or from the ground', () => {
+  assert.deepEqual(finish(teamMatch()).sort(), ['play1', 'team1']);
+  const alone = teamMatch();
+  alone.mate.alive = false;
+  assert.deepEqual(finish(alone), ['carry']);
+  const down = teamMatch(4);
+  down.me.alive = false;
+  assert.deepEqual(finish(down), ['fallenwin']);
+  assert.deepEqual(finish(teamMatch(0)), ['splits']);
+  assert.equal(tally().teamWins, 4);
+  assert.equal(save.wins, 0);
+});
+
+test('who falls after the match is won did not win from the ground', () => {
+  const m = teamMatch();
+  m.w.over = true;
+  see(m.w);
+  m.me.alive = false;
+  assert.ok(!finish(m).includes('fallenwin'));
+});
+
+test('friends brought back and reactions made by two', () => {
+  const { w, mate } = teamMatch();
+  see(w, { t: 'raise', id: mate.id, by: 0 }, { t: 'raise', id: 0, by: mate.id }, { t: 'steam', id: 5, by: 0, d: 60 }, { t: 'steam', id: 5, by: 0 }, { t: 'magma', id: 5, by: mate.id, d: 60 });
+  assert.deepEqual([tally().raises, tally().combos], [1, 1]);
+  assert.ok(tally().done.includes('raised'));
+});
+
+test('duels give only their own trophies', () => {
+  const ids = duel => settleDuel(duel).map(t => t.id);
+  assert.deepEqual(ids({ won: false, skill: 3, lost: 2 }), []);
+  assert.deepEqual(ids({ won: true, skill: -1, lost: 0 }), ['duel1']);
+  assert.deepEqual(ids({ won: true, skill: 2, lost: 1 }), []);
+  assert.deepEqual(ids({ won: true, skill: 2, lost: 0 }), ['duelclean']);
+  assert.deepEqual(ids({ won: true, skill: 3, lost: 1 }), ['duelmaster']);
+  assert.deepEqual([tally().duels, tally().duelWins, tally().matches], [5, 4, 0]);
+});
+
+test('what was already counted gives its trophies when a new version opens', () => {
+  save.tally.duelWins = 25;
+  importHistory();
+  assert.ok(won('duel1') && won('duel25'));
 });

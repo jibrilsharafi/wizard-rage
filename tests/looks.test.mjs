@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BEARD, BEARD_COLORS, BEARDS, BODIES, GRAVES, HAIRS, HATS, PETS, ROBES, WORDS } from '../js/core/content.js';
+import { BEARD, BEARD_COLORS, BEARDS, BODIES, GRAVES, HAIRS, HATS, PETS, RARE, ROBES, WORDS } from '../js/core/content.js';
 import { save } from '../js/core/save.js';
 import { TROPHIES } from '../js/core/trophies.js';
 import { OPENS, opener, prizes } from '../js/core/unlocks.js';
@@ -77,8 +77,8 @@ test('every mage has a look that exists, and bots leave the rarest to the player
       if (bot) for (const kind in worn) worn[kind].add(look[kind]);
     }
   for (const kind in worn) {
-    assert.equal(worn[kind].size, SIZE[kind] - 1, kind);
-    assert.ok(!worn[kind].has(SIZE[kind] - 1), kind);
+    assert.equal(worn[kind].size, SIZE[kind] - RARE[kind].length, kind);
+    for (const v of RARE[kind]) assert.ok(!worn[kind].has(v), `${kind} ${v}`);
   }
 });
 
@@ -87,7 +87,7 @@ test('half of the bots are women, from the first ones, and any hat goes on both'
     women = list => list.filter(look => look.body).length;
   assert.equal(women(bots), 48);
   assert.equal(women(bots.slice(1, 9)), 4);
-  for (let hat = 0; hat < HATS.length - 1; hat++) assert.equal(new Set(bots.filter(look => look.hat === hat).map(look => look.body)).size, 2, HATS[hat]);
+  for (let hat = 0; hat < HATS.length; hat++) if (!RARE.hat.includes(hat)) assert.equal(new Set(bots.filter(look => look.hat === hat).map(look => look.body)).size, 2, HATS[hat]);
   assert.ok(new Set(bots.slice(1, 11).filter(look => look.body).map(look => look.hair)).size >= 5);
 });
 

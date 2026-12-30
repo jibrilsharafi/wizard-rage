@@ -8,7 +8,7 @@ const HARD = 2;
 /** What the counters hold before the first match. */
 const EMPTY = {
   matches: 0, losses: 0, kills: 0, pads: 0, shrines: 0, gems: 0, hearts: 0, meters: 0, guards: 0,
-  bestKills: 0, bestDamage: 0, bestLevel: 0, bestBush: 0, duels: 0, duelWins: 0, teams: 0, teamWins: 0, ults: [], reactions: [], elements: [], pets: [], done: [],
+  bestKills: 0, bestDamage: 0, bestLevel: 0, bestBush: 0, duels: 0, duelWins: 0, teams: 0, teamWins: 0, raises: 0, combos: 0, splits: [], ults: [], reactions: [], elements: [], pets: [], done: [],
 };
 const fill = () => (save.tally = { ...structuredClone(EMPTY), ...save.tally });
 export const tally = () => (save.tally?.done ? save.tally : fill());
@@ -63,6 +63,20 @@ const RULES = [
   ['grimoire', 'gold', SPELLS.length, () => mastered()],
   ['rage5', 'gold', 5, () => Math.max(...[0, 1, 2, 3, 4].map(rageWon))],
   ['friend', 'bronze', 1, once('friend')],
+  ['team1', 'bronze', 1, total('teamWins')],
+  ['team10', 'silver', 10, total('teamWins')],
+  ['splits', 'silver', 3, variety('splits')],
+  ['raise10', 'silver', 10, total('raises')],
+  ['raised', 'bronze', 1, once('raised')],
+  ['combo', 'silver', 10, total('combos')],
+  ['fallenwin', 'bronze', 1, once('fallenwin')],
+  ['carry', 'silver', 1, once('carry')],
+  ['backseat', 'bronze', 1, once('backseat')],
+  ['duel1', 'bronze', 1, total('duelWins')],
+  ['duel25', 'silver', 25, total('duelWins')],
+  ['duelclean', 'silver', 1, once('duelclean')],
+  ['duelmaster', 'gold', 1, once('duelmaster')],
+  ['daily5', 'silver', 5, () => save.daily?.wins || 0],
 ];
 export const TROPHIES = [
   ...RULES.map(([id, tier, goal, count]) => ({ id, tier, goal, count })),
@@ -71,6 +85,8 @@ export const TROPHIES = [
 
 /** When a trophy was won, or undefined. */
 export const won = id => save.trophies?.[id];
+/** How much of the whole collection is won, in percent. */
+export const share = () => Math.floor((TROPHIES.filter(x => won(x.id)).length / TROPHIES.length) * 100);
 /** How far a trophy is, never past its goal. */
 export const reached = t => Math.min(t.goal, Math.floor(t.count()));
 

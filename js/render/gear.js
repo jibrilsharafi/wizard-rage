@@ -1,5 +1,5 @@
 // What sets mages apart: body, robe, hat, beard or hair, and gold that grows with their level.
-import { BEARD, BEARD_COLORS, BEARDS, BODIES, GRAVES, HAIRS, HATS, ROBES, WORDS } from '../core/content.js';
+import { BEARD, BEARD_COLORS, BEARDS, BODIES, GRAVES, HAIRS, HATS, RARE, ROBES, WORDS } from '../core/content.js';
 import { save } from '../core/save.js';
 import { isOpen } from '../core/unlocks.js';
 import { R3 } from './scene.js';
@@ -213,6 +213,27 @@ const HAT = [
     band: [-0.05, 1.32],
     crown: [0.12, 1.02],
     tilt: -0.16,
+  }),
+  // Halo, over a small cap
+  () => ({
+    parts: [
+      part(new R3.T.SphereGeometry(0.5, 12, 4, 0, Math.PI * 2, 0, Math.PI / 2), [0, -0.08, 0], { size: [1, 0.62, 1] }),
+      part(new R3.T.TorusGeometry(0.5, 0.075, 6, 20), [0, 0.52, 0], { turn: [Math.PI / 2, 0, 0], color: 0xffd84a }),
+    ],
+    band: [-0.04, 1.08],
+    crown: [0.06, 0.7],
+    tilt: -0.12,
+  }),
+  // Top hat
+  () => ({
+    parts: [
+      part(cyl(0.8, 0.8, 0.08, 16), [0, 0.02, 0]),
+      part(cyl(0.56, 0.44, 1.05, 16), [0, 0.56, 0]),
+      part(cyl(0.468, 0.452, 0.17, 16), [0, 0.16, 0], { color: PINK }),
+    ],
+    band: [0.12, 1.02],
+    crown: [0.42, 0.72],
+    tilt: -0.2,
   }),
 ];
 
@@ -497,12 +518,13 @@ export const myLook = () => ({
   words: worn('words', WORDS),
 });
 
-// Bots wear everything but the crown, the gold hair, the endless hair and the last farewells, which only the best players have.
+// Bots wear everything but the gold hair and what is in RARE, which only the best players have.
 // Plain hats and graves come up more often.
-const BOT_HATS = [0, 3, 1, 5, 2, 4, 0, 7, 6, 1, 8, 3, 9, 2, 5, 10],
+const BOT_HATS = [0, 3, 1, 5, 2, 4, 0, 7, 6, 1, 8, 3, 9, 2, 13, 10],
   BOT_BEARDS = [2, 6, 1, 4, 7, 3, 8, 2, 5, 0, 6],
   BOT_HAIRS = [0, 6, 2, 3, 0, 4, 1, 5, 3, 2, 5],
-  BOT_GRAVES = [0, 1, 4, 2, 0, 5, 3, 1, 6];
+  BOT_GRAVES = [0, 1, 4, 2, 0, 5, 3, 1, 6],
+  BOT_WORDS = WORDS.map((_, i) => i).filter(i => !RARE.words.includes(i));
 const botLook = id => ({
   hat: BOT_HATS[(id * 5) % BOT_HATS.length],
   beard: BOT_BEARDS[(id * 3) % BOT_BEARDS.length],
@@ -510,7 +532,7 @@ const botLook = id => ({
   body: (id + (id >> 4)) % 2, // the shift, or each hat would always be on the same body
   hair: BOT_HAIRS[(id * 3) % BOT_HAIRS.length],
   grave: BOT_GRAVES[(id * 4) % BOT_GRAVES.length],
-  words: (id * 5) % (WORDS.length - 1),
+  words: BOT_WORDS[(id * 7) % BOT_WORDS.length],
 });
 /** Other people online: their own body and farewell, and the classic hat in several sizes, from their number, so that every device shows the same. */
 const friendLook = ({ id, look }) => ({

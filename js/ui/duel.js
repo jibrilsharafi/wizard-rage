@@ -8,7 +8,7 @@ import { t } from '../core/lang.js';
 import { save, store } from '../core/save.js';
 import { moodOfDuel, opening, signs } from '../core/share.js';
 import { floats, fresh, me, net, seed, setEnded, setMeId, setMode, setSeed, setWait, setWorld, w } from '../core/state.js';
-import { tally } from '../core/trophies.js';
+import { settleDuel } from '../core/tally.js';
 import { ultIcon } from '../core/ult-icons.js';
 import { cleanDuel } from '../net/clean.js';
 import { cleanName } from '../net/codec.js';
@@ -25,6 +25,7 @@ import { drop } from './input.js';
 import { played } from './news.js';
 import { myPet } from './pets.js';
 import { beforeMatch, controlsTip, newcomer } from './tutorial.js';
+import { drawTrophyButton, trophyLines } from './trophies.js';
 import { mmss, shareButton, toast } from './widgets.js';
 
 const PICK = 20, // seconds to choose
@@ -66,6 +67,7 @@ const start = (about, side) => ({
   why: '',
   after: 0,
   drawn: '',
+  got: [], // the trophies this duel gave
   ...about,
 });
 const foeName = () => (D.online ? cleanName(foe()?.presence.nm ?? D.name) : D.name);
@@ -153,13 +155,12 @@ function finish(winner, why = '') {
 const settleDay = won =>
   D.day && settleDailyDuel(D.day.n, { rounds: D.log.map(r => r.winner === D.side), won, time: D.time, picks: D.log.at(-1)?.hands[D.side] || D.hands[D.side] || D.day.element });
 
-/** Duels are in the match history and have their own count. They open no maps and give no trophies. */
+/** Duels are in the match history, with their own count and trophies. They open no maps. */
 function record(won) {
-  const c = tally(),
-    hand = D.log.at(-1)?.hands[D.side] || D.hands[D.side] || 'F';
-  c.duels++;
-  if (won) c.duelWins++;
+  const hand = D.log.at(-1)?.hands[D.side] || D.hands[D.side] || 'F';
   settleDay(won);
+  D.got = settleDuel({ won, skill: D.online ? -1 : D.skill, lost: D.wins[1 - D.side] });
+  drawTrophyButton();
   save.runs = [
     {
       at: Date.now(), pl: won ? 1 : 2, of: 2, hu: D.online ? 2 : 1, k: D.wins[D.side], dd: Math.round(D.dealt), t: Math.round(D.time),
@@ -366,7 +367,7 @@ function ending() {
   return `<h2 class="result">${t(won ? 'You won the duel!' : 'You lost the duel')}</h2>${scoreboard()}
 ${D.why === 'left' ? `<p class="say">${t('{name} left the duel', { name: esc(foeName()) })}</p>` : ''}
 <ol class="rounds">${D.log.map(r => `<li class="${r.winner === D.side ? 'won' : ''}">${icons(r.hands[D.side])}<span>${spellOf(r.hands[D.side])}</span>${ic(r.winner === D.side ? 'check' : 'skull')}<span>${spellOf(r.hands[1 - D.side])}</span>${icons(r.hands[1 - D.side])}</li>`).join('')}</ol>
-<p class="note">${Math.round(D.dealt)} ${t('damage')}, ${mmss(D.time)}</p>
+${trophyLines(D.got)}<p class="note">${Math.round(D.dealt)} ${t('damage')}, ${mmss(D.time)}</p>
 ${alone ? '' : me1 ? `<p class="coming">${t('Waiting for {name}', { name: esc(foeName()) })}<i>.</i><i>.</i><i>.</i></p>` : `${them ? `<p class="say">${t('{name} wants a rematch', { name: esc(foeName()) })}</p>` : ''}${button('duelAgain', 'start', D.day ? t('Play again') : t('Rematch'), 'big')}`}
 <button class="plain wide" id="duelShare"></button>`;
 }

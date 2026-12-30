@@ -179,6 +179,12 @@ export const ROBES = [
   [t('Starfire'), 0xff8a14, { emissive: 0x6e2600 }],
   [t('Void'), 0x1c1030, { emissive: 0x2a0860 }],
   [t('Platinum'), 0x7d93b0, { emissive: 0x0c2036, specular: 0xffffff, shininess: 12 }],
+  [t('Mint'), 0x9fe6c0],
+  [t('Copper'), 0xb5673a],
+  [t('Peach'), 0xffb48c],
+  [t('Thunder'), 0x5f6fa8, { emissive: 0x10163a }],
+  [t('Aurora'), 0x24c4a0, { emissive: 0x2a1466 }],
+  [t('Dusk'), 0x7a2f78, { emissive: 0x541420 }],
 ];
 export const HATS = [
   t('Classic'),
@@ -193,6 +199,8 @@ export const HATS = [
   t('Cooking pot'),
   t('Rubber duck'),
   t('Crown'),
+  t('Halo'),
+  t('Top'),
 ];
 /** Name and shape. */
 export const BEARDS = [
@@ -249,7 +257,16 @@ export const WORDS = [
   t('I was perfectly calm'),
   t('So much reading for this'),
   t('I had already won'),
+  t('Blame the other three'),
+  t('Twice in one day'),
+  t('That was teamwork'),
+  t('I was the distraction'),
+  t('I can see you from here'),
+  t('Best of five?'),
+  t('Same time tomorrow'),
 ];
+/** What bots never wear, because only the best players have it. */
+export const RARE = { hat: [11, 12], hair: [7], grave: [7], words: [13] };
 /** What three equal elements give, such as "Pure fire: +50% damage". */
 export const pureText = picks => {
   const n = Math.round((SIM.pure(picks) - 1) * 100);

@@ -96,6 +96,7 @@
 - Decided: A duel is in the match history, as one line, but it opens no maps and gives no trophies.
 - Why: With two players every loss is a second place and every win has very few kills, so some trophies would come for free.
 - When: 26 Dec 2026 (f7e058d), version 1.2.0
+- Status: replaced by "Trophies for teams, duels and the days" for the trophies, a duel still opens no maps
 
 ### A bot, a friend or anyone
 - Decided: A duel can be against a bot, on all four difficulties from the start, against a friend with a code, or against anyone who is looking for one. Eight fixed codes are kept for this.

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { GRAVES, WORDS } from '../js/core/content.js';
+import { GRAVES, RARE, WORDS } from '../js/core/content.js';
 import { save } from '../js/core/save.js';
 import { setMode, setWorld } from '../js/core/state.js';
 import { otherLook } from '../js/render/gear.js';
@@ -67,15 +67,15 @@ test('your own mage leaves what you chose, the others what they chose, and bots 
 
 test('something not open yet is not left', () => {
   const w = match();
-  Object.assign(save, { grave: shape('statue'), words: WORDS.length - 1, trophies: {} });
+  Object.assign(save, { grave: shape('statue'), words: RARE.words[0], trophies: {} });
   die(w, 0);
   assert.deepEqual(pass(0).map(o => [o.kind, o.words]), [[0, 0]]);
 });
 
-test('bots never use the last grave and the last words', () => {
+test('bots never use the rarest grave and last words', () => {
   for (let id = 0; id < 120; id++) {
     const { grave, words } = otherLook({ id, bot: true });
-    assert.ok(GRAVES[grave] && grave < GRAVES.length - 1 && WORDS[words] && words < WORDS.length - 1, `${id}`);
+    assert.ok(GRAVES[grave] && grave < GRAVES.length - 1 && WORDS[words] && !RARE.words.includes(words), `${id}`);
   }
 });
 

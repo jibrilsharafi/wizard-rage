@@ -2,10 +2,12 @@
 import { humansIn } from './place.js';
 import { placed } from './runs.js';
 import { save, store } from './save.js';
+import { MASTER } from './progress.js';
 import { award, tally } from './trophies.js';
 
 const DOUBLE = 3, // seconds between two kills
   CLOSE = 60, // health left
+  HARD = 2,
   JUMP = 1.5; // meters in one frame: more than this is a correction from the network
 const REACTION = { steam: 'steam', crack: 'shatter', magma: 'magma' };
 
@@ -33,7 +35,14 @@ export function watchMatch(w, p, dt) {
       run.ult = true;
       add(t.ults, e.k);
     }
-    if (byMe && !mine && REACTION[e.t]) add(t.reactions, REACTION[e.t]);
+    if (byMe && !mine && REACTION[e.t]) {
+      add(t.reactions, REACTION[e.t]);
+      if (e.d) t.combos++; // a friend brought the first element
+    }
+    if (e.t === 'raise') {
+      if (mine) mark('raised');
+      else if (byMe) t.raises++;
+    }
     if (e.t !== 'die') continue;
     if (mine) {
       if (byMe) mark('self');
@@ -53,7 +62,7 @@ export function watchMatch(w, p, dt) {
   }
   run.x = p.x;
   run.z = p.z;
-  if (w.over) run.over ??= { hp: p.hp };
+  if (w.over) run.over ??= { hp: p.hp, alive: p.alive, friends: w.mages.filter(m => m !== p && m.alive && m.team === p.team).length };
 }
 
 /** Counts how a match ended, once, and returns the trophies it gave. */
@@ -67,8 +76,31 @@ export function settle(w, p) {
   // One side of two wins half of the times, so a team match has a count of its own and nothing else
   if (w.teams) {
     t.teams++;
-    if (won) t.teamWins++;
+    if (won) winTeam(w, p, t);
   } else countPlace(w, p, t, won);
+  const got = award();
+  store();
+  return got;
+}
+
+/** The storm can still get somebody after the end, so what counts is who stood when the match was won. */
+function winTeam(w, p, t) {
+  const { alive, friends } = (run?.w === w && run.over) || { alive: p.alive };
+  t.teamWins++;
+  add(t.splits, w.size || 'two');
+  if (!alive) mark('fallenwin');
+  else if (w.size && friends === 0) mark('carry');
+}
+
+/** Counts a duel and returns the trophies it gave. skill: of the bot, or -1 against a person. lost: rounds. */
+export function settleDuel({ won, skill, lost }) {
+  const t = tally();
+  t.duels++;
+  if (won) {
+    t.duelWins++;
+    if (skill >= HARD && !lost) mark('duelclean');
+    if (skill === MASTER) mark('duelmaster');
+  }
   const got = award();
   store();
   return got;
@@ -100,7 +132,7 @@ export function did(id) {
 
 /** Who played before the trophies gets what the match history proves, and keeps the look and the pet of now. */
 export function importHistory() {
-  if (save.trophies) return;
+  if (save.trophies) return void award(); // a newer version can have trophies that the counters already prove
   const runs = save.runs.filter(placed),
     t = tally();
   if (runs.length || save.wins) {

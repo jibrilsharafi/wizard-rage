@@ -2,8 +2,24 @@
 #runTabs {
   margin-bottom: 16px;
 }
-#toRuns {
+/* A ring that closes with the trophies, and how much of it is done */
+.corner #toRuns {
   position: relative;
+  grid-template-rows: auto auto;
+  place-content: center;
+  gap: 1px;
+  width: 50px;
+  height: 50px;
+  background:
+    radial-gradient(closest-side, #0c272d 82%, #0c272d00 85%),
+    conic-gradient(var(--gold) var(--p, 0%), #56727a 0);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+}
+#toRuns .i {
+  width: 18px;
+  height: 18px;
 }
 #toRuns.fresh::after {
   content: '';

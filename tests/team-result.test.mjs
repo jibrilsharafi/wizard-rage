@@ -113,7 +113,7 @@ test('teams are apart from the wins, the places and what a win opens', () => {
   Object.assign(w.mages[0], { kills: 6, dealt: 900, lvl: 9, picks: 'FWE', hp: 20 });
   end(w, 0);
   see(w, 0);
-  assert.deepEqual(Object.keys(save.trophies).sort(), ['friend', 'kills5', 'play1']);
+  assert.deepEqual(Object.keys(save.trophies).sort(), ['friend', 'kills5', 'play1', 'team1']);
   const lost = match(8);
   end(lost, 1);
   see(lost, 0);

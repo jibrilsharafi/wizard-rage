@@ -7,7 +7,7 @@ import { save, store } from '../core/save.js';
 import { TROPHY_TEXT } from '../core/trophy-content.js';
 import { trophyIcon } from '../core/trophy-icons.js';
 import { mastered, mastery, SPELLS } from '../core/mastery.js';
-import { award, reached, TROPHIES, won } from '../core/trophies.js';
+import { award, reached, share, TROPHIES, won } from '../core/trophies.js';
 import { prizes } from '../core/unlocks.js';
 import { history } from './history.js';
 import { tree } from './tree.js';
@@ -45,12 +45,12 @@ const list = (title, items) => (items.length ? `<h3>${title}</h3><ul class="trop
 function trophies() {
   const got = TROPHIES.filter(x => won(x.id)),
     last = TROPHIES.at(-1),
-    share = Math.floor((got.length / TROPHIES.length) * 100),
+    done = share(),
     next = TROPHIES.filter(x => !won(x.id) && x !== last && x.goal > 1 && reached(x) > 0)
       .sort((a, b) => reached(b) / b.goal - reached(a) / a.goal)
       .slice(0, NEXT);
   return (
-    `<div class="complete"><b>${share}%</b><span>${t('{n} of {all} trophies', { n: got.length, all: TROPHIES.length })}</span><div class="far"><i style="width:${share}%"></i></div></div>` +
+    `<div class="complete"><b>${done}%</b><span>${t('{n} of {all} trophies', { n: got.length, all: TROPHIES.length })}</span><div class="far"><i style="width:${done}%"></i></div></div>` +
     `<ul class="trophies">${card(last)}</ul>` +
     list(t('Almost there'), next) +
     Object.entries(TIERS)
@@ -74,15 +74,18 @@ export const trophyLines = got =>
   got
     .map(({ id, tier }) => {
       const prize = prizeText(id);
-      return `<p class="opened ${tier}">${trophyIcon(id)}<span><b>${TROPHY_TEXT[id][0]}</b>${prize ? `<br>${t('{prize}, in Mage and pet', { prize })}` : ''}</span></p>`;
+      return `<p class="opened ${tier}">${trophyIcon(id)}<span><b>${TROPHY_TEXT[id][0]}</b>${prize ? `<br>${t('Now yours: {prize}', { prize })}` : ''}</span></p>`;
     })
     .join('');
 
-/** The dot on the home button, while there are trophies you have not looked at. */
+/** The button on the home screen: a ring that closes as you win trophies, and a dot while there are some you have not looked at. */
 export function drawTrophyButton() {
-  const fresh = TROPHIES.filter(x => won(x.id)).length - (save.trophiesSeen || 0);
+  const p = share(),
+    fresh = TROPHIES.filter(x => won(x.id)).length - (save.trophiesSeen || 0);
   $('toRuns').classList.toggle('fresh', fresh > 0);
-  $('toRuns').setAttribute('aria-label', fresh > 0 ? t('Trophies and matches, {n} new', { n: fresh }) : t('Trophies and matches'));
+  $('toRuns').style.setProperty('--p', `${p}%`);
+  $('toRuns').querySelector('span').textContent = `${p}%`;
+  $('toRuns').setAttribute('aria-label', fresh > 0 ? t('Trophies and matches, {p}% of the trophies won, {n} new', { p, n: fresh }) : t('Trophies and matches, {p}% of the trophies won', { p }));
 }
 
 function draw(tab) {
