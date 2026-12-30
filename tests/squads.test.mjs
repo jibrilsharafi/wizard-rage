@@ -35,6 +35,16 @@ test('people sit where they ask, and with others when there is no room', () => {
   assert.deepEqual([2, 4, 'two', 0, true, 3, '2', null].map(SIM.cleanSplit), [2, 4, 'two', 0, 0, 0, 0, 0]);
 });
 
+test('the lobby always shows the squads with people and one more with room', () => {
+  assert.equal(SIM.choices([0], 6), 4);
+  assert.equal(SIM.choices([0], 3), 3);
+  assert.equal(SIM.choices([0, 3], 6), 5);
+  assert.equal(SIM.choices([0, 4], 6), 6, 'also when the one before is empty');
+  assert.equal(SIM.choices([0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5], 6), 7, 'also when the map is full');
+  assert.equal(SIM.choices([0, 0, 0, 0, 1, 1, 1, 1], 2), 3);
+  assert.equal(SIM.choices([15], 50), 16);
+});
+
 test('squads are whole, start together on free ground and far from each other, the same on every device', () => {
   for (const map of SIM.BY_SIZE)
     for (const size of [2, 4])
@@ -165,16 +175,6 @@ test('two friends make a stronger reaction, and both are paid for it', () => {
   assert.equal(both.d, 100);
 });
 
-test('hearts, crystals and kills pay a part to the friends who are close', () => {
-  const w = scene([[0, 0, 0], [0, 5, 0], [0, 30, 0], [1, 6, 3], [1, 40, 0]]),
-    [me, near, far, enemy] = w.mages;
-  for (const m of w.mages) m.hp = 100;
-  w.hearts = [{ x: 0, z: 0 }];
-  w.gems = [{ x: 0, z: 0 }];
-  const ev = run(w, 0.05);
-  assert.deepEqual([me.hp, near.hp, far.hp, enemy.hp], [180, 140, 100, 100]);
-  assert.deepEqual([me.xp, near.xp, far.xp, enemy.xp], [1, 0.5, 0, 0]);
-  assert.deepEqual(ev.filter(e => e.t === 'share').map(e => [e.id, e.d]), [[near.id, 40]]);
 test('fire from lava is nobody\'s, also when a friend had burned the same enemy before', () => {
   const w = scene([[0, -20, 0], [0, -20, 8], [1, 0, 0]]),
     [me, friend, enemy] = w.mages;
@@ -192,6 +192,16 @@ test('fire from lava is nobody\'s, also when a friend had burned the same enemy 
   assert.equal(steam.d, undefined);
 });
 
+test('hearts, crystals and kills pay a part to the friends who are close', () => {
+  const w = scene([[0, 0, 0], [0, 5, 0], [0, 30, 0], [1, 6, 3], [1, 40, 0]]),
+    [me, near, far, enemy] = w.mages;
+  for (const m of w.mages) m.hp = 100;
+  w.hearts = [{ x: 0, z: 0 }];
+  w.gems = [{ x: 0, z: 0 }];
+  const ev = run(w, 0.05);
+  assert.deepEqual([me.hp, near.hp, far.hp, enemy.hp], [180, 140, 100, 100]);
+  assert.deepEqual([me.xp, near.xp, far.xp, enemy.xp], [1, 0.5, 0, 0]);
+  assert.deepEqual(ev.filter(e => e.t === 'share').map(e => [e.id, e.d]), [[near.id, 40]]);
   w.gems = [];
   const had = near.xp;
   SIM.fall(w, enemy, me.id);

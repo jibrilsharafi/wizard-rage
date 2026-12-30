@@ -149,6 +149,7 @@ async function enter(joining, anyone = false, duel = false) {
       el: 'F',
       teams: 0, // how the match is split, the host decides
       seats: {}, // the team of each device, also from the host
+      seatsFor: 0, // the choice of teams they were given for
       nm,
       hp: null,
       gid: 0,
@@ -294,6 +295,7 @@ function onPeers() {
     }
   }
   if (net) readChat(chatting());
+  if (net?.host && !net.duel) giveSeats(); // also while the host plays or watches
   if (!$('lobby').hidden && !dueling()) renderLobby();
 }
 
@@ -320,13 +322,20 @@ function setPet(pet) {
   $('lobPets').querySelector(`[data-pet="${pet}"]`)?.focus({ preventScroll: true });
 }
 
-const teamOf = peer => Math.max(0, cleanTeam(net.seats[peer]));
+/** The seats can come a moment after another choice of the host: then a squad with a high number is not one of two teams. */
+const teamOf = peer => {
+  const seat = Math.max(0, cleanTeam(net.seats[peer]));
+  return squadSize() ? seat : Math.min(1, seat);
+};
 
-/** Only the host knows everybody, so it gives the places and tells them to all. */
+/** Only the host knows everybody, so it gives the places and tells them to all. Who has not chosen stays where they are. */
 function giveSeats() {
   const ps = net.teams ? lineUp() : [],
-    teams = SIM.seats(ps.map(p => cleanTeam(p.presence.team)), squadSize()),
+    old = net.seatsFor === net.teams ? net.seats : {},
+    wish = p => (cleanTeam(p.presence.team) < 0 ? cleanTeam(old[p.peer]) : cleanTeam(p.presence.team)),
+    teams = SIM.seats(ps.map(wish), squadSize()),
     seats = Object.fromEntries(ps.map((p, i) => [p.peer, teams[i]]));
+  net.seatsFor = net.teams;
   if (JSON.stringify(seats) === JSON.stringify(net.seats)) return;
   net.seats = seats;
   net.rm.presence({ seats });
@@ -343,8 +352,7 @@ function drawTeams(ps, mages) {
   $('teamT').hidden = $('teamPick').hidden = !teams;
   if (!teams) return;
   $('teamT').textContent = size ? t('Choose your team') : t('Your team is {team}', { team: teamFace(mine)[1] });
-  const list = [0, 1];
-  if (size) while (list.length < Math.min(16, mages / size) && (list.length < 4 || people(list.length - 1))) list.push(list.length);
+  const list = [...Array(size ? SIM.choices(ps.map(p => teamOf(p.peer)), mages / size) : 2).keys()];
   $('teamPick').classList.toggle('many', list.length > 4);
   $('teamPick').innerHTML = list
     .map(team => {
@@ -391,10 +399,12 @@ export function renderLobby() {
     h = net.host || !!net.hp,
     busy = mode === 'match' && !w.over,
     seated = (net.host && giveSeats(), net.seats),
-    playing = net.host ? stillPlaying() : [];
+    playing = net.host ? stillPlaying() : [],
+    ready = net.host ? lineUp().length : ps.length; // who has just come in can play a moment later
   const k = JSON.stringify([
     ps.map(p => [p.peer, p.presence.nm, p.presence.el, p.presence.r, p.presence.cc]),
     seated,
+    ready,
     busy && me()?.place,
     net.el,
     net.teams,
@@ -422,7 +432,7 @@ export function renderLobby() {
   $('bigCode').textContent = net.code;
   const ul = $('who'),
     open = PUBLIC.includes(net.code),
-    alone = ps.length < 2,
+    alone = ready < 2,
     sides = ps.map(p => teamOf(p.peer)),
     size = squadSize(),
     // What the host has chosen, and more when one team has many people

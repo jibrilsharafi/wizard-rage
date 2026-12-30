@@ -39,6 +39,12 @@ export function seats(wishes, size) {
     .map(team => (Number.isInteger(team) && people[team] < size ? sit(team) : -1))
     .map(team => (team < 0 ? sit(people.findIndex(n => n < size)) : team));
 }
+/** How many squads to choose from in the lobby: a few, all those with people, and always one with room. */
+export function choices(taken, most) {
+  let n = Math.max(2, Math.min(4, most));
+  while (n < MOST && (taken.includes(n - 1) || taken.some(team => team >= n))) n++;
+  return n;
+}
 /** The team of each person as numbers that are always right, or null for a match without teams. */
 export const cleanTeams = (teams, people, size) => (Array.isArray(teams) ? seats(Array.from({ length: people }, (_, i) => teams[i]), size) : null);
 
