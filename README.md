@@ -36,7 +36,7 @@ The **daily challenge** is one match or duel a day, the same for everyone, and o
 
 <img src="docs/mages.webp" alt="Four mages with different robes, hats and beards, next to an owl, an elf, a wisp and a golem" width="880">
 
-Choose your name, robe, hat and beard. The **owl** points to the nearest enemy, the **elf** shoots arrows, the **wisp** heals you and the **golem** blocks spells.
+Choose your name, a man or a woman, robe, hat, beard or hair, and what stays where you fall. The **owl** points to the nearest enemy, the **elf** shoots arrows, the **wisp** heals you and the **golem** blocks spells.
 
 ## Duel
 
@@ -44,7 +44,7 @@ One on one, best of three. You both build a mage in secret, then see the other h
 
 ## Play online
 
-Tap **Play online** and create a private game for your friends, or a public one that anyone can join. Up to 16 people, everyone against everyone, and bots fill the map.
+Tap **Play online** and create a private game for your friends, or a public one that anyone can join. Up to 16 people, everyone against everyone or in two teams, and bots fill the map.
 
 <div align="center">
 
