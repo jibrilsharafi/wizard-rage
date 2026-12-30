@@ -201,17 +201,20 @@ export function leave(w, e) {
   if (w !== world) left = [];
   world = w;
   const { grave, words } = m === me() ? myLook() : otherLook(m);
-  left.push({ shape: shapeOf(grave), kind: grave, words, x: free(w, e), z: e.z, turn: ((e.id * 0.618) % 1) - 0.5, age: 0 });
+  left.push({ id: e.id, shape: shapeOf(grave), kind: grave, words, x: free(w, e), z: e.z, turn: ((e.id * 0.618) % 1) - 0.5, age: 0 });
   if (left.length > LIMIT) drop(left.shift());
 }
 const drop = o => o.g && R3.world.remove(o.g);
 const life = o => AWAY[o.shape] ?? STAY;
 
-/** What is still there after dt more seconds. */
+/** What is still there after dt more seconds. Of a mage that came back nothing is left, and one that waits for a friend stays. */
 export function pass(dt) {
   if (w !== world) left = [];
   left = left.filter(o => {
+    const m = w.mages[o.id];
+    if (m.alive && o.age > 1 && w.teams) return void drop(o);
     o.age += dt;
+    if (m.down && !AWAY[o.shape]) o.age = Math.min(o.age, STAY - SINK);
     if (o.age < life(o)) return true;
     drop(o);
   });
@@ -291,6 +294,7 @@ export function drawWords(fx, pt) {
     const text = WORDS[o.words],
       half = fx.measureText(text).width / 2 + 4;
     x = Math.max(half + notch.left, Math.min(innerWidth - half - notch.right, x));
+    if (w.mages[o.id].down && w.mages[o.id].team === me()?.team) y -= 56; // over the sign that a friend can come back, see drawFallen()
     y = Math.max(TOP, y);
     while (taken.some(q => Math.abs(q.x - x) < q.half + half && Math.abs(q.y - y) < 15)) y -= 15; // the newest speaks at the bottom
     if (y < TOP) continue;

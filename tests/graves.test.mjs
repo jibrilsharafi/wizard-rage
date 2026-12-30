@@ -186,3 +186,17 @@ test('words close together make room for each other', () => {
   for (const id of [4, 5, 6, 7, 8, 9]) die(w, id, 200, 400);
   assert.equal(written().length, VOICES);
 });
+
+test('the grave of a mage that waits for a friend stays, and goes away when it is back', () => {
+  const w = create({ seed: 3, map: 3, humans: ['F'], teams: [0], size: 2 });
+  setWorld(w);
+  setMode('match');
+  const m = w.mages[1];
+  dress(w, 1, shape('stone'));
+  die(w, 1);
+  Object.assign(m, { alive: false, down: true });
+  pass(30);
+  assert.equal(pass(30).length, 1);
+  Object.assign(m, { alive: true, down: false });
+  assert.equal(pass(0).length, 0);
+});

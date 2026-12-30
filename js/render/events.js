@@ -13,8 +13,19 @@ import { shootArrow } from './pet.js';
 import { R3 } from './scene.js';
 import { toast } from '../ui/widgets.js';
 
+/** Tells when a friend falls: everybody of a squad, only the people of a big team. */
+function newFallen(p) {
+  for (const m of w.mages) {
+    if (m.down && !m.noted && SIM.allies(p, m) && p.alive && (m.human || w.size)) toast(t('{name} fell. Stand there to bring them back.', { name: label(m) }), 3);
+    m.noted = !!m.down;
+  }
+}
+
+const more = (text, e) => (e.d ? `${text} +${e.d}%` : text); // made by two friends
+
 export function events() {
   const p = me();
+  if (p && w.teams) newFallen(p);
   const seen = p && !p.alive && !w.duel ? watched() : null; // whom you watch after dying
   for (const e of w.ev) {
     noteMove(w, e);
@@ -70,7 +81,16 @@ export function events() {
     if (e.t === 'xp' && mineE) floats.push({ x: e.x, z: e.z - 1, d: t('+{n} XP', { n: e.d }), l: 1.5, c: '#ffe08a' });
     if (e.t === 'shrine' && mineE) toast(t('Shrine captured: +20 XP'));
     if (e.t === 'ult' && mineE) toast(t('{name}!', { name: t(SIM.ULT[e.k]) }));
+    if (e.t === 'raise' && mineE) toast(t('{name} brought you back', { name: label(w.mages[e.by]) }), 2.5);
+    if (e.t === 'raise' && p && e.by === p.id) toast(t('You brought {name} back', { name: label(w.mages[e.id]) }));
     if (far) continue;
+    if (e.t === 'raise') {
+      flash(e.x, 1.4, e.z, 9, 0x8dffb0, 0.5);
+      ringFx(e.x, e.z, 3, 0x8dffb0, 0.6);
+      burst(e.x, 1, e.z, 26, 0x8dffb0, 7, 0.28, 0.9, 1.2);
+      if (p && [e.id, e.by].includes(p.id)) beep(420, 1260, 0.4, 'triangle', 0.09);
+    }
+    if (e.t === 'share' && mineE) floats.push({ x: e.x, z: e.z, d: `+${e.d}`, l: 1.1, c: '#8dffb0' });
     if (e.t === 'ult') {
       const c = HEX[e.k[1]];
       flash(e.x, 1.4, e.z, 15, c, 0.5);
@@ -162,17 +182,17 @@ export function events() {
         ringFx(e.x, e.z, b, 0xffffff);
       }
     }
-    if (e.t === 'steam' && p && !far) floats.push({ x: e.x, z: e.z, d: t('Steam!'), l: 1 });
+    if (e.t === 'steam' && p && !far) floats.push({ x: e.x, z: e.z, d: more(t('Steam!'), e), l: 1 });
     if (e.t === 'crack') {
       burst(e.x, 1.2, e.z, 20, 0xdff6ff, 11, 0.32, 0.7);
       flash(e.x, 1.2, e.z, 6, 0xffffff, 0.2);
-      if (p) floats.push({ x: e.x, z: e.z, d: t('Shatter!'), l: 1 });
+      if (p) floats.push({ x: e.x, z: e.z, d: more(t('Shatter!'), e), l: 1 });
       beep(1800, 300, 0.2, 'square', 0.04);
     }
     if (e.t === 'magma') {
       burst(e.x, 0.8, e.z, 18, 0xff8a3a, 8, 0.36, 0.7, 1.1);
       flash(e.x, 1, e.z, 6, 0xff7a3a, 0.25);
-      if (p) floats.push({ x: e.x, z: e.z, d: t('Magma!'), l: 1 });
+      if (p) floats.push({ x: e.x, z: e.z, d: more(t('Magma!'), e), l: 1 });
     }
     if (e.t === 'mist') {
       burst(e.x, 1, e.z, 30, 0xdff3fa, 6, 0.6, 1.1, 0.8);

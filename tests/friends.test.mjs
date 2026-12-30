@@ -18,3 +18,11 @@ test('no arrow for who is on the screen, and one for friends in the same directi
   assert.deepEqual(arrows([me, near, mage(-50, 0)], m => m === near), [[-50, 0]]);
   assert.deepEqual(arrows([me, mage(80, 5), mage(50, 0), mage(0, 70)]), [[50, 0], [0, 70]]);
 });
+
+test('in a squad the arrows lead to everybody, also bots, and first to who has fallen', () => {
+  const me = mage(0, 0),
+    mages = [me, mage(20, 0, { human: false }), mage(0, 70, { alive: false, down: true, human: false }), mage(-30, 0, { alive: false })],
+    squad = farFriends({ mages, size: 4 }, me, () => false).map(o => [o.x, o.z, o.down]);
+  assert.deepEqual(squad, [[0, 70, true], [20, 0, false]], 'who is out has no arrow');
+  assert.deepEqual(arrows(mages), [], 'of a big team only the people');
+});

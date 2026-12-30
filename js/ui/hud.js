@@ -22,9 +22,17 @@ export const eyesText = n => (n ? `<span class="eyes" role="img" aria-label="${t
 /** The six emojis, in the match and while you watch. */
 export const sayButtons = () => SAY.map((s, i) => `<button data-say="${i}" aria-label="${SAY_NAME[i]}">${s}</button>`).join('');
 
-/** How many mages are left: [all], or [yours, theirs] in a match with teams. */
-export const standing = () => (w.teams ? [me().team, 1 - me().team].map(team => SIM.teamLeft(w, team)) : [w.mages.filter(m => m.alive).length]);
-const teamsLeft = ([ours, theirs]) => t('{ours} of your team alive, {theirs} of the others', { ours, theirs });
+/** How many mages are left: [all], [yours, theirs] with two teams, or [yours, teams] with squads. */
+const standing = () => (w.teams ? [SIM.teamLeft(w, me().team), w.size ? SIM.teamsLeft(w) : SIM.teamLeft(w, 1 - me().team)] : [w.mages.filter(m => m.alive).length]);
+const teamsLeft = ([ours, theirs]) =>
+  w.size
+    ? t(theirs === 1 ? '{ours} of your team alive, {n} team left' : '{ours} of your team alive, {n} teams left', { ours, n: theirs })
+    : t('{ours} of your team alive, {theirs} of the others', { ours, theirs });
+/** The same in few words. */
+export const leftText = ([a, b] = standing()) =>
+  w.size ? t(b === 1 ? '{n} team' : '{n} teams', { n: b }) : t('{n} alive', { n: w.teams ? `${a}\u00a0:\u00a0${b}` : a });
+const sides = left =>
+  `<span class="sides" role="img" aria-label="${teamsLeft(left)}">${w.size ? `<b>${left[0]}</b>/${w.size}</span> · ${leftText(left)}` : `<b>${left[0]}</b> : <b>${left[1]}</b></span>`}`;
 
 let hk = '',
   ultShown = '';
@@ -56,7 +64,8 @@ export function hud(force) {
   }
   const ping = net && !net.host && net.ping ? Math.round(net.ping / 10) * 10 : 0,
     eyes = w.duel ? 0 : watchers(p.id),
-    k = [eyes, left, p.kills, p.picks, p.lvl, p.n, p.xp, p.max, ping, $('menu').hidden ? 0 : Math.floor(w.t), w.duel && w.mages.map(m => m.lives)].join();
+    xp = Math.floor(p.xp), // friends share halves
+    k = [eyes, left, p.kills, p.picks, p.lvl, p.n, xp, p.max, ping, $('menu').hidden ? 0 : Math.floor(w.t), w.duel && w.mages.map(m => m.lives)].join();
   if (k === hk && !force) return;
   hk = k;
   const kills = t(p.kills === 1 ? '{n} kill' : '{n} kills', { n: p.kills });
@@ -66,7 +75,7 @@ export function hud(force) {
   $('alive').innerHTML = w.practice
     ? ''
     : w.duel ? `${duelLine()}${ping ? `<small>${ping} ms</small>` : ''}`
-    : `${w.teams ? `<span class="sides" role="img" aria-label="${teamsLeft(left)}"><b>${left[0]}</b> : <b>${left[1]}</b></span>` : t('{n} alive', { n: left[0] })}${p.kills ? ` · ${kills}` : ''}${ping ? ` · ${ping} ms` : ''}${eyesText(eyes)}`;
+    : `${w.teams ? sides(left) : leftText(left)}${p.kills ? ` · ${kills}` : ''}${ping ? ` · ${ping} ms` : ''}${eyesText(eyes)}`;
   $('lv').textContent = `${t('Lv {n}', { n: p.lvl })} ▾`;
   face($('quit'), w.practice && !w.lesson ? 'arrow' : 'leave', w.lesson ? t('Leave tutorial') : w.practice ? t('Back to guide') : t(w.duel ? 'Leave duel' : 'Leave match'));
   $('facts').innerHTML = w.practice || w.lesson
@@ -75,7 +84,7 @@ export function hud(force) {
   $('lv').style.setProperty('--x', ((w.practice && !w.lesson) || w.duel ? 100 : (p.xp / SIM.need(p.lvl)) * 100) + '%');
   $('ics').innerHTML = [...p.picks.slice(0, 3)].map(ic).join('');
   $('ups').innerHTML =
-    `<li><span></span><b>${spellName(p)}</b><span>${(w.practice && !w.lesson) || w.duel ? '' : t('{n} XP', { n: `${p.xp}/${SIM.need(p.lvl)}` })}</span></li>` +
+    `<li><span></span><b>${spellName(p)}</b><span>${(w.practice && !w.lesson) || w.duel ? '' : t('{n} XP', { n: `${xp}/${SIM.need(p.lvl)}` })}</span></li>` +
     [...'FWE']
       .filter(e => SIM.cnt(p, e))
       .map(

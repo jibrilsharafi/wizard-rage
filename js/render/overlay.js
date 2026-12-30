@@ -12,6 +12,44 @@ import { drawTimers, timers } from './timers.js';
 import { fx } from './viewport.js';
 import { device, padHome } from '../ui/input.js';
 
+const RAISE = '#6fe08a'; // a friend who can be brought back
+
+/** A part of a circle that fills up, from 0 to 1. */
+function dial(x, y, part, color) {
+  fx.lineWidth = 7;
+  fx.strokeStyle = '#07191dcc';
+  fx.beginPath();
+  fx.arc(x, y, 17, 0, 7);
+  fx.stroke();
+  fx.lineWidth = 5;
+  fx.strokeStyle = color;
+  fx.beginPath();
+  fx.arc(x, y, 17, -1.57, -1.57 + part * 6.283);
+  fx.stroke();
+}
+
+/** Over each friend who waits, and over you: a plus, how far it is, and the name. */
+function drawFallen(p, pt) {
+  for (const m of w.mages) {
+    if (!m.down || m.team !== p.team || Math.abs(m.x - R3.cx) > R3.wide || Math.abs(m.z - R3.cz) > R3.deep) continue;
+    const [x, y] = pt(m.x, 3.4, m.z);
+    fx.fillStyle = '#07191dcc';
+    fx.beginPath();
+    fx.arc(x, y, 17, 0, 7);
+    fx.fill();
+    dial(x, y, m.rise || 0, RAISE);
+    fx.fillStyle = RAISE;
+    fx.fillRect(x - 8, y - 2.5, 16, 5);
+    fx.fillRect(x - 2.5, y - 8, 5, 16);
+    if (m.rise) continue; // the name of the friend who stands there is in the same place
+    fx.font = '700 13px "Alegreya Sans",sans-serif';
+    fx.lineWidth = 3;
+    fx.strokeStyle = '#07191d';
+    fx.strokeText(m === p ? t('You') : label(m), x, y - 26);
+    fx.fillText(m === p ? t('You') : label(m), x, y - 26);
+  }
+}
+
 /** The arrows around your mage. They come after every name and health bar, and go around your own. seen(m) is true for a mage on the screen. */
 function arrows(p, pt, below, seen) {
   const [x, y] = pt(p.x, 0, p.z),
@@ -51,7 +89,8 @@ function arrows(p, pt, below, seen) {
   };
   // Your friends, farther out and under the enemy the owl sees. A phone on its side has little room above, so they stop at the edge.
   const edge = a => (Math.sin(a) < 0 ? (y - 40) / -Math.sin(a) : Infinity);
-  for (const { x, z, d } of farFriends(w, p, seen)) draw((x - p.x) / d, (z - p.z) / d, 1.6 * unit + 84, 1, '#4fb4ff', `${Math.round(d)} m`, edge);
+  for (const { x, z, d, down } of farFriends(w, p, seen))
+    draw((x - p.x) / d, (z - p.z) / d, 1.6 * unit + 84, 1, down ? RAISE : '#4fb4ff', `${Math.round(d)} m`, edge);
   // Where the tutorial wants you, or where the owl sees the nearest enemy
   const target = w.goal || ((p.pet === 'owl' || w.duel) && SIM.nearestFoe(w, p));
   if (target) {
@@ -80,17 +119,9 @@ export function overlay(dt, W, H) {
   for (const s of w.shrines)
     if (s.p > 0 && s.cool <= 0) {
       const [x, y] = pt(s.x, 4.6, s.z);
-      fx.lineWidth = 7;
-      fx.strokeStyle = '#07191dcc';
-      fx.beginPath();
-      fx.arc(x, y, 17, 0, 7);
-      fx.stroke();
-      fx.lineWidth = 5;
-      fx.strokeStyle = '#ffe08a';
-      fx.beginPath();
-      fx.arc(x, y, 17, -1.57, -1.57 + s.p * 6.283);
-      fx.stroke();
+      dial(x, y, s.p, '#ffe08a');
     }
+  if (w.teams) drawFallen(p, pt);
   const color = m => (m === p ? '#2fa866' : SIM.allies(p, m) ? '#2f8fd0' : '#d43f78'),
     // The names of people are light blue, but in a team blue means a friend
     named = m => (m.human ? (w.teams && !SIM.allies(p, m) ? '#ffa9cb' : '#8fe3ff') : rank(m.lvl) > 1 ? '#ffd35a' : '#fff3d9');
@@ -174,7 +205,7 @@ export function overlay(dt, W, H) {
     row = p.alive ? timers(p) : [];
   const seen = m => {
     const [x, y] = pt(m.x, 2, m.z);
-    return R3.mages[w.mages.indexOf(m)].g.visible && x > 0 && x < W && y > 0 && y < H;
+    return (m.down || R3.mages[w.mages.indexOf(m)].g.visible) && x > 0 && x < W && y > 0 && y < H;
   };
   if (p.alive) arrows(p, pt, low + (row.length ? 48 : 0) + (hidden ? 20 : 0), seen);
   drawTimers(fx, row, px, py + low + 20);

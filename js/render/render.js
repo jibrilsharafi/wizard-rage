@@ -1,5 +1,5 @@
 // Draws one frame of the 3D scene.
-import { allies } from '../sim/index.js';
+import { allies, TUNE } from '../sim/index.js';
 import { HEX } from '../core/content.js';
 import { ended, me, mode, w, wait, watched } from '../core/state.js';
 import { burst, flash, float1 } from './effects.js';
@@ -64,8 +64,8 @@ export function render(dt, now) {
   R3.deep = shown.ahead + 3;
   sc.fog.near = D + 20;
   sc.fog.far = D + 85;
-  // Who only watches sees the mages in the bushes too, but in a team only as well as the mage they follow
-  const plays = p && (p.alive || w.duel || w.teams),
+  // Who only watches sees the mages in the bushes too, but while the team fights only as well as the mage they follow
+  const plays = p && (p.alive || w.duel || (w.teams && !p.place)),
     eye = w.teams && f ? f : p;
   let mates = 0;
   w.mages.forEach((m, i) => {
@@ -143,6 +143,13 @@ export function render(dt, now) {
     if (m.stun > 0 && m.frz <= 0 && Math.random() < dt * 14)
       float1(m.x + Math.cos(now * 9) * 0.7, 3.1, m.z + Math.sin(now * 9) * 0.7, 0.3, 0xffe08a, 0.17, 0.4);
   });
+  // A wide ring around who can be brought back: that is where a friend has to stand
+  if (w.teams && p)
+    for (const m of w.mages)
+      if (m.down && m.team === p.team && mates < 64) {
+        const size = TUNE.raise.near / 1.3;
+        R3.mates.setMatrixAt(mates++, obj.matrix.makeScale(size, 1, size).setPosition(m.x, 0.07, m.z));
+      }
   R3.mates.count = mates;
   R3.mates.instanceMatrix.needsUpdate = true;
   const n = { F: 0, W: 0, E: 0 };
