@@ -16,6 +16,7 @@
 - Decided: Both choose at the same time without seeing the other. The cards already used are visible to both. There are 20 s to choose, and then the game chooses at random.
 - Why: Seeing which cards the other has already used is where the strategy is. The limit keeps a round from waiting forever (deduced).
 - When: 26 Dec 2026 (f7e058d), version 1.2.0
+- Note: Both hands stay on screen for 3 s before the round starts. They were 5 s until version 1.6.0, too long to wait.
 
 ### Equal mages
 - Decided: Both start a round at level 13 with the same mage but for the cards, and no upgrades. There are no crystals, hearts or shrines. Rocks and bushes are mirrored.

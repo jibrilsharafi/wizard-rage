@@ -29,7 +29,7 @@ import { mmss, shareButton, toast } from './widgets.js';
 
 const PICK = 20, // seconds to choose
   LATE = 3, // more for a slow connection, then the host picks for the guest
-  SHOW = 5, // seconds to look at both hands
+  SHOW = 3, // seconds to look at both hands
   AFTER = 1.8, // seconds between the last blow and the next screen
   GONE = 8; // seconds without the other player before the duel is won
 
