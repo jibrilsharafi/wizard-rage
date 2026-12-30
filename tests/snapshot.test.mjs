@@ -360,3 +360,68 @@ test('who watches a mage sees it fall, also when the next one is far away', () =
   assert.deepEqual(hears(2, { alive: true }), [], 'by who is still alive');
   assert.deepEqual(hears(2, { look: 0 }), [], 'somebody else');
 });
+
+test('a guest knows which friends wait to come back, where, and how far that is', () => {
+  const start = { seed: 3, map: 0, humans: ['F', 'W', 'E'], teams: [0, 0, 1], size: 4 },
+    host = SIM.create(start),
+    guest = SIM.create(start),
+    hostNet = online(host.rocks),
+    guestNet = listening(guest),
+    [friend, me, enemy] = host.mages;
+  const read = ev => {
+    host.ev = ev || [];
+    setWorld(host);
+    setNet(hostNet);
+    queueEvents();
+    hostNet.sq += 4;
+    receive(guest, guestNet, 1, snap(1));
+  };
+  assert.equal(guest.mages.filter(m => m.team === 0).length, 4);
+  Object.assign(friend, { x: 50, z: 8 });
+  SIM.fall(host, friend, 2);
+  SIM.fall(host, enemy, -1);
+  friend.rise = 0.5;
+  read();
+  assert.deepEqual([guest.mages[0].alive, guest.mages[0].down], [false, true]);
+  near(guest.mages[0].x, 50, 0.02);
+  near(guest.mages[0].rise, 0.5, 0.02);
+  assert.ok(!guest.mages[2].down, 'an enemy is not told');
+  // My own mage, and then it stands up
+  SIM.fall(host, me, 2);
+  me.rise = 0.9;
+  read();
+  assert.deepEqual([guest.mages[1].down, guest.mages[1].place], [true, 0]);
+  near(guest.mages[1].rise, 0.9, 0.02);
+  Object.assign(me, { alive: true, down: false, xp: 3.5 });
+  read([{ t: 'raise', id: 1, by: 6, x: me.x, z: me.z }, { t: 'share', id: 1, x: me.x, z: me.z, d: 40 }, { t: 'share', id: 6, x: me.x, z: me.z, d: 40 }]);
+  assert.deepEqual([guest.mages[1].alive, guest.mages[1].down, guest.mages[1].xp], [true, false, 3]);
+  assert.deepEqual(guest.ev.filter(e => ['raise', 'share'].includes(e.t)).map(e => [e.t, e.id, e.d]), [['raise', 1, undefined], ['share', 1, 40]]);
+  // The whole team falls: nobody waits, and it has a place
+  for (const m of host.mages) if (m.alive && m.team === 0) SIM.fall(host, m, -1);
+  read();
+  assert.ok(guest.mages.every(m => !m.down));
+  assert.equal(guest.mages[1].place, SIM.teamsLeft(host) + 1);
+});
+
+test('when the team is out a guest may watch anybody', () => {
+  const start = { seed: 3, map: 0, humans: ['F', 'W', 'E'], teams: [0, 0, 1], size: 2 },
+    host = SIM.create(start),
+    [friend, me, enemy] = host.mages;
+  Object.assign(enemy, { x: 60, z: 0 });
+  host.gems = [{ x: 61, z: 2 }];
+  const ask = () => {
+    setWorld(host);
+    setNet(online(host.rocks, { look: { 1: 2 }, eyes: { 1: 2 }, sq: 1 }));
+    const guest = SIM.create(start);
+    receive(guest, listening(guest), 1, snap(1));
+    return guest;
+  };
+  Object.assign(friend, { x: -60, z: 0 });
+  SIM.fall(host, me, 2);
+  assert.equal(ask().gems.length, 0);
+  SIM.fall(host, friend, 2);
+  host.gems = [{ x: 61, z: 2 }];
+  const guest = ask();
+  assert.equal(guest.gems.length, 1);
+  assert.ok(guest.mages[2].told);
+});

@@ -165,7 +165,7 @@ export function readSnap(s) {
         e.f = m ? m.picks[0] : 'F';
       }
       if (c === 'pick') e.f = PK[v];
-      if (c === 'xp' || c === 'heart' || c === 'mend' || c === 'say') e.d = v;
+      if (['xp', 'heart', 'share', 'mend', 'say', 'steam', 'crack', 'magma'].includes(c)) e.d = v;
       if ((c === 'arrow' || c === 'mend' || c === 'guard') && SIM.PET[m?.pet]) m.wait = SIM.PET[m.pet].every;
       if (c === 'ult') e.k = SIM.recipe(m ? m.picks.padEnd(4, 'F') : 'FFFF');
     }
@@ -245,6 +245,14 @@ export function readSnap(s) {
       if (z) Object.assign(z, { x0, z0 });
     }
   if (r.more()) net.watching = r.a();
+  if (r.more()) {
+    for (const m of w.mages) m.down = false;
+    for (let c = r.a(); c--;) {
+      const m = w.mages[r.b()],
+        at = { x: r.x(), z: r.x(), rise: r.a() / 90 };
+      if (m && !m.alive) Object.assign(m, at, { down: true });
+    }
+  }
   if (r.more()) {
     const id = r.b(),
       kills = r.a(),

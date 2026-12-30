@@ -16,7 +16,8 @@ const within = (v, list) => (Number.isInteger(v) && v >= 0 && v < list.length ? 
 export const cleanSelf = v => (Array.isArray(v) ? { body: within(v[0], BODIES), grave: within(v[1], GRAVES), words: within(v[2], WORDS) } : { body: 0, grave: 0, words: 0 });
 /** The same, ready to be sent on. */
 export const packSelf = ({ body, grave, words }) => [body, grave, words];
-export const cleanTeam = v => (v === 1 ? 1 : 0);
+/** The team a person asks for, or -1 for any. Whether it exists, and has room, depends on the match: see seats() in js/sim/teams.js. */
+export const cleanTeam = v => (Number.isInteger(v) && v >= 0 && v < 16 ? v : -1);
 
 /** [game, number, x, z, cast, ultimate, choice number, choice, last event, keys, watched mage, emoji, watching], see sync.js. */
 export const cleanInput = v =>

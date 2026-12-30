@@ -1,14 +1,14 @@
 // Host side: reads the guests' input and packs the world into snapshots.
-import { mode, net, w } from '../core/state.js';
+import { inReach, mode, net, w } from '../core/state.js';
 import { BK, ELS, EVS, KEYS, PK, e1, e2, ex, pc } from './codec.js';
 import { SAY } from '../core/content.js';
 import { seen } from './room.js';
 
 /** A guest nobody has heard of for three seconds. */
 export const away = i => net.gone[i] > 180;
-/** The guests still alive in the match: until they finish, the host cannot start another or close the game. */
+/** The guests still in the match, standing or waiting for a friend: until they finish, the host cannot start another or close the game. */
 export const stillPlaying = () =>
-  mode === 'match' && !w.over && net?.host && net.gid ? w.mages.filter((m, i) => i && i < net.ids.length && m.alive && !away(i)) : [];
+  mode === 'match' && !w.over && net?.host && net.gid ? w.mages.filter((m, i) => i && i < net.ids.length && (m.alive || m.down) && !away(i)) : [];
 
 export function hostInputs(own) {
   const o = { 0: own },
@@ -46,17 +46,27 @@ export function hostInputs(own) {
   return o;
 }
 
-/** Whose surroundings guest i gets: their own mage, or the one they watch after it died, never an enemy of their team. */
+/** Whose surroundings guest i gets: their own mage, or the one they watch after it died, never an enemy while their team fights. */
 function focus(i) {
   const own = w.mages[i],
-    mate = m => !!m && m.alive && m.team === own.team;
+    mate = m => !!m && m.alive && inReach(own, m);
   if (own.alive) return own;
   const look = w.mages[net.look[i]];
   return mate(look) ? look : w.mages.find(mate) || own;
 }
 
 /** The fall of the mage guest i was watching. By now focus() is on the next one, who can be far away. */
-const followed = (i, e) => e.t === 'die' && e.id === net.look[i] && !w.mages[i].alive && w.mages[e.id].team === w.mages[i].team;
+const followed = (i, e) => e.t === 'die' && e.id === net.look[i] && !w.mages[i].alive && inReach(w.mages[i], w.mages[e.id]);
+
+/** The fallen friends of mage i, i too: people first, then the nearest. */
+function fallen(i) {
+  const own = w.mages[i],
+    far = m => (m.id === i ? -2 : m.bot ? Math.hypot(m.x - own.x, m.z - own.z) : -1);
+  return w.mages
+    .filter(m => m.down && m.team === own.team)
+    .sort((a, b) => far(a) - far(b))
+    .slice(0, 16);
+}
 
 /** How many people who died have this mage on their screen. A guest knows it only for the mage they follow. */
 export const watchers = id => (!net ? 0 : net.host ? net.ids.filter((_, i) => net.eyes[i] === id && !w.mages[i].alive && !away(i)).length : net.watching || 0);
@@ -108,7 +118,7 @@ export function queueEvents() {
     for (const i of guests) {
       const f = focus(i).id,
         own = [e.id, e.by].includes(i) || (e.t === 'dmg' && [e.id, e.by].includes(f)) || followed(i, e); // f is another mage only after dying
-      if ((e.t === 'gem' || e.t === 'xp') && e.id !== i) continue;
+      if ((e.t === 'gem' || e.t === 'xp' || e.t === 'share') && e.id !== i) continue;
       if (!own && (e.t === 'dmg' || !sees(focus(i), e, 1))) continue;
       const line = lineOf(i);
       line.list.push({ at: now, s: (s ||= pack(e, c)) });
@@ -167,7 +177,7 @@ export function snap(i) {
       e1(Math.min(m.last, 3) * 25) +
       e1(m.shcd > 0 ? m.shcd * 10 : 0) +
       e1(m.mcd > 0 ? m.mcd * 6 : 0) +
-      e2(m.xp) +
+      e2(Math.floor(m.xp)) + // friends share halves
       e1(m.n) +
       KEYS.map(k => e1(m.up[k] || 0)).join('') +
       e1(m.kills) +
@@ -223,6 +233,9 @@ export function snap(i) {
   const streams = zo.filter(z => z.wave).slice(0, 18);
   s += e1(streams.length) + streams.map(z => e1(zo.indexOf(z)) + ex(z.x0) + ex(z.z0)).join('');
   s += e1(watchers(f.id));
+  // Who waits for me to come back, and how far that is
+  const down = fallen(i);
+  s += e1(down.length) + down.map(m => e2(m.id) + ex(m.x) + ex(m.z) + e1(m.rise * 90)).join('');
   // How the mage they watch is doing, also left out by a device that does not know it
   if (f.id !== i)
     s += e2(f.id) + e1(f.kills) + e2(f.dealt / 10) + e2(f.ucd > 0 ? f.ucd * 100 : 0) + KEYS.map(k => e1(f.up[k] || 0)).join('');

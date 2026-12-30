@@ -24,8 +24,9 @@ export const fresh = () => {
   watch = -1;
 };
 
-/** Whom you may watch after death: everyone still standing, or only your team when there is one. */
-const inSight = m => !!m && m.alive && m.team === w.mages[meId].team;
+/** Whom a fallen mage may watch: everybody, but only its team while that still fights. */
+export const inReach = (own, m) => m.team === own.team || own.place > 0;
+const inSight = m => !!m && m.alive && inReach(w.mages[meId], m);
 // After death the camera follows the killer, then whoever is still standing, people first
 export const watched = () => {
   const k = w.mages[watch];

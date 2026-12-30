@@ -44,6 +44,8 @@ test('in a team you watch only the team, people first', () => {
   assert.deepEqual([watched().team, watched().human], [0, undefined], 'a bot of the team before a person of the other');
   for (const m of w.mages) if (m.team === 0) m.alive = false;
   assert.equal(watched(), undefined);
+  w.mages[0].place = 2;
+  assert.equal(watched().id, 1, 'anybody when the team is out');
 });
 
 test('the last moves of a mage, the same spell counted once', () => {

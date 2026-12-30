@@ -32,11 +32,11 @@ function begin(g, ps, id) {
   const skill = Number.isInteger(g.skill) && g.skill >= 0 && g.skill <= 3 ? g.skill : 1;
   const seed = g.sd | 0,
     pets = ps.map(p => p[4]),
-    teams = g.teams ? ps.map(p => cleanTeam(p[6])) : null;
+    teams = SIM.teamsOf(SIM.cleanSplit(g.teams), ps.map(p => cleanTeam(p[6])));
   setWorld(
     g.duel
       ? SIM.createDuel({ seed, hands: ps.map(p => p[2]), humans: 2, pets })
-      : SIM.create({ seed, humans: ps.map(p => p[2]), map: cleanMap(g.mp), skill, custom, pets, teams }),
+      : SIM.create({ seed, humans: ps.map(p => p[2]), map: cleanMap(g.mp), skill, custom, pets, ...teams }),
   );
   w.gid = g.id;
   ps.forEach((p, i) => {
@@ -71,7 +71,7 @@ export function hostStart() {
   fresher(ps);
   const g = {
     id: net.gid, sd, ps, skill: net.custom ? customSkill() : selectedSkill(),
-    mp: net.custom ? CUSTOM_BASE : selectedMap(), custom: net.custom, teams: !!net.teams,
+    mp: net.custom ? CUSTOM_BASE : selectedMap(), custom: net.custom, teams: net.teams,
   };
   begin(g, ps, 0);
   net.rm.presence({ g, s: null });

@@ -49,5 +49,5 @@ test('a look or a team from outside is always one that exists', async () => {
   assert.deepEqual(cleanSelf([1, 3, 2]), { body: 1, grave: 3, words: 2 });
   assert.deepEqual(cleanSelf([7, -1, 'x']), { body: 0, grave: 0, words: 0 });
   assert.deepEqual(cleanSelf('no'), { body: 0, grave: 0, words: 0 });
-  assert.deepEqual([1, 0, 2, '1', null].map(cleanTeam), [1, 0, 0, 0, 0]);
+  assert.deepEqual([1, 0, 15, 16, -1, '1', null].map(cleanTeam), [1, 0, 15, -1, -1, -1, -1]);
 });
