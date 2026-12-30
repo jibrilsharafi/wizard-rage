@@ -284,7 +284,8 @@ function onPeers() {
         net.lastS = h.presence.s;
         try {
           readSnap(h.presence.s);
-          countTeam(); // here too, because a page behind others draws no frames
+          // A page behind others draws no frames. All the others count in teamOver(), after reading what this snapshot says
+          if (document.hidden) countTeam();
         } catch (e) {
           console.warn('snapshot', e);
         }
