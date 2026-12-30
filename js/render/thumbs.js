@@ -1,5 +1,6 @@
-// Small pictures of hats, beards and pets, taken once from the real 3D parts.
+// Small pictures of hats, beards, hair, graves and pets, taken once from the real 3D parts.
 import { style } from './gear.js';
+import { graveModel } from './graves.js';
 import { makePet } from './pet.js';
 import { R3 } from './scene.js';
 
@@ -51,15 +52,15 @@ const once = (key, take) => {
   return taken.get(key);
 };
 
-/** A hat on a head, in the color of this robe. */
-export const hatPicture = (hat, robe) =>
-  once(`hat ${hat} ${robe}`, () => {
+/** A hat on the head of who wears this look, in the color of its robe. */
+export const hatPicture = (hat, { robe, body, hair, beardColor }) =>
+  once(`hat ${hat} ${robe}${body ? ` ${hair} ${beardColor}` : ''}`, () => {
     const g = new R3.T.Group();
-    return shoot(g, style(g, { robe, hat, beard: 0, beardColor: 0 }, 0, false).crest);
+    return shoot(g, style(g, { robe, hat, beard: 0, beardColor, body, hair }, 0, false).crest);
   });
 
 /** A beard on a head without a hat. */
-export const beardPicture = (beard, beardColor, robe) =>
+export const beardPicture = (beard, { beardColor, robe }) =>
   once(`beard ${beard} ${beardColor} ${robe}`, () => {
     const g = new R3.T.Group(),
       frame = new R3.T.Mesh(new R3.T.BoxGeometry(1.5, 1.75, 0.8));
@@ -67,6 +68,18 @@ export const beardPicture = (beard, beardColor, robe) =>
     frame.position.y = 1.1;
     return shoot(g, frame);
   });
+
+/** The hair of a woman, without a hat. */
+export const hairPicture = (hair, { beardColor, robe }) =>
+  once(`hair ${hair} ${beardColor} ${robe}`, () => {
+    const g = new R3.T.Group(),
+      head = new R3.T.Group();
+    g.remove(style(g, { robe, hat: 0, beardColor, body: 1, hair }, 0, false).crest);
+    g.add(head.add(...g.children.slice(1))); // all but the robe, which comes first
+    return shoot(g, head);
+  });
+
+export const gravePicture = kind => once(`grave ${kind}`, () => shoot(graveModel(kind)));
 
 export const petPicture = kind =>
   once(`pet ${kind}`, () => {

@@ -182,6 +182,22 @@
   touch-action: none;
   cursor: grab;
 }
+/* What is written over a grave, larger than in a match */
+#lastWords {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  color: #e6dcc4;
+  font-size: 21px;
+  font-style: italic;
+  font-weight: 700;
+  white-space: nowrap;
+  text-shadow:
+    0 0 3px #07191d,
+    0 0 3px #07191d,
+    0 1px 2px #07191d;
+}
 #account .top {
   margin: 0;
   padding: max(16px, env(safe-area-inset-top)) var(--right) 0 var(--left);
@@ -207,6 +223,10 @@
 .sheet .segments {
   flex: none;
 }
+/* Each tab as wide as its word, or five do not fit on a phone in every language */
+#parts {
+  grid-auto-columns: auto;
+}
 #looks {
   flex: 0 1 auto;
   margin: 0 -8px;
@@ -219,6 +239,9 @@
 #looks button {
   position: relative;
   padding: 0;
+}
+#looks .body {
+  margin-bottom: 16px;
 }
 .swatches {
   display: grid;
@@ -274,6 +297,37 @@
 .pictures.pet button {
   height: 88px;
 }
+.pictures.grave button {
+  height: 64px;
+}
+/* The last words, in rows that they fill */
+.lines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+#looks .lines button {
+  display: flex;
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 4px 12px;
+  border-radius: 14px;
+  background: #1c4d54;
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 16px;
+  font-weight: 700;
+}
+#looks .lines .locked {
+  color: var(--dim);
+}
+#looks .lines .locked .i {
+  position: static;
+  font-size: 14px;
+}
 #looks .locked img {
   opacity: 0.7;
 }
@@ -289,7 +343,7 @@
   right: -3px;
   bottom: -3px;
 }
-#looks [aria-pressed='true'] {
+#looks :is(.swatches, .pictures, .lines) [aria-pressed='true'] {
   box-shadow:
     0 0 0 2px #0c272d,
     0 0 0 5px var(--gold);
@@ -355,6 +409,9 @@
   .pictures button {
     height: 88px;
   }
+  .pictures.grave button {
+    height: 80px;
+  }
 }
 /* A phone on its side: everything in two rows */
 @media (min-aspect-ratio: 1/1) and (max-height: 520px) {
@@ -382,6 +439,24 @@
   }
   .pictures.beard button {
     height: 46px;
+  }
+  .pictures.hair {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .pictures.hair button {
+    height: 50px;
+  }
+  .pictures.grave {
+    grid-template-columns: repeat(8, 1fr);
+  }
+  .pictures.grave button {
+    height: 46px;
+  }
+  .lines {
+    margin-top: 10px;
+  }
+  #looks .lines button {
+    min-height: 48px; /* the second row is cut, so you see that there is more */
   }
   .pictures.pet {
     grid-template-columns: repeat(4, 1fr);
@@ -581,6 +656,9 @@
   }
 }
 @media (max-width: 350px) {
+  #parts button {
+    font-size: 14px;
+  }
   .palette button {
     flex-direction: column;
     gap: 3px;

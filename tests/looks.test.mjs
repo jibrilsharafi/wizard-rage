@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BEARD, BEARD_COLORS, BEARDS, GRAVES, HAIRS, HATS, PETS, ROBES, WORDS } from '../js/core/content.js';
+import { BEARD, BEARD_COLORS, BEARDS, BODIES, GRAVES, HAIRS, HATS, PETS, ROBES, WORDS } from '../js/core/content.js';
 import { save } from '../js/core/save.js';
 import { TROPHIES } from '../js/core/trophies.js';
 import { OPENS, opener, prizes } from '../js/core/unlocks.js';
@@ -37,7 +37,11 @@ test('saved positions keep their meaning', () => {
   assert.deepEqual(HATS.slice(0, 3), ['Classic', 'Tall', 'Wide']);
   assert.deepEqual(names(BEARDS).slice(0, 4), ['None', 'Short', 'Full', 'Long']);
   assert.deepEqual(names(BEARD_COLORS).slice(0, 5), ['White', 'Brown', 'Ginger', 'Gray', 'Black']);
-  for (const list of [ROBES, HATS, BEARDS, BEARD_COLORS]) assert.equal(new Set(names(list)).size, list.length);
+  assert.deepEqual(BODIES, ['Man', 'Woman']);
+  assert.deepEqual(HAIRS.slice(0, 2), ['Loose hair', 'Bob']);
+  assert.deepEqual(names(GRAVES).slice(0, 2), ['Puff of smoke', 'Gravestone']);
+  assert.deepEqual(WORDS.slice(0, 2), ['Ouch', 'I was here']);
+  for (const list of [ROBES, HATS, BEARDS, BEARD_COLORS, HAIRS, GRAVES, WORDS]) assert.equal(new Set(names(list)).size, list.length);
 });
 
 test('what is not open is not worn', () => {
@@ -53,13 +57,52 @@ test('what is not open is not worn', () => {
   assert.equal(myLook().beard, 3);
 });
 
-test('every mage has a look that exists, and bots leave the crown to the players', () => {
-  const hats = new Set();
+test('man and woman are free, and each keeps its own choices', () => {
+  for (const body of [0, 1]) {
+    assert.equal(opener('body', body), undefined);
+    Object.assign(save, { body, beard: 0, hair: 1 });
+    const look = myLook();
+    assert.deepEqual([look.body, look.beard, look.hair], [body, 0, 1]);
+  }
+});
+
+test('every mage has a look that exists, and bots leave the rarest to the players', () => {
+  const worn = { hat: new Set(), hair: new Set(), grave: new Set(), words: new Set() };
   for (let id = 0; id < 100; id++)
     for (const bot of [true, false]) {
-      const { hat, beard, beardColor } = otherLook({ id, bot });
-      assert.ok(HATS[hat] && BEARDS[beard] && BEARD_COLORS[beardColor], `${id}`);
-      if (bot) hats.add(hat);
+      const look = otherLook({ id, bot });
+      assert.ok(HATS[look.hat] && BEARDS[look.beard] && BEARD_COLORS[look.beardColor] && BODIES[look.body], `${id}`);
+      assert.ok(HAIRS[look.hair] && GRAVES[look.grave] && WORDS[look.words], `${id}`);
+      assert.notEqual(look.hair, HAIRS.length - 1);
+      if (bot) for (const kind in worn) worn[kind].add(look[kind]);
     }
-  assert.equal(hats.size, HATS.length - 1);
+  for (const kind in worn) {
+    assert.equal(worn[kind].size, SIZE[kind] - 1, kind);
+    assert.ok(!worn[kind].has(SIZE[kind] - 1), kind);
+  }
+});
+
+test('half of the bots are women, from the first ones, and any hat goes on both', () => {
+  const bots = Array.from({ length: 96 }, (_, id) => otherLook({ id, bot: true })),
+    women = list => list.filter(look => look.body).length;
+  assert.equal(women(bots), 48);
+  assert.equal(women(bots.slice(1, 9)), 4);
+  for (let hat = 0; hat < HATS.length - 1; hat++) assert.equal(new Set(bots.filter(look => look.hat === hat).map(look => look.body)).size, 2, HATS[hat]);
+  assert.ok(new Set(bots.slice(1, 11).filter(look => look.body).map(look => look.hair)).size >= 5);
+});
+
+test('a person online looks as they chose, also after a bot takes their place', () => {
+  const look = { body: 1, grave: 7, words: 13 };
+  for (const bot of [false, true]) {
+    const seen = otherLook({ id: 3, bot, look });
+    assert.deepEqual({ body: seen.body, grave: seen.grave, words: seen.words }, look);
+    assert.equal(seen.hat, 0);
+  }
+});
+
+test('last words fit over a grave in every language', async () => {
+  for (const lang of ['it', 'fr', 'de', 'es']) {
+    const { default: texts } = await import(`../js/lang/${lang}.js`);
+    for (const words of WORDS) for (const text of [words, texts[words]]) assert.ok(text.length <= 28, `${lang}: ${text}`);
+  }
 });

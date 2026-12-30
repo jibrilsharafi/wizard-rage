@@ -21,10 +21,10 @@ const text = (kind, value) =>
     robe: () => t('{name} robe', { name: ROBES[value][0] }),
     hat: () => t('{name} hat', { name: HATS[value] }),
     beard: () => t('{name} beard', { name: BEARDS[value][0] }),
-    beardColor: () => t('{name} beard color', { name: BEARD_COLORS[value][0] }),
+    beardColor: () => t('{name} hair and beard', { name: BEARD_COLORS[value][0] }),
     hair: () => HAIRS[value],
-    grave: () => GRAVES[value][0],
-    words: () => `“${WORDS[value]}”`,
+    grave: () => t('{name} farewell', { name: GRAVES[value][0] }),
+    words: () => t('Last words “{words}”', { words: WORDS[value] }),
   })[kind]();
 /** "Owl pet, Plum robe", or nothing. */
 export const prizeText = id => prizes(id).map(([kind, value]) => text(kind, value)).join(', ');
