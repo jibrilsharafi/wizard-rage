@@ -64,6 +64,7 @@
 - Why: Friends want to play together and not only against each other. Two teams are easy to read in the lobby, in the match and in the result. Starting on the same side means friends against bots with no tap at all.
 - Instead of: Many small squads, closer to a battle royale, but harder to read in the lobby and in a crowd. Teams on the home against bots: the point is to play with somebody.
 - When: 29 Dec 2026, version 1.5.0
+- Note: When one team has more people than half of the mages of the map, the match grows until both teams have that size: 12 friends on Sun on the Courtyard play a match of 24. So everybody plays on the side they chose, and the teams stay equal.
 
 ### Each team starts on its half
 - Decided: A line in a random direction, different in every match, cuts the map in two halves with the same number of places. The people of a team start next to each other.
