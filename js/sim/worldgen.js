@@ -146,9 +146,46 @@ function lawsOnMages(w) {
   }
 }
 
-/** People go where they chose, and bots fill both teams to the same size. */
+/** Squads: people go where they chose and bots fill the rest. Each squad starts together, as far as it can from the others. */
+function makeSquads(w, teams, size) {
+  const room = Array(w.mages.length / size).fill(size);
+  for (const team of teams) room[team]--;
+  w.mages.forEach((m, i) => {
+    m.team = teams[i] ?? room.findIndex(n => n > 0);
+    if (i >= teams.length) room[m.team]--;
+  });
+  const places = w.mages.map(({ x, z }) => ({ x, z })),
+    gaps = places.map(() => Infinity);
+  let at = places[(rnd(w) * places.length) | 0];
+  for (let team = 0; team < room.length; team++) {
+    const a = rnd(w) * 6.283;
+    w.mages
+      .filter(m => m.team === team)
+      .forEach((m, i) => Object.assign(m, i ? beside(w, at, a + (i / (size - 1)) * 6.283) : at));
+    places.forEach((p, i) => (gaps[i] = Math.min(gaps[i], H(p.x - at.x, p.z - at.z))));
+    at = places[gaps.indexOf(Math.max(...gaps))];
+  }
+}
+
+/** Free ground 2.5 m from a place, near this direction. */
+function beside(w, at, a) {
+  for (let i = 0; i < 12; i++) {
+    const q = a + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.5,
+      x = at.x + Math.cos(q) * 2.5,
+      z = at.z + Math.sin(q) * 2.5;
+    if (
+      inside(w, x, z, 1) &&
+      !hitWall(w, x, z, 0.6) &&
+      !w.areas.some(o => o.t === 'lava' && H(o.x - x, o.z - z) < o.r + 0.6) &&
+      !w.rocks.some(o => H(o.x - x, o.z - z) < o.r + 0.6)
+    )
+      return { x, z };
+  }
+  return at;
+}
+
+/** Two teams: people go where they chose, and bots fill both to the same size. */
 function makeTeams(w, teams) {
-  w.teams = true;
   const half = w.mages.length / 2,
     free = [0, 1].map(team => half - teams.filter(t => t === team).length),
     pet = (rnd(w) * PET_KINDS.length) | 0;
@@ -180,7 +217,8 @@ export function create({
   custom = null,
   pets = [],
   laws = null,
-  teams = null,
+  teams = null, // the team each person asks for, or null when everyone is alone
+  size = 0, // mages of a squad, or 0 for two teams
 } = {}) {
   custom = practice ? null : cleanCustom(custom);
   if (custom) map = CUSTOM_BASE;
@@ -189,8 +227,8 @@ export function create({
   mages = crowdOf(laws, mages);
   const hs = humans || (player ? [player] : []);
   mages = Math.max(mages, hs.length); // a small map makes room for everyone
-  teams = practice ? null : cleanTeams(teams, hs.length);
-  if (teams) mages = teamMages(mages, teams);
+  teams = practice ? null : cleanTeams(teams, hs.length, size);
+  if (teams) mages = teamMages(mages, teams, size);
   const w = {
     seed,
     map,
@@ -390,7 +428,12 @@ export function create({
         b = w.mages[j];
       [a.x, a.z, b.x, b.z] = [b.x, b.z, a.x, a.z];
     } // the player does not always start in the middle
-  if (teams) makeTeams(w, teams);
+  if (teams) {
+    w.teams = true;
+    if (size) w.size = size;
+    if (size) makeSquads(w, teams, size);
+    else makeTeams(w, teams);
+  }
   lawsOnMages(w);
   for (let i = 0; i < A.gems * (law(w, 'feast') ? LAW.feast : 1); i++) gem(w);
   for (let i = 0; i < A.hearts * LAW.hearts ** law(w, 'hearts'); i++) heart(w);

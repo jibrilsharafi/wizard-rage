@@ -57,14 +57,39 @@
 - Decided: There are no teams, also among friends.
 - Why: not recorded
 - When: first version (11ab602)
-- Status: still the usual match, but the host can choose "Two teams"
+- Status: still the usual match, but there are teams too, see "Two teams" and "Squads of two and four"
 
 ### Two teams
-- Decided: Online the host can split a match in two teams of the same size, Sun and Moon. People choose their side in the lobby, bots fill both, and the last team with somebody alive wins. Everybody starts on Sun.
+- Decided: A match can be split in two teams of the same size, Sun and Moon. Online the host decides, people choose their side in the lobby, and everybody starts on Sun. Bots fill both, and the last team with somebody standing wins. The same match can be played alone against bots.
 - Why: Friends want to play together and not only against each other. Two teams are easy to read in the lobby, in the match and in the result. Starting on the same side means friends against bots with no tap at all.
 - Instead of: Many small squads, closer to a battle royale, but harder to read in the lobby and in a crowd. Teams on the home against bots: the point is to play with somebody.
 - When: 29 Dec 2026, version 1.5.0
 - Note: When one team has more people than half of the mages of the map, the match grows until both teams have that size: 12 friends on Sun on the Courtyard play a match of 24. So everybody plays on the side they chose, and the teams stay equal.
+
+### Squads of two and four
+- Decided: A match can also be split in many teams of 2 or of 4, all on the same map. Bots fill the squads. The last squad standing wins, and each one that falls gets a place. A squad starts together, as far as it can from the others.
+- Why: With two friends a side of fifty is mostly bots. In a pair or in a four everybody counts, and it is closer to a battle royale.
+- Instead of: Only two teams, chosen at first because they are easier to read in the lobby and in a crowd. Teams of 3, one more choice for little difference.
+- When: 30 Dec 2026, version 1.5.0
+- Note: Matches are shorter than alone. With bots only, half of them end within 65 s in pairs and 56 s in fours on the Frozen Lake, against 96 s.
+
+### Friends bring you back
+- Decided: A fallen mage can come back. A friend stands within 3 m of it for 3 s, with no enemy that near, and it stands up where it fell with 40% of its health. Each later fall of the same mage takes 2 s more. It works as long as somebody of the team is standing: when the last one falls, the whole team is out.
+- Why: In a team a fall was the end of the game for you and only half of a loss for the others, so there was a long wait with nothing to hope for.
+- Instead of: Coming back alone after some seconds, which gives friends nothing to do. A mage that crawls before it dies, one more state to draw and to explain on a phone. 4 s within 2.4 m: bots brought a person back after 15 s, now after 11 s.
+- When: 30 Dec 2026, version 1.5.0
+- Note: Who falls in the lava lies on the nearest ground. From the second fall a mage leaves no crystals and no hearts and gives less XP, or a team could farm it. Bots bring a person back about once in three times on the Courtyard in fours, and once in seven in pairs. The other times the team falls first.
+
+### Friends share what they find
+- Decided: Crystals, hearts and the XP of a kill also give half to the friends within 10 m, three at most. Who picks up or wins gets the same as always.
+- Why: Without it friends race each other for every crystal, and who heals takes it from the others.
+- Instead of: Everything split in equal parts, with which staying alone is always better.
+- When: 30 Dec 2026, version 1.5.0
+
+### No healing friends with your element
+- Decided: Water does not heal friends, earth does not shield them, fire does not warm them.
+- Why: Left for later. Bringing back, reactions in two and sharing already give friends enough to do together.
+- When: 30 Dec 2026, version 1.5.0
 
 ### Each team starts on its half
 - Decided: A line in a random direction, different in every match, cuts the map in two halves with the same number of places. The people of a team start next to each other.
