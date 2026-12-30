@@ -100,7 +100,7 @@ function pose() {
   if (!grave) return;
   b.visible = false;
   grave.scale.setScalar(Math.min(1.7, GRAVE / box(grave).max.y));
-  grave.position.z = -0.6; // its front would be under the sheet
+  grave.position.z = -1.2; // its front would be under the sheet, or under the edge of a low screen
   g.add(grave);
   over = box(grave).max.y + 0.45;
 }
