@@ -7,6 +7,7 @@ import { TUNE } from './tuning.js';
 import { gem, heart, partners } from './pickups.js';
 import { outOfLava, waitOrLose } from './raise.js';
 import { both, cnt, killXp, pure, pw, shCap, spellDamage, trio } from './rules.js';
+import { allies } from './teams.js';
 
 export const safe = m => m.air > 0;
 
@@ -77,8 +78,8 @@ export function hurt(w, m, d, by, dot) {
 
 /** The end of a mage. By a mage, by the storm (-1), or because the player left (-2). */
 export function fall(w, m, by) {
-  w.ev.push({ t: 'die', x: m.x, z: m.z, id: m.id, by });
   if (w.teams) outOfLava(w, m);
+  w.ev.push({ t: 'die', x: m.x, z: m.z, id: m.id, by });
   if (m.dummy) {
     m.hp = m.max;
     m.burn = m.frz = m.stun = 0;
@@ -87,8 +88,8 @@ export function fall(w, m, by) {
   m.alive = false;
   if (law(w, 'boom'))
     w.zones.push({ t: 's', k: 'blast', el: 'F', own: m.id, x: m.x, z: m.z, r: 4, d: 0.7, d0: 0.7, dmg: 60, kn: 9 });
-  // A team wins or loses together: step() gives the first place to all of the winners
   if (w.teams) m.falls = (m.falls || 0) + 1;
+  // A team wins or loses together: step() gives the first place to all of the winners
   if (!w.teams) m.place = w.mages.filter(q => q.alive).length + 1;
   else if (!w.over) waitOrLose(w, m, by === -2);
   if (w.duel) {
@@ -101,9 +102,14 @@ export function fall(w, m, by) {
   if (k && k !== m && k.alive) {
     k.kills++;
     if (!w.duel) {
-      const x = killXp(k, m);
+      const x = Math.round(killXp(k, m) / (m.falls || 1)); // who has come back is worth less each time
       k.xp += x;
       w.ev.push({ t: 'xp', id: k.id, x: m.x, z: m.z, d: x });
+      for (const o of partners(w, k)) {
+        const d = Math.round(x * TUNE.share.part);
+        o.xp += d;
+        w.ev.push({ t: 'xp', id: o.id, x: o.x, z: o.z, d });
+      }
     }
     k.hp = Math.min(k.max, k.hp + 25);
     if (cnt(k, 'F') > 1) {
@@ -134,12 +140,6 @@ export function fall(w, m, by) {
   }
 }
 
-export function status(w, m, el, own, wild) {
-  if (safe(m) || !m.alive) return;
-  if (el === 'F') {
-    m.burn = 2.6;
-    m.by = own;
-    if (wild) m.wild = 2.6;
 /** How much harder a reaction hits: for who owns both elements, or when a friend brought the first one. other is who did, told
  * the percent more to show when two friends made it. */
 function react(w, own, other, a, b) {
@@ -151,6 +151,12 @@ function react(w, own, other, a, b) {
   return { harder, told: pair ? { d: Math.round((harder - 1) * 100) } : {} };
 }
 
+export function status(w, m, el, own, wild) {
+  if (safe(m) || !m.alive) return;
+  if (el === 'F') {
+    m.burn = 2.6;
+    m.by = own;
+    if (wild) m.wild = 2.6;
   }
   if (el === 'W') {
     if (m.burn > 0) {

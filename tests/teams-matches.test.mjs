@@ -62,8 +62,10 @@ function after(w, id, casts) {
   return c.mages[id];
 }
 
-test('in whole matches, what friends cast changes nothing for a bot: not its health, not its walk, not what it decides', () => {
+test('in whole matches, what friends cast changes nothing for a bot: not its health, not its walk, not what it decides', t => {
   let tried = 0;
+  SIM.applyTuning({ 'share.most': 0 }); // a kill of a friend pays its friends too, and that is not what is tried here
+  t.after(() => SIM.applyTuning());
   for (const map of SIM.BY_SIZE) {
     const w = SIM.create({ seed: 20 + map, map, skill: 3, teams: [] });
     for (let i = 0; !w.over && i < 60 * 200; i++) {

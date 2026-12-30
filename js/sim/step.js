@@ -238,6 +238,7 @@ export function step(w, inputs, dt) {
       if (d < 0.8) {
         w.gems.splice(j, 1);
         m.xp++;
+        for (const o of partners(w, m)) o.xp += TUNE.share.part;
         w.ev.push({ t: 'gem', id: m.id, x: g.x, z: g.z });
       } else if (d < mg) {
         g.x += (dx / d) * 10 * dt;
@@ -251,6 +252,12 @@ export function step(w, inputs, dt) {
           w.hearts.splice(j, 1);
           m.hp = Math.min(m.max, m.hp + TUNE.heal);
           w.ev.push({ t: 'heart', id: m.id, x: m.x, z: m.z, d: TUNE.heal });
+          for (const o of partners(w, m)) {
+            const d = Math.min(o.max - o.hp, TUNE.heal * TUNE.share.part);
+            if (d <= 0) continue;
+            o.hp += d;
+            w.ev.push({ t: 'share', id: o.id, x: o.x, z: o.z, d: Math.ceil(d) });
+          }
           break;
         }
       }
@@ -296,6 +303,7 @@ export function step(w, inputs, dt) {
       }
     } else if (!a.length) s.p = Math.max(0, s.p - dt * 0.4);
   }
+  if (w.teams && !w.over) raise(w, dt);
   const share = w.mages.length / 70, // more mages, more to pick up
     fewer = LAW.hearts ** law(w, 'hearts'),
     feast = law(w, 'feast') ? LAW.feast : 1;
@@ -303,7 +311,6 @@ export function step(w, inputs, dt) {
   if (!w.practice) {
     w.hearts = keep(w.hearts, h => H(h.x, h.z) < w.ring + 1);
     w.gems = keep(w.gems, g => H(g.x, g.z) < w.ring + 1);
-  if (w.teams && !w.over) raise(w, dt);
     w.rocks = keep(w.rocks, o => H(o.x, o.z) < w.ring + 45);
   }
   if (!w.duel && w.gems.length < Math.min(330, w.ring * w.ring * 0.055 * feast) && rnd(w) < dt * 7 * share * feast) gem(w);
