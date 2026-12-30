@@ -467,7 +467,7 @@ a.plain {
   header:has(.split:not([hidden])) #tag {
     display: none;
   }
-  header:has(#news:not([hidden])) ~ .low .carousel {
+  header:has(:is(#news, .split):not([hidden])) ~ .low .carousel {
     --card: clamp(104px, 18.5vh, 180px);
   }
   header:has(#news:not([hidden])) #tag,

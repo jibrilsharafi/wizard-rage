@@ -48,7 +48,7 @@
 
 ### Teams are chosen on the home
 - Decided: Under Battle royale there is a row with Alone, Pairs, Fours and Two teams. The lobby of who hosts has the same row, and it is the same choice.
-- Why: It changes the match more than the difficulty does, so it has to be seen. One choice for both places means nobody sets it twice.
+- Why: It changes the match more than the difficulty does, so it has to be seen. One choice for both places means nobody sets it twice. It works with every difficulty, with Rage and on a drawn arena too, and a line says that team wins open nothing.
 - Instead of: A setting, where nobody would find it. A screen of its own before the match, one more tap every time.
 - When: 30 Dec 2026, version 1.5.0
 - Note: On a phone the line about the match under the title makes room for it. Names of players and choices take a second line when they are long, they are never cut.

@@ -247,8 +247,9 @@ export function drawSkills() {
     if (!line?.classList.contains('hint')) continue;
     line.hidden = forDaily(d);
     if (rage) {
-      const rule = SIM.rageRule(rage);
-      line.innerHTML = `<button class="more-rules">${lawText(rule, SIM.rageLaws(rage)[rule])} <u>${t('All rules')}</u></button>`;
+      const rule = SIM.rageRule(rage),
+        text = mySplit() ? t('Team wins open no new maps and difficulties.') : lawText(rule, SIM.rageLaws(rage)[rule]);
+      line.innerHTML = `<button class="more-rules">${text} <u>${t('All rules')}</u></button>`;
     } else line.textContent = hint(d, custom, locked);
   }
   const locked = onLocked('home') || (ownChosen() && ORDER[reelOf('home').at] === OWN && !myArena());
