@@ -293,3 +293,9 @@
 - Why: The link was only in the readme, which players never see.
 - Instead of: A form of our own, which needs a server.
 - When: 28 Dec 2026, version 1.3.0
+
+### Rush Hour stays on one device
+- Decided: Only the home carousel offers Rush Hour. The lobby, public listings, match messages, daily shuffle and balance lab keep the same five maps. A host coming from Rush Hour sees Wildlands.
+- Why: Devices choose different populations. The online format also assumes smaller coordinates and crowds. Daily challenges must stay the same for every date.
+- Instead of: Sending the crowd online or silently changing the map of a shared challenge.
+- When: 31 Dec 2026, version 1.7.4

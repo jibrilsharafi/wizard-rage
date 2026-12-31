@@ -1,5 +1,5 @@
 // Balance lab page: runs many bot matches and shows who wins.
-import { ARENA, BY_SIZE, NAMES, ULT } from '../sim/index.js';
+import { ARENA, SHARED, NAMES, ULT } from '../sim/index.js';
 import { ic } from '../core/dom.js';
 import { EL, MAPS, SKILL, UPS } from '../core/content.js';
 import { COLOR, matchupChart, strengthChart } from './charts.js';
@@ -154,7 +154,7 @@ async function start() {
   for (let i = 0; i < n; i++) {
     const job = {
       seed: seed + i,
-      map: map === 'all' ? BY_SIZE[i % BY_SIZE.length] : +map,
+      map: map === 'all' ? SHARED[i % SHARED.length] : +map,
       skill: +$('skill').value,
       start: from === 'game' ? from : +from,
     };
@@ -202,7 +202,7 @@ function label() {
 
 $('map').innerHTML =
   '<option value="all">All maps</option>' +
-  BY_SIZE.map(i => `<option value="${i}">${MAPS[i]}, ${ARENA[i].mages}</option>`).join('');
+  SHARED.map(i => `<option value="${i}">${MAPS[i]}, ${ARENA[i].mages}</option>`).join('');
 $('skill').innerHTML = SKILL.map((n, i) => `<option value="${i}" ${i === 3 ? 'selected' : ''}>${n}</option>`).join('');
 const form = tuningForm($('tuning'), c => {
   changes = c;

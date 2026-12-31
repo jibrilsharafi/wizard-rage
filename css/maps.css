@@ -122,6 +122,9 @@
 .m3 {
   --photo: url('../img/maps/3.webp');
 }
+.m6 {
+  --photo: url('../img/maps/6.webp');
+}
 .m4 {
   --photo: url('../img/maps/4.webp');
 }

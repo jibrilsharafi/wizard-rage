@@ -8,6 +8,26 @@
 - Instead of: Three maps with 70 mages each, as in the first version.
 - When: 25 Dec 2026 (9c25f56, c911557)
 
+### Rush Hour, one commuter against up to 499 bots
+- Decided: A solo win in Wildlands opens Rush Hour, map 6, just before the drawn arena. Its radius is 340 m at 500 mages and scales with the square root of the crowd. It keeps the three Wildlands sectors, the four difficulties and its own Rage ladder. At the device limit the crowd rule reduces area by the same factor that would have increased the population.
+- Why: At Wildlands density only 112 of 500 Master bots were standing after 20 s. With 726 square meters per mage instead of 266, 254 were standing. The same seed finished with 500 distinct places and 149 trips by teleport. The storm waits 25 s and closes in 245 s so nobody has to spend the whole match walking.
+- Instead of: Bringing back the fallen, which would turn a solo fight into a race for repeated kills. Packing extra Rage bots beyond the device limit would break the frame budget.
+- When: 31 Dec 2026, version 1.7.4
+
+### A crowd that fits the device
+- Decided: Before the first Rush Hour match, play 900 ms of a hidden 250-mage Master fight, two ticks per picture. Spells start early so they are part of the test. Use the 80th percentile of the cost with a 23 ms budget, rounding down to groups of 25, from 50 to 500. Show the count and keep it for this version. Eight frames in a row over 34 ms drop pixels first. A five-second window below 30 frames per second cancels the result and caps the next measurement at three quarters of this crowd, down to 50.
+- Why: A warm device needs headroom. The menu uses 50 mages. During play the camera loads nearby mages and pets and attaches nearby blocks of scenery. A 12 m grid finds nearby objects in their original order.
+- Instead of: A fixed crowd for every device or removing opponents during play.
+- Note: In Chrome on the same PC, with an Intel Arc GPU, 500 mages ran at 16.7 ms a frame, 95th percentile 19.4 ms, on all three screen sizes. No phone was measured.
+- Note: Simulation only on this PC, Node 24, seed 843, 500 Master bots, first 1,200 ticks at 60 Hz. With the 1.7.2 simulation and the scaled Wildlands fixture in `node tests/crowd.mjs wild` the mean was 13.05 ms and p95 was 24.21 ms. Rush Hour with `node tests/crowd.mjs` measured 3.84 ms and 6.93 ms. These are different layouts. The scaled fixture stretches Wildlands beyond its original navigation bounds. `node tests/seeded.mjs` compares intermediate and final state in 13 ordinary matches against 1.7.2.
+- When: 31 Dec 2026, version 1.7.4
+
+### The violet express
+- Decided: Each jump pad in Rush Hour has a one-way spiral 5 m beside it. Stepping on it skips 45% of the distance to the center. The little ring marks the exit. Reserve the landing during construction and check the ground, storm, lava, walls and rocks again at use.
+- Why: A way across the larger map should get you into trouble faster without killing you on arrival.
+- Instead of: Random exits or two-way pads that throw a mage straight back.
+- When: 31 Dec 2026, version 1.7.4
+
 ### More mages, more to pick up
 - Decided: The number of hearts and crystals follows the number of mages.
 - Why: not recorded. Everyone keeps the same share (deduced).

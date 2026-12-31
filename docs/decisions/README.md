@@ -61,6 +61,7 @@ The reasons are in the entry named after each one.
 - [Bots play for their team](bots.md#bots-play-for-their-team)
 - [Bots bring back their friends](bots.md#bots-bring-back-their-friends)
 - [No neural networks](bots.md#no-neural-networks)
+- [Bots take the express](bots.md#bots-take-the-express)
 
 ### [Controls, aiming and camera](controls.md)
 
@@ -130,6 +131,9 @@ The reasons are in the entry named after each one.
 ### [Maps, drawn arenas and unlocking](maps.md)
 
 - [Five maps, from 12 to 100 mages](maps.md#five-maps-from-12-to-100-mages)
+- [Rush Hour, one commuter against up to 499 bots](maps.md#rush-hour-one-commuter-against-up-to-499-bots)
+- [A crowd that fits the device](maps.md#a-crowd-that-fits-the-device)
+- [The violet express](maps.md#the-violet-express)
 - [More mages, more to pick up](maps.md#more-mages-more-to-pick-up)
 - [The Labyrinth always has a second way](maps.md#the-labyrinth-always-has-a-second-way)
 - [A map is chosen by its picture](maps.md#a-map-is-chosen-by-its-picture)
@@ -217,6 +221,7 @@ The reasons are in the entry named after each one.
 - [A picture for the link](online.md#a-picture-for-the-link)
 - [The link sells the idea, not the numbers](online.md#the-link-sells-the-idea-not-the-numbers)
 - [Ideas and bugs go to GitHub](online.md#ideas-and-bugs-go-to-github)
+- [Rush Hour stays on one device](online.md#rush-hour-stays-on-one-device)
 
 ### [Trophies, history, looks and pets](progress.md)
 
@@ -256,6 +261,7 @@ The reasons are in the entry named after each one.
 - [No pet at the start](progress.md#no-pet-at-the-start)
 - [No pet effect in duels](progress.md#no-pet-effect-in-duels)
 - [Exact numbers for pets](progress.md#exact-numbers-for-pets)
+- [Two fares for Rush Hour](progress.md#two-fares-for-rush-hour)
 
 ### [Versions and music](releases.md)
 

@@ -8,7 +8,7 @@ import { readSnap } from '../js/net/guest.js';
 
 const near = (a, b, by) => assert.ok(Math.abs(a - b) <= by, `${a} is not close to ${b}`);
 
-for (const map of SIM.BY_SIZE)
+for (const map of SIM.SHARED)
   test(`map ${map}: a guest sees the same match as the host`, () => {
     const start = { seed: 3, map, humans: ['F', 'W'] },
       host = SIM.create(start),
@@ -163,7 +163,7 @@ test('each guest gets what is around their own mage', () => {
 
 test('a small map makes room for everyone', () => {
   const humans = Array(16).fill('F');
-  for (const map of SIM.BY_SIZE) {
+  for (const map of SIM.SHARED) {
     const w = SIM.create({ seed: 5, map, humans });
     assert.ok(w.mages.length >= 16);
     assert.equal(w.mages.filter(m => !m.bot).length, 16);

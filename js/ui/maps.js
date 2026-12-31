@@ -17,30 +17,32 @@ import {
   skillLimit,
 } from '../core/progress.js';
 import { save, store } from '../core/save.js';
-import { mode, net, seed, setSeed, setWorld, w } from '../core/state.js';
+import { mode, net, w } from '../core/state.js';
+import { cleanMap } from '../net/codec.js';
 import { pickArena } from '../net/lobby.js';
-import { buildWorld } from '../render/world.js';
+import { preview } from './flow.js';
 import { arena, myArena, plan } from './custom.js';
 import { duelSkill } from './duel.js';
 import { openLadder } from './ladder.js';
 import { dailyMode, duelMode } from './modes.js';
-import { mySplit } from './split.js';
+import { drawSplit, mySplit } from './split.js';
 
 const OWN = 'own'; // the last card, the arena you draw
 const ORDER = [...SIM.BY_SIZE, OWN];
+const ONLINE = [...SIM.SHARED, OWN];
 const REST = 90; // milliseconds without scrolling before the carousel counts as still
 const reels = []; // one per screen: { root, reel, cards, at, sel, held, timer }
 
 const isGuest = () => !!(net && !net.host);
 /** The map this phone is looking at: a guest follows the host. */
-export const mapNow = () => (isGuest() ? (net.mp ?? ORDER[0]) : selectedMap());
+export const mapNow = () => (isGuest() ? (net.mp ?? ORDER[0]) : net ? cleanMap(selectedMap()) : selectedMap());
 const reelOf = screen => reels.find(c => c.root.closest('.screen').id === screen);
 const isOpen = card => (card === OWN ? customUnlocked() : mapUnlocked(card));
-const chosen = () => (isGuest() ? mapNow() : ownChosen() ? OWN : selectedMap());
+const chosen = () => (isGuest() ? mapNow() : ownChosen() ? OWN : mapNow());
 /** True while the card in the middle is still locked. */
 export const onLocked = screen => {
   const c = reelOf(screen);
-  return !isGuest() && !!c && !isOpen(ORDER[c.at]);
+  return !isGuest() && !!c && !isOpen(c.order[c.at]);
 };
 
 /* ---- carousel: the browser scrolls and snaps, this only reads where it stopped ---- */
@@ -59,7 +61,7 @@ const nearest = c => {
 };
 
 function goTo(c, i, smooth) {
-  const card = c.cards[Math.max(0, Math.min(ORDER.length - 1, i))];
+  const card = c.cards[Math.max(0, Math.min(c.order.length - 1, i))];
   c.reel.scrollTo({
     left: card.offsetLeft + card.offsetWidth / 2 - c.reel.clientWidth / 2,
     behavior: smooth ? 'smooth' : 'instant',
@@ -76,7 +78,7 @@ function mark(c, i) {
 function settle(c) {
   if (c.held || !c.reel.clientWidth || isGuest()) return;
   mark(c, nearest(c));
-  const card = ORDER[c.at];
+  const card = c.order[c.at];
   if (!isOpen(card)) return drawSkills();
   c.sel = card;
   if (card !== chosen()) {
@@ -97,10 +99,9 @@ const sameAsBehind = () =>
 function showBehind() {
   clearTimeout(behind);
   behind = setTimeout(() => {
-    if (mode !== 'demo' || sameAsBehind()) return;
+    if (document.body.inert || mode !== 'demo' || sameAsBehind()) return;
     if (reels.some(c => c.held)) return showBehind();
-    setWorld(SIM.create({ seed: setSeed(seed + 1), map: selectedMap(), custom: ownChosen() ? arena() : null }));
-    buildWorld();
+    preview();
   }, 160);
 }
 
@@ -108,7 +109,7 @@ function paint(c) {
   const guest = isGuest();
   c.root.classList.toggle('fixed', guest);
   c.cards.forEach((card, i) => {
-    const map = ORDER[i],
+    const map = c.order[i],
       locked = !guest && !isOpen(map),
       won = beaten(map);
     card.classList.toggle('on', i === c.at);
@@ -117,14 +118,14 @@ function paint(c) {
     card.querySelector('.state').innerHTML = guest
       ? ''
       : locked
-        ? `${ic('lock')}${t('Win on {map}', { map: MAPS[ORDER[i - 1]] })}`
+        ? `${ic('lock')}${t('Win on {map}', { map: MAPS[c.order[i - 1]] })}`
         : won < 0
           ? ''
           : `${ic('check')}${t('Won on {skill}', { skill: SKILL[won] })}`;
   });
   [...c.dots.children].forEach((dot, i) => dot.classList.toggle('on', i === c.at));
   c.root.querySelector('[data-turn="-1"]').disabled = c.at === 0;
-  c.root.querySelector('[data-turn="1"]').disabled = c.at === ORDER.length - 1;
+  c.root.querySelector('[data-turn="1"]').disabled = c.at === c.order.length - 1;
 }
 
 /** Your own arena: a small plan of it and the way to the editor. */
@@ -140,13 +141,14 @@ function paintOwn(card, locked) {
 }
 
 function build(root) {
-  root.innerHTML = `<div class="reel" tabindex="0" role="group" aria-label="${t('Maps, swipe or use the arrow keys')}">${ORDER.map(
-    map => map === OWN ? '<article class="map own"></article>' : `<article class="map m${map}"><h3>${MAPS[map]}</h3><p>${MAP_NOTE[map]}</p><p class="count">${ic('mage')}${t('{n} mages', { n: SIM.ARENA[map].mages })}</p><p class="state"></p></article>`,
+  const order = root.closest('#home') ? ORDER : ONLINE;
+  root.innerHTML = `<div class="reel" tabindex="0" role="group" aria-label="${t('Maps, swipe or use the arrow keys')}">${order.map(
+    map => map === OWN ? '<article class="map own"></article>' : `<article class="map m${map}"><h3>${MAPS[map]}</h3><p>${MAP_NOTE[map]}</p><p class="count">${ic('mage')}${map === SIM.RUSH ? t('Up to 500') : t('{n} mages', { n: SIM.ARENA[map].mages })}</p><p class="state"></p></article>`,
   ).join('')}</div>
   <button class="turn" data-turn="-1" aria-label="${t('Previous map')}">‹</button><button class="turn" data-turn="1" aria-label="${t('Next map')}">›</button>
-  <div class="dots" aria-hidden="true">${'<i></i>'.repeat(ORDER.length)}</div>`;
+  <div class="dots" aria-hidden="true">${'<i></i>'.repeat(order.length)}</div>`;
   const reel = root.querySelector('.reel'),
-    c = { root, reel, cards: [...reel.children], dots: root.querySelector('.dots'), at: 0, sel: null, held: false, timer: 0 };
+    c = { order, root, reel, cards: [...reel.children], dots: root.querySelector('.dots'), at: 0, sel: null, held: false, timer: 0 };
   reels.push(c);
   const rest = () => {
     clearTimeout(c.timer);
@@ -186,17 +188,18 @@ function build(root) {
 
 /** Puts the choice in the middle, unless the player is looking around. */
 function follow(c) {
-  const card = chosen();
+  const picked = chosen(),
+    card = c.order.includes(picked) ? picked : 0;
   if (c.held || c.sel === card) return;
   c.sel = card;
-  c.at = ORDER.indexOf(card);
+  c.at = c.order.indexOf(card);
   if (c.reel.clientWidth) goTo(c, c.at, isGuest());
 }
 
 /* ---- difficulty ---- */
 const usesCustom = d => {
   const c = reelOf(d.closest('.screen').id);
-  return !isGuest() && customUnlocked() && !!c && ORDER[c.at] === OWN;
+  return !isGuest() && customUnlocked() && !!c && c.order[c.at] === OWN;
 };
 
 /** The difficulty of the bot you duel: every one is open. */
@@ -205,13 +208,12 @@ const forDuel = d => duelMode() && !!d.closest('#home');
 /** The daily challenge has its own card, with everything already chosen. */
 const forDaily = d => dailyMode() && !!d.closest('#home');
 
-const onOwn = d => ORDER[reelOf(d.closest('.screen').id).at] === OWN;
-
 function hint(d, custom, locked) {
   if (isGuest() || forDuel(d)) return '';
   if (custom) return myArena() ? '' : t('Walls close in some ground. Edit your arena and open a gap.');
-  if (locked && onOwn(d)) return t('Win on Master on any map to build your own arena.');
-  if (locked) return t('Win on {map} to open this map.', { map: MAPS[ORDER[reelOf(d.closest('.screen').id).at - 1]] });
+  const c = reelOf(d.closest('.screen').id);
+  if (locked && c.order[c.at] === OWN) return t('Win on Master on any map to build your own arena.');
+  if (locked) return t('Win on {map} to open this map.', { map: MAPS[c.order[c.at - 1]] });
   const map = selectedMap(),
     limit = skillLimit(map);
   if (net) return t('Only solo wins open new maps and difficulties.');
@@ -226,8 +228,8 @@ export function drawSkills() {
     const duel = forDuel(d),
       custom = !duel && usesCustom(d),
       locked = !duel && !custom && onLocked(d.closest('.screen').id),
-      map = selectedMap(),
-      now = duel ? duelSkill() : custom ? customSkill() : selectedSkill(),
+      map = net ? mapNow() : selectedMap(),
+      now = duel ? duelSkill() : custom ? customSkill() : selectedSkill(map),
       limit = duel || custom ? MASTER : locked ? -1 : skillLimit(map);
     d.hidden = isGuest() || forDaily(d);
     d.innerHTML = SKILL.map((name, k) => {
@@ -248,7 +250,7 @@ export function drawSkills() {
     line.hidden = forDaily(d);
     if (rage) {
       const rule = SIM.rageRule(rage),
-        text = mySplit() ? t('Team wins open no new maps and difficulties.') : lawText(rule, SIM.rageLaws(rage)[rule]);
+        text = mySplit() ? t('Team wins open no new maps and difficulties.') : lawText(rule, SIM.rageLaws(rage)[rule], map);
       line.innerHTML = `<button class="more-rules">${text} <u>${t('All rules')}</u></button>`;
     } else line.textContent = hint(d, custom, locked);
   }
@@ -257,8 +259,10 @@ export function drawSkills() {
 }
 
 function drawTag() {
+  drawSplit();
   if (dailyMode()) return void ($('tag').textContent = t('One challenge a day, the same for everyone.'));
   if (duelMode()) return void ($('tag').textContent = t('Two mages, one ring. You cast where you walk.'));
+  if (!ownChosen() && selectedMap() === SIM.RUSH) return void ($('tag').textContent = t('Up to 500 mages. Just you and the bots.'));
   const { mages } = ownChosen() ? arena() : SIM.ARENA[selectedMap()];
   const split = mySplit(),
     size = split === 'two' ? 0 : split,

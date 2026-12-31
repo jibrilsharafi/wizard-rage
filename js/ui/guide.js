@@ -226,6 +226,7 @@ const world = () => {
         fact('', t('Orange crystals'), t('Explode when hit, and hurt you too.'), [dmg(65)]),
         fact('', t('Rocks and trees'), t('Stop fire and water. Earth drills through.')),
         fact('', t('Walls'), t('Stop every spell, but blasts reach behind them.')),
+        fact('', t('Teleports'), t('In Rush Hour, violet spirals beside jump pads take you closer to the center. The storm shuts them off.')),
         fact('', t('Jump pads'), t('Throw you far. Nothing hits you in the air.')),
       ]),
     ) +

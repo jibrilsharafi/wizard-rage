@@ -13,7 +13,7 @@ export const placed = q => !q.duel && q.team === undefined;
 export function keepRun(w, p, T, by, online) {
   const same = q => q.mp === w.map && !!q.custom === !!w.custom && q.of === w.mages.length,
     old = save.runs.filter(q => same(q) && (w.teams ? q.team !== undefined && (q.size || 0) === (w.size || 0) : placed(q))),
-    best = Math.min(99, ...old.map(q => q.pl)),
+    best = Math.min(Infinity, ...old.map(q => q.pl)),
     top = key => Math.max(0, ...old.map(q => q[key]));
   const note = !old.length
     ? ''

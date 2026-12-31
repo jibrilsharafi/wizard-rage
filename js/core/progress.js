@@ -35,7 +35,7 @@ export const customUnlocked = () =>
   !!(save.rageUnlocked || save.masterWon || BY_SIZE.some(map => beaten(map) === MASTER));
 
 export const selectedMap = () => (Number.isInteger(save.map) && mapUnlocked(save.map) ? save.map : BY_SIZE[0]);
-export const selectedSkill = () => Math.min(isSkill(save.skill) ? save.skill : 0, skillLimit(selectedMap()));
+export const selectedSkill = (map = selectedMap()) => Math.min(isSkill(save.skill) ? save.skill : 0, skillLimit(map));
 /** True when the player chose their own arena instead of a map. */
 export const ownChosen = () => !!save.playOwn && customUnlocked();
 export const customSkill = () => (isSkill(save.customSkill) ? save.customSkill : 1);

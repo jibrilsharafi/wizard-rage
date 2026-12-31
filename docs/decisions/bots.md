@@ -98,3 +98,9 @@
 - Decided: Bots follow rules that can be read, with numbers found by letting versions of them fight each other.
 - Why: Up to 120 of them think on a phone. A network would have to be trained again after every change of the balance, and it learns to win, not to be a fair rival at four levels.
 - When: 28 Dec 2026
+
+### Bots take the express
+- Decided: A bot with no target, low health or the storm close behind looks for a working teleport within 12 m and takes it if the walk there is clear.
+- Why: A long walk to the center leaves a bot far from the next fight. A teleport also offers an escape.
+- Instead of: Making every bot abandon a good shot to queue at the nearest spiral.
+- When: 31 Dec 2026, version 1.7.4

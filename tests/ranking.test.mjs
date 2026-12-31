@@ -91,7 +91,7 @@ test('who brings a friend back gets the credit', () => {
 });
 
 test('what a guest receives at the end of the largest match still fits', () => {
-  const host = SIM.create({ seed: 3, map: SIM.BY_SIZE.at(-1), humans: ['F', 'W'], rage: 30 });
+  const host = SIM.create({ seed: 3, map: SIM.SHARED.at(-1), humans: ['F', 'W'], rage: 30 });
   for (let i = 0; i < 600; i++) SIM.step(host, {}, 1 / 60);
   host.over = true;
   setWorld(host);

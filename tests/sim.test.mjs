@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as SIM from '../js/sim/index.js';
 import { runMatch } from '../js/lab/runner.js';
 
-for (const map of SIM.BY_SIZE)
+for (const map of SIM.SHARED)
   test(`map ${map}: a match ends with one winner and valid places`, () => {
     const r = runMatch({ seed: 11 + map, map });
     assert.equal(r.mages.length, SIM.ARENA[map].mages);

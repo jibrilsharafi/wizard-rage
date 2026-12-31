@@ -17,7 +17,7 @@ test('each team starts on its own half, people next to each other, and every dev
   const teams = [0, 1, 0, 1, 0],
     lines = [],
     drawn = { custom: { grid: 'w..b..l.s'.repeat(4) + 'w...' + '.' + 'r..p' + '.i..w..b.'.repeat(4), mages: 20 } };
-  for (const map of [...SIM.BY_SIZE, drawn])
+  for (const map of [...SIM.SHARED, drawn])
     for (const seed of [1, 2, 3, 4]) {
       const start = { seed, ...(map === drawn ? drawn : { map }), humans: [...'FWEFW'], pets: ['owl', '', 'elf'] },
         w = SIM.create({ ...start, teams }),
@@ -67,7 +67,7 @@ test('in whole matches, what friends cast changes nothing for a bot: not its hea
   let tried = 0;
   SIM.applyTuning({ 'share.most': 0 }); // a kill of a friend pays its friends too, and that is not what is tried here
   t.after(() => SIM.applyTuning());
-  for (const map of SIM.BY_SIZE) {
+  for (const map of SIM.SHARED) {
     const w = SIM.create({ seed: 20 + map, map, skill: 3, teams: [] });
     for (let i = 0; !w.over && i < 60 * 200; i++) {
       const ev = tick(w);

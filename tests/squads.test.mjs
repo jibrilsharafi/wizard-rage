@@ -46,7 +46,7 @@ test('the lobby always shows the squads with people and one more with room', () 
 });
 
 test('squads are whole, start together on free ground and far from each other, the same on every device', () => {
-  for (const map of SIM.BY_SIZE)
+  for (const map of SIM.SHARED)
     for (const size of [2, 4])
       for (const seed of [1, 2, 3]) {
         const start = { seed, map, humans: [...'FWE'], teams: [2, -1, 2], size },

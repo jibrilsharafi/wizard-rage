@@ -101,6 +101,9 @@
 .segments.split {
   grid-auto-columns: auto;
 }
+.split button:disabled {
+  opacity: 0.4;
+}
 .split button {
   white-space: nowrap;
 }

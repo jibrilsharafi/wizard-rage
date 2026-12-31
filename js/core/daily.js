@@ -1,6 +1,6 @@
 // The daily challenge: the same match or duel for everybody, made from the number of the day. No server is needed.
 // It starts at midnight UTC, gets harder from Monday to Sunday, and only the first try counts.
-import { BOTS, BY_SIZE } from '../sim/constants.js';
+import { BOTS, SHARED } from '../sim/constants.js';
 import { PET_KINDS } from '../sim/pets.js';
 import { save, store } from './save.js';
 
@@ -48,7 +48,7 @@ export function challenge(n) {
   const day = weekday(n),
     { duel, skill, twists } = WEEK[day],
     week = dice(Math.floor((n - 1) / 7) * 7919 + 11),
-    maps = shuffled(BY_SIZE, week),
+    maps = shuffled(SHARED, week),
     forMatch = shuffled(Object.keys(TWISTS), week),
     forDuel = shuffled(DUEL_TWISTS, week),
     before = WEEK.slice(0, day).filter(d => d.duel === duel),

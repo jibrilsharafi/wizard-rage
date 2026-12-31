@@ -17,7 +17,7 @@ import {
 } from '../js/core/progress.js';
 import { BY_SIZE } from '../js/sim/constants.js';
 
-const [first, second, third, , last] = BY_SIZE;
+const [first, second, third, , wild, last] = BY_SIZE;
 
 beforeEach(() => {
   for (const k of Object.keys(save)) delete save[k];
@@ -52,6 +52,13 @@ test('winning again on an easier difficulty takes nothing away and opens nothing
   recordWin(first, 1);
   assert.deepEqual(recordWin(first, 0), { skill: null, map: null, custom: false, rage: null });
   assert.equal(beaten(first), 1);
+});
+
+test('Wildlands opens Rush Hour with a ladder of its own', () => {
+  assert.equal(mapUnlocked(last), false);
+  assert.equal(recordWin(wild, 0).map, last);
+  assert.equal(skillLimit(last), 0);
+  assert.equal(recordWin(last, 3).rage, 1);
 });
 
 test('beating the last map opens no other map', () => {

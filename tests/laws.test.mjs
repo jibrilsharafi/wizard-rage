@@ -25,7 +25,7 @@ test('unknown rules are dropped, and a match without rules has none', () => {
 });
 
 test('every map can be built and played to the end with all the rules', () => {
-  for (const [i, map] of SIM.BY_SIZE.entries()) {
+  for (const [i, map] of SIM.SHARED.entries()) {
     const w = SIM.create({ seed: 5 + i, map, skill: 3, laws: SIM.rageLaws(10 + i * 9) });
     assert.ok(w.mages.length <= 120 && w.mages.length > SIM.ARENA[map].mages);
     assert.ok(w.areas.some(a => a.t === 'lava'));
@@ -38,7 +38,7 @@ test('every map can be built and played to the end with all the rules', () => {
 });
 
 test('new lava never closes anybody in and never covers a shrine', () => {
-  for (const map of SIM.BY_SIZE)
+  for (const map of SIM.SHARED)
     for (let seed = 1; seed < 8; seed++) {
       const w = SIM.create({ seed, map, laws: { lava: 2 } });
       for (const s of w.shrines) assert.ok(w.areas.every(a => a.t !== 'lava' || Math.hypot(a.x - s.x, a.z - s.z) > a.r + 2));

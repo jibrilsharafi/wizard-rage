@@ -21,7 +21,7 @@ function draw() {
       const level = i + 1,
         kind = rageRule(level),
         state = level <= won ? 'check' : level <= open ? 'start' : 'lock';
-      return `<li><button data-level="${level}" aria-pressed="${level === now}"${level > open ? ' disabled' : ''}><b>${level}</b>${ic(LAWS[kind][0])}<span>${lawText(kind, rageLaws(level)[kind])}</span>${ic(state)}</button></li>`;
+      return `<li><button data-level="${level}" aria-pressed="${level === now}"${level > open ? ' disabled' : ''}><b>${level}</b>${ic(LAWS[kind][0])}<span>${lawText(kind, rageLaws(level)[kind], map)}</span>${ic(state)}</button></li>`;
     }).join('') + `<li class="endless">${t('It never ends: after level {n} the rules keep growing.', { n: RAGE_RULES })}</li>`;
 }
 

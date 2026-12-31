@@ -76,4 +76,4 @@ export const cleanName = s =>
     .replace(/[^\p{L}\p{N} _.-]/gu, '')
     .trim()
     .slice(0, 12) || 'Mage';
-export const cleanMap = v => (SIM.BY_SIZE.includes(v) ? v : 0);
+export const cleanMap = v => (SIM.SHARED.includes(v) ? v : 0);

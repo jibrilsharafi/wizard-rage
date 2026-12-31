@@ -70,8 +70,8 @@ export function hostStart() {
     ];
   fresher(ps);
   const g = {
-    id: net.gid, sd, ps, skill: net.custom ? customSkill() : selectedSkill(),
-    mp: net.custom ? CUSTOM_BASE : selectedMap(), custom: net.custom, teams: net.teams,
+    id: net.gid, sd, ps, skill: net.custom ? customSkill() : selectedSkill(cleanMap(selectedMap())),
+    mp: net.custom ? CUSTOM_BASE : cleanMap(selectedMap()), custom: net.custom, teams: net.teams,
   };
   begin(g, ps, 0);
   net.rm.presence({ g, s: null });

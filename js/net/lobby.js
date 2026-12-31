@@ -52,14 +52,14 @@ let invited = false; // came from a friend's link, so joining is the only thing 
 let attempt = 0; // goes up when the player gives up waiting
 
 /** Mages on the map the host has chosen. A guest hears it from the host, who may have drawn the arena. */
-const magesHere = () => net.custom?.mages ?? SIM.ARENA[selectedMap()].mages;
+const magesHere = () => net.custom?.mages ?? SIM.ARENA[cleanMap(selectedMap())].mages;
 
 /** Tells the room which map or arena the host has chosen. */
 export function pickArena() {
   if (!net?.host) return;
   const arena = (net.custom = ownChosen() ? myArena() : null);
   net.teams = net.duel ? 0 : mySplit();
-  net.rm.presence({ mp: arena ? CUSTOM_BASE : selectedMap(), drawn: arena, mages: magesHere(), teams: net.teams });
+  net.rm.presence({ mp: arena ? CUSTOM_BASE : cleanMap(selectedMap()), drawn: arena, mages: magesHere(), teams: net.teams });
   renderLobby();
 }
 
@@ -120,9 +120,9 @@ async function open(code, anyone, people) {
 const card = () => ({
   name: net.nm,
   people: seen().length,
-  map: net.custom ? CUSTOM_BASE : selectedMap(),
+  map: net.custom ? CUSTOM_BASE : cleanMap(selectedMap()),
   custom: !!net.custom,
-  skill: net.custom ? customSkill() : selectedSkill(),
+  skill: net.custom ? customSkill() : selectedSkill(cleanMap(selectedMap())),
   teams: net.teams,
   busy: !!net.busy,
 });
