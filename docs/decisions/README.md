@@ -131,10 +131,11 @@ The reasons are in the entry named after each one.
 ### [Maps, drawn arenas and unlocking](maps.md)
 
 - [Five maps, from 12 to 100 mages](maps.md#five-maps-from-12-to-100-mages)
-- [Rush Hour, one commuter against up to 499 bots](maps.md#rush-hour-one-commuter-against-up-to-499-bots)
+- [Rush Hour, up to 500 mages](maps.md#rush-hour-up-to-500-mages)
 - [A crowd that fits the device](maps.md#a-crowd-that-fits-the-device)
 - [A city and a forest](maps.md#a-city-and-a-forest)
 - [Guarded shrines](maps.md#guarded-shrines)
+- [The whole map at the start](maps.md#the-whole-map-at-the-start)
 - [The violet express](maps.md#the-violet-express)
 - [More mages, more to pick up](maps.md#more-mages-more-to-pick-up)
 - [The Labyrinth always has a second way](maps.md#the-labyrinth-always-has-a-second-way)
@@ -212,8 +213,10 @@ The reasons are in the entry named after each one.
 - [One button while a match is running](online.md#one-button-while-a-match-is-running)
 - [Six emojis, no chat](online.md#six-emojis-no-chat)
 - [A chat in private lobbies](online.md#a-chat-in-private-lobbies)
+- [A chat in every lobby](online.md#a-chat-in-every-lobby)
 - [The host checks what guests send](online.md#the-host-checks-what-guests-send)
 - [Drawn arenas online](online.md#drawn-arenas-online)
+- [The arena can be redrawn from the lobby](online.md#the-arena-can-be-redrawn-from-the-lobby)
 - [Share how a match went](online.md#share-how-a-match-went)
 - [Sharing follows how it went](online.md#sharing-follows-how-it-went)
 - [An invite is a link](online.md#an-invite-is-a-link)
@@ -224,7 +227,7 @@ The reasons are in the entry named after each one.
 - [A picture for the link](online.md#a-picture-for-the-link)
 - [The link sells the idea, not the numbers](online.md#the-link-sells-the-idea-not-the-numbers)
 - [Ideas and bugs go to GitHub](online.md#ideas-and-bugs-go-to-github)
-- [Rush Hour stays on one device](online.md#rush-hour-stays-on-one-device)
+- [Rush Hour online](online.md#rush-hour-online)
 
 ### [Trophies, history, looks and pets](progress.md)
 

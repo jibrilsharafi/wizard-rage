@@ -216,13 +216,20 @@
 - Why: They are simple and need nobody to check them. Written messages between strangers would need moderation.
 - Instead of: A written chat.
 - When: 26 Dec 2026 (e966c54), version 1.1.0
-- Status: in private lobbies replaced by "A chat in private lobbies", in force everywhere else
+- Status: in lobbies replaced by "A chat in every lobby", in force during a match
 
 ### A chat in private lobbies
 - Decided: Who is in a private game can write in the lobby, 80 letters at a time. Nothing is saved, and who comes later sees only the last message of each person.
 - Why: Friends want to agree on the map or make fun of each other between two matches.
 - Instead of: A chat in public games too, because messages between strangers would need moderation. A chat during the match, where nobody has free hands.
 - When: 29 Dec 2026, version 1.4.0
+- Status: replaced by "A chat in every lobby"
+
+### A chat in every lobby
+- Decided: The chat is in the lobby of public games too, with the same 80 letters. Nobody checks what is written.
+- Why: Asked by the player. Who waits with strangers also wants to agree on the map or on the start.
+- Instead of: Moderation, which needs a server and somebody to do it.
+- When: 31 Dec 2026, version 1.7.4
 
 ### The host checks what guests send
 - Decided: Every message of a guest is checked, and each guest has a secret key for their place.
@@ -233,6 +240,12 @@
 - Decided: The host can bring an arena they drew, with a difficulty of its own for the bots.
 - Why: not recorded
 - When: 25 Dec 2026 (0f979c1)
+
+### The arena can be redrawn from the lobby
+- Decided: The host opens the editor from the card of the arena, as on the home screen. Back to lobby shows the new drawing to everybody, and the game stays open meanwhile.
+- Why: Asked by the player. Friends decide together what the arena should be, and going home closed the game.
+- Instead of: Sending every tile while it is drawn. Letting guests draw too, which needs a rule for who wins.
+- When: 31 Dec 2026, version 1.7.4
 
 ## Sharing
 
@@ -294,8 +307,9 @@
 - Instead of: A form of our own, which needs a server.
 - When: 28 Dec 2026, version 1.3.0
 
-### Rush Hour stays on one device
-- Decided: Only the home carousel offers Rush Hour. The lobby, public listings, match messages, daily shuffle and balance lab keep the same five maps. A host coming from Rush Hour sees Wildlands.
-- Why: Devices choose different populations. The online format also assumes smaller coordinates and crowds. Daily challenges must stay the same for every date.
-- Instead of: Sending the crowd online or silently changing the map of a shared challenge.
+### Rush Hour online
+- Decided: Rush Hour and drawn arenas with up to 500 mages are also played online, alone or in pairs and fours. The device of the host is tested and decides how many mages there are, and says it in the start message. The daily challenge and the balance lab keep the other five maps.
+- Why: Asked by the player. The host does nearly all the work, a guest only draws what is near. Daily challenges must stay the same for every date.
+- Instead of: Two teams, where the fallen come back and 500 mages would never end. The lowest number among all the devices, because one old phone would empty the map for everybody.
+- Note: A message has the nearest 70 mages in full, five times a second who is alive and where 100 of the others are, so everybody far away comes round in a second. The final ranking comes by the hundred too. Coordinates use three letters instead of two. The address of games changed, so versions before 1.7.4 do not meet the new ones.
 - When: 31 Dec 2026, version 1.7.4

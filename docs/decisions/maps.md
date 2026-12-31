@@ -8,7 +8,7 @@
 - Instead of: Three maps with 70 mages each, as in the first version.
 - When: 25 Dec 2026 (9c25f56, c911557)
 
-### Rush Hour, one commuter against up to 499 bots
+### Rush Hour, up to 500 mages
 - Decided: A solo win in Wildlands opens Rush Hour, map 6, just before the drawn arena. Its radius is 340 m at 500 mages and scales with the square root of the crowd. It has five sectors (see "A city and a forest"), the four difficulties and its own Rage ladder. At the device limit the crowd rule reduces area by the same factor that would have increased the population.
 - Why: At Wildlands density only 112 of 500 Master bots were standing after 20 s. With 726 square meters per mage instead of 266, 254 were standing. The same seed finished with 500 distinct places and 149 trips by teleport. The storm waits 25 s and closes in 245 s so nobody has to spend the whole match walking.
 - Instead of: Bringing back the fallen, which would turn a solo fight into a race for repeated kills. Packing extra Rage bots beyond the device limit would break the frame budget.
@@ -32,6 +32,12 @@
 - Decided: Each sector of Rush Hour has one shrine that is hard to reach, two when the radius is 200 m or more. Behind a ring of lava with one way in it gives 40 XP, 120 health and 3 spells in a row for 15 s. In a maze of two rings, with lava on both ways round, it gives 60 XP, full health and 4 in a row for 20 s. They rest for 60 s. The spells after the first do 60% of the damage. Blue and violet crystals show how many spells in a row it gives.
 - Why: Asked by the player: risk must pay, with prizes of different strength. In one match of 250 Master bots they were captured 7 times, as often as the four normal ones.
 - Instead of: Only more XP, which nobody would notice in a fight. Every spell at full damage, which would be three or four mages in one.
+- When: 31 Dec 2026, version 1.7.4
+
+### The whole map at the start
+- Decided: Rush Hour begins with a small map of all of it: the five sectors, the shrines with their prize, where you are and where your team is. It goes away after 4 s, or as soon as you walk after 1.5 s. Map in the menu of the match opens it again.
+- Why: On 340 m nobody knows where to go, and a guarded shrine is worth a trip only if you know it is there.
+- Instead of: A flight of the camera over the map, which would have to load all of it and slow down a phone. A map always on the screen, which covers the fight on a phone. The other maps, small enough to learn by walking.
 - When: 31 Dec 2026, version 1.7.4
 
 ### The violet express
@@ -66,13 +72,14 @@
 - Decided: A slider sets how many mages play on a drawn arena, any number from 2 to 120. The rocks a player painted always stay, and mages start next to them.
 - Why: Four fixed sizes were a limit without a reason. With 2, 32, 64, 100 and 120 mages, three matches each, every match ended, and 120 cost about 1 ms a tick on a computer. Rocks used to disappear under who starts there, and with 120 mages there would be hardly any left.
 - Instead of: The buttons 8, 12, 20 and 32. More than 120, which is the limit for phones.
-- Note: Alone it now goes to 500, see "Up to 500 mages on a drawn arena".
+- Note: It now goes to 500, see "Up to 500 mages on a drawn arena".
 - When: 31 Dec 2026, version 1.7.2
 
 ### Up to 500 mages on a drawn arena
-- Decided: Alone, the slider goes to 500 mages: one by one at first, then in larger steps. Above 120 the device is tested first with 900 ms of that very match, hidden, and the match gets as many mages as it can hold, never fewer than 120. A slow match lowers the number for the next one. With friends it stays at 120.
+- Decided: Alone, the slider goes to 500 mages: one by one at first, then in larger steps. Above 120 the device is tested first with 900 ms of that very match, hidden, and the match gets as many mages as it can hold, never fewer than 120. A slow match lowers the number for the next one.
 - Why: Absurd matches are the point of the arena, and only the device knows how many mages it can hold.
-- Instead of: One limit for all, which is either low for a computer or too slow for a phone. More than 120 online, where a guest has to receive all of them.
+- Instead of: One limit for all, which is either low for a computer or too slow for a phone.
+- Note: Online the device of the host is tested, see "Rush Hour online".
 - When: 31 Dec 2026, version 1.7.4
 
 ### A drawn arena can be tiny or huge
