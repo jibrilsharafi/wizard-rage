@@ -1,4 +1,4 @@
-// The chat of a private lobby, where people know each other. A public game has none, see docs/decisions/online.md.
+// The chat of the lobby. Nobody checks what people write, see docs/decisions/online.md.
 import { $ } from '../core/dom.js';
 import { net } from '../core/state.js';
 import { cleanChat } from './clean.js';

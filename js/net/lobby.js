@@ -301,8 +301,7 @@ function onPeers() {
   if (!$('lobby').hidden && !dueling()) renderLobby();
 }
 
-/** Only people with a code can write: strangers would need somebody to check the messages. */
-const chatting = () => !!net && !net.duel && !PUBLIC.includes(net.code);
+const chatting = () => !!net && !net.duel;
 
 /** The pets that are open, to change before the match. The same choice as on the home screen. */
 function drawPets() {
@@ -443,6 +442,9 @@ export function renderLobby() {
     mages = map && net.teams ? SIM.teamMages(map, sides, size) : map,
     bots = n => t(n === 1 ? '+{n} bot' : '+{n} bots', { n });
   drawTeams(ps, mages);
+  const words = t(open ? 'Write to the others' : 'Write to your friends');
+  $('chatT').placeholder = words;
+  $('chatT').setAttribute('aria-label', words);
   ul.textContent = '';
   const person = p => {
     const li = document.createElement('li'),
