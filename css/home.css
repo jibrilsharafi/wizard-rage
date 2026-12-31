@@ -258,7 +258,7 @@
 }
 #home .home-actions {
   grid-template-columns: 1fr auto;
-  margin-top: 0;
+  margin-top: 10px;
 }
 #home .home-actions .plain {
   min-height: 58px;
@@ -283,32 +283,71 @@
 #home #toBook {
   padding: 8px 20px;
 }
-/* Between two ways to play */
-.or {
+/* A real length, or the plan of an arena would measure its own card instead of the carousel */
+@property --card {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+/* The maps get all the height that the rest leaves, so the elements are one low row */
+#home .low {
+  flex: 1 1 auto;
   display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 6px 0;
-  color: var(--dim);
-  line-height: 1.2;
+  flex-direction: column;
+  justify-content: flex-end;
 }
-.or::before,
-.or::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--line);
+#home .low > * {
+  flex: none;
 }
-@media (max-height: 700px) {
+#home .low > .carousel {
+  flex: 1 1 0;
+  min-height: 100px;
+  max-height: 340px;
+  container-type: size;
+}
+#home .carousel > * {
+  --card: calc(100cqh - 23px); /* the dots are under it */
+}
+#home .trio {
+  gap: 8px;
+}
+#home .trio button {
+  flex-flow: row wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 0 7px;
+  min-height: 52px;
+  padding: 5px 4px 9px;
+}
+#home .trio .i {
+  width: 26px;
+  height: 26px;
+}
+#home .trio span {
+  flex: 0 0 100%;
+  font-size: 14px;
+}
+@media (max-width: 600px), (max-height: 860px) {
   #home .trio span {
     display: none;
   }
-  #home .trio button {
-    padding: 9px 4px;
+}
+@media (max-width: 600px) {
+  #home .reel {
+    padding: 0 8%;
   }
-  #home .trio .i {
-    width: 28px;
-    height: 28px;
+}
+@media (max-width: 380px) {
+  #home .trio button {
+    gap: 0 4px;
+  }
+  #home .trio b {
+    font-size: 18px;
+  }
+}
+@media (min-width: 900px) and (min-height: 861px) {
+  #home .low {
+    max-width: 660px;
   }
 }
 /* A phone on its side: the title on the left, the choices on the right */
@@ -338,10 +377,11 @@
   }
   #home .low {
     grid-area: 1 / 2 / 3 / 2;
-    margin: auto 0;
+    justify-content: center;
   }
-  #home .carousel {
-    --card: clamp(64px, 27vh, 98px);
+  #home .low > .carousel {
+    min-height: 74px;
+    max-height: 190px;
   }
   #home .map h3 {
     font-size: 26px;
@@ -366,19 +406,13 @@
   #home .hint {
     margin: 3px 0;
   }
-  /* The picture next to the name, to save a line */
   #home .trio button {
-    flex-direction: row;
-    justify-content: center;
     min-height: 48px;
     padding: 4px 4px 8px;
   }
   #home .trio .i {
     width: 24px;
     height: 24px;
-  }
-  #home .or {
-    display: none;
   }
   #home .home-actions {
     margin-top: 8px;
@@ -476,85 +510,33 @@ a.plain {
     transform: rotate(16deg) scale(1.25);
   }
 }
-/* Smaller maps on a short screen, so the last buttons are not cut */
-@media (min-height: 521px) and (max-height: 830px) {
-  #home .carousel {
-    --card: clamp(100px, 18vh, 180px);
-  }
-}
-@media (min-height: 521px) and (max-height: 660px) {
-  #home .or {
-    display: none;
-  }
-  #home .home-actions {
-    margin-top: 10px;
-  }
-}
-@media (min-height: 521px) and (max-height: 620px) {
-  #home h1 {
-    font-size: 52px;
-  }
-  #home .hint {
-    display: none;
-  }
-  #home .skill {
-    margin-bottom: 10px;
-  }
-}
-/* A short screen has no room for everything while there are teams to choose, or news */
+/* A short screen: fewer lines, so that the map stays large */
 @media (min-height: 521px) and (max-height: 860px) {
-  header:has(.split:not([hidden])) #tag {
+  header:has(:is(#news, .split):not([hidden])) #tag {
     display: none;
-  }
-  header:has(:is(#news, .split):not([hidden])) ~ .low .carousel {
-    --card: clamp(104px, 18.5vh, 180px);
-  }
-  header:has(#news:not([hidden])) #tag,
-  header:has(#news:not([hidden])) ~ .low .or {
-    display: none;
-  }
-  #home header:has(#news:not([hidden])) ~ .low .home-actions {
-    margin-top: 10px;
-  }
-}
-@media (min-height: 521px) and (max-height: 690px) {
-  #home header:has(.split:not([hidden])) ~ .low .carousel {
-    --card: 80px;
-  }
-  header:has(#news:not([hidden])) ~ .low .hint {
-    display: none;
-  }
-  header:has(#news:not([hidden])) ~ .low .skill {
-    margin-bottom: 10px;
-  }
-}
-/* The row of the pets needs room too, and the map gives it */
-@media (min-height: 521px) and (max-height: 860px) {
-  #home:has(#pets:not(.none, [hidden])) .low .carousel.carousel {
-    --card: clamp(80px, 14vh, 150px);
   }
 }
 @media (min-height: 521px) and (max-height: 760px) {
-  #home:has(#pets:not(.none, [hidden])) .low .carousel.carousel {
-    --card: clamp(64px, 11vh, 90px);
-  }
-  #home:has(#pets:not(.none, [hidden])) .home-actions .plain {
+  #home .home-actions .plain {
     min-height: 48px;
     padding-block: 4px;
   }
 }
 @media (min-height: 521px) and (max-height: 690px) {
-  #home:has(#pets:not(.none, [hidden])) h1 {
-    font-size: 54px;
+  #home h1 {
+    font-size: 50px;
+  }
+  #home .hint {
+    display: none;
+  }
+  #home .skill {
+    margin-bottom: 8px;
   }
   #home #pets button {
     min-height: 40px;
   }
 }
 @media (max-height: 520px) and (orientation: landscape) {
-  #home:has(#pets:not(.none, [hidden])) .low .carousel {
-    --card: clamp(58px, calc(27vh - 32px), 98px);
-  }
   #home #pets {
     margin-top: 6px;
     padding: 2px;
@@ -563,29 +545,35 @@ a.plain {
     min-height: 40px;
   }
 }
-/* The lowest map cards keep the name inside */
-@media (min-height: 521px) and (max-height: 690px) {
-  #home:has(#pets:not(.none, [hidden])):has(#news:not([hidden])) .low .carousel.carousel {
-    --card: 54px;
-  }
-  #home:has(#pets:not(.none, [hidden])) .map h3 {
-    font-size: 24px;
-  }
-}
-@media (max-height: 520px) and (orientation: landscape) {
-  #home:has(#pets:not(.none, [hidden])) .map h3 {
-    font-size: 20px;
-  }
-}
-@media (min-height: 521px) and (max-height: 690px), (max-height: 520px) and (orientation: landscape) {
-  #home:has(#pets:not(.none, [hidden])) .map h3 + * {
+@media (max-height: 380px) and (orientation: landscape) {
+  #home .hint {
     display: none;
   }
+  #home .skill {
+    margin-bottom: 6px;
+  }
 }
-/* The lowest card: the name of your arena and its button share one line */
-@container own (max-height: 40px) {
-  #home:has(#pets:not(.none, [hidden])) .own h3 {
-    font-size: 16px;
+@media (min-height: 521px) and (max-height: 620px) {
+  #home {
+    gap: 6px;
+  }
+  #home h1 {
+    font-size: 44px;
+  }
+  #home .choose {
+    margin-top: 8px;
+  }
+  #home .low > .carousel {
+    min-height: 76px;
+  }
+}
+/* On a low card the name is enough */
+@container (max-height: 104px) {
+  #home .map h3 {
+    font-size: 22px;
+  }
+  #home .map h3 + p {
+    display: none;
   }
 }
 /* Long names on a narrow phone */

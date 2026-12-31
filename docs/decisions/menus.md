@@ -59,6 +59,12 @@
 - Why: They are obvious and take space.
 - When: 26 Dec 2026 (c3ade1c), version 1.1.0
 
+### The map is the largest thing on the home
+- Decided: The map card takes all the height the rest leaves, up to 340 px. The elements are one low row with the picture next to the name. What each spell does is under it only on large screens. The line "or" above Play online is gone.
+- Why: The maps were a thin strip, on a phone with the browser bar and on a computer, while the elements took twice the room they need (Jibril).
+- Instead of: Elements that scroll too, which would hide two of the three. A height guessed for each screen size, which needed a new exception for every row added.
+- When: 31 Dec 2026, version 1.7.3
+
 ## Languages
 
 ### Five languages

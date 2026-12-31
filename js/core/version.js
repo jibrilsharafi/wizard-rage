@@ -14,6 +14,7 @@ export const CHANGES = [
       ['rise', t('You can choose upgrades while you wait to come back.')],
       ['pencil', t('You can paint or erase the center of your arena.')],
       ['atlas', t('The editor shows the round ground and every tile fits.')],
+      ['house', t('The maps on the home screen are large on every screen.')],
     ],
   },
   {

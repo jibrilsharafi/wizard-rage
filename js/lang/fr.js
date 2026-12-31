@@ -3,7 +3,6 @@ export default {
   // Home
   'Mage': 'Mage',
   'Rage': 'Rage',
-  'or': 'ou',
   'Play online': 'En ligne',
   'With friends or anyone': 'Amis ou inconnus',
   'Duel': 'Duel',
@@ -116,6 +115,7 @@ export default {
   'You can choose upgrades while you wait to come back.': 'Tu peux choisir tes améliorations en attendant de revenir.',
   'You can paint or erase the center of your arena.': 'Tu peux peindre ou effacer le centre de ton arène.',
   'The editor shows the round ground and every tile fits.': 'Dans l’éditeur, le terrain est rond et toutes les cases tiennent dedans.',
+  'The maps on the home screen are large on every screen.': 'Les cartes de l’accueil sont grandes sur tous les écrans.',
   // Duel
   'Round {n}': 'Manche {n}',
   'You both fell. Same spells, once more.': 'Double K.-O. Mêmes sorts, on recommence.',
