@@ -10,6 +10,9 @@ export const CHANGES = [
     notes: [
       ['mage', t('Rush Hour'), t('Beat Wildlands to face up to 499 bots on your own.')],
       ['atlas', t('Public transport'), t('Step into a violet spiral to skip the traffic and meet more traffic.')],
+      ['house', t('Urban planning'), t('Rush Hour has a city and a forest. Rent is low, life expectancy too.')],
+      ['gem', t('Worth the detour'), t('Shrines behind lava or in a maze let you cast 3 or 4 spells in a row.')],
+      ['pencil', t('No fire marshal'), t('Your arena holds up to 500 mages, if your device can take it.')],
       ['cup', t('Employee benefits'), t('Two new trophies come with robes so bright you can see them from work.')],
     ],
   },
