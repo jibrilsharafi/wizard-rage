@@ -1,8 +1,10 @@
+import { TUNE } from './tuning.js';
 // Builds a new match: walls, rivers, rocks, pads and mages.
 import { biome, hitWall, inside } from './arena.js';
-import { ARENA, BOTS, groundOf } from './constants.js';
+import { ARENA, BOTS, groundOf, MIN_RUSH, RUSH } from './constants.js';
 import { cleanCustom, CUSTOM_BASE, groundFor, placeTiles } from './custom.js';
 import { cleanLaws, crowdOf, LAW, law } from './laws.js';
+import { index } from './grid.js';
 import { H, rnd } from './math.js';
 import { gem, heart } from './pickups.js';
 import { cleanPet, PET_KINDS } from './pets.js';
@@ -32,8 +34,8 @@ function layout(w, spot, free) {
         return false;
       };
     };
-  if (w.map === 0)
-    for (let i = 0; i < 32; i++) {
+  if (w.map === 0 || w.map === RUSH)
+    for (let i = 0; i < (w.map === RUSH ? groundOf(w).pads * 1.6 : 32); i++) {
       const p = spot(16, 10);
       line(p.x, p.z, rnd(w) * 6.283, 7 + rnd(w) * 13, (rnd(w) - 0.5) * 0.34);
     }
@@ -227,12 +229,23 @@ export function create({
   if (custom) map = CUSTOM_BASE;
   mages = custom ? custom.mages : mages ?? ARENA[map].mages;
   laws = practice || custom ? null : cleanLaws(laws);
-  mages = crowdOf(laws, mages);
-  const hs = humans || (player ? [player] : []);
+  if (map === RUSH) {
+    teams = null;
+    mages = Math.min(ARENA[map].mages, Math.max(MIN_RUSH, Math.floor(mages) || MIN_RUSH));
+  } else mages = crowdOf(laws, mages);
+  const hs = map === RUSH && humans ? humans.slice(0, 1) : humans || (player ? [player] : []);
   mages = Math.max(mages, hs.length); // a small map makes room for everyone
   teams = practice ? null : cleanTeams(teams, hs.length, size);
   if (teams) mages = teamMages(mages, teams, size);
-  const A = custom ? groundFor(custom.grid) : ARENA[map];
+  let A = custom ? groundFor(custom.grid) : ARENA[map];
+  if (map === RUSH) {
+    // Once the device is full, the crowd rule packs the same mages into less ground.
+    const share = mages / (A.mages * (1 + LAW.crowd * (laws?.crowd || 0))),
+      radius = Math.round(A.hx * Math.sqrt(share));
+    A = { ...A, mages, hx: radius, hz: radius, r0: radius, shrines: radius * 0.4 };
+    for (const k of ['rocks', 'pads', 'bush']) A[k] = Math.ceil(A[k] * share);
+    for (const k of ['gems', 'hearts']) A[k] = Math.ceil(A[k] * mages / ARENA[map].mages);
+  }
   const w = {
     seed,
     map,
@@ -254,6 +267,7 @@ export function create({
     ev: [],
     over: false,
   };
+  if (map === RUSH) Object.assign(w, { ground: A, gates: [] });
   if (custom) Object.assign(w, { custom, ground: A });
   if (laws) w.laws = laws;
   const near = Math.min(1, A.hx / 77), // small maps keep less room free around the center
@@ -266,6 +280,7 @@ export function create({
     };
   const free = (x, z, g) =>
     w.areas.every(o => H(o.x - x, o.z - z) > o.r + g) &&
+    (!w.gates || w.gates.every(o => H(o.x - x, o.z - z) > 2 + g && H(o.exit.x - x, o.exit.z - z) > 2 + g)) &&
     w.pads.every(o => H(o.x - x, o.z - z) > 2 + g) &&
     w.shrines.every(o => H(o.x - x, o.z - z) > 4 + g);
   if (!custom) w.shrines.push({ x: 0, z: 0, p: 0, by: -1, cool: 0 });
@@ -283,6 +298,10 @@ export function create({
       }
     }
   };
+  if (map === RUSH) {
+    put('lava', 'F', A.pads, 2.4, 4.6);
+    put('ice', 'W', A.pads, 4, 8);
+  }
   if (map === 0) {
     put('lava', 'F', 10, 2.4, 4.6);
     put('ice', 'W', 8, 5.5, 9);
@@ -298,11 +317,20 @@ export function create({
     const p = spot((map ? 12 : 22) * near, 14 * near);
     if (!free(p.x, p.z, 3)) continue;
     const a = Math.atan2(-p.z, -p.x) + (rnd(w) - 0.5) * 2.4;
+    if (w.gates) {
+      // The violet express leaves beside a jump pad and skips almost half the walk home.
+      const x = p.x + 5 * Math.sin(a),
+        z = p.z - 5 * Math.cos(a),
+        exit = { x: x * TUNE.gate.destination, z: z * TUNE.gate.destination };
+      if (!free(x, z, 2) || !free(exit.x, exit.z, 2) || H(x, z) < 30) continue;
+      w.gates.push({ x, z, exit });
+    }
     w.pads.push({ ...p, dx: Math.cos(a), dz: Math.sin(a) });
     c++;
   }
   if (!practice && !custom) layout(w, spot, free);
   moreLava(w, spot, free);
+  if (w.gates && law(w, 'lava')) w.walls = w.walls.slice(); // rebuild paths with the extra lava
   for (let k = 0; !custom && k < 2500 && w.rocks.length < A.rocks; k++) {
     const p = spot(8 * near, 3),
       b = biome(p.x, p.z, map),
@@ -435,6 +463,7 @@ export function create({
         k: Math.min(1, [0.2, 0.48, 0.7, 1][skill] + (skill < 3 ? (rnd(w) - 0.5) * 0.14 : 0)),
       },
     });
+    if (w.gates && !me && i >= BOTS.length) w.mages[i].name += ' ' + (1 + Math.floor(i / BOTS.length));
     if (!custom) w.rocks = w.rocks.filter(o => H(o.x - x, o.z - z) > o.r + 3); // what a player painted stays
   }
   if (!practice && n > 8)
@@ -451,6 +480,10 @@ export function create({
     else makeTeams(w, teams);
   }
   lawsOnMages(w);
+  if (w.gates) {
+    index(w.rocks);
+    index(w.areas);
+  }
   for (let i = 0; i < A.gems * (law(w, 'feast') ? LAW.feast : 1); i++) gem(w);
   for (let i = 0; i < A.hearts * LAW.hearts ** law(w, 'hearts'); i++) heart(w);
   return w;

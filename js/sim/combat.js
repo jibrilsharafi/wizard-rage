@@ -1,3 +1,4 @@
+import { nearby } from './grid.js';
 // Damage, status effects, reactions and breaking rocks.
 import { TIMES } from './constants.js';
 import { LAW, law } from './laws.js';
@@ -12,7 +13,7 @@ import { allies } from './teams.js';
 export const safe = m => m.air > 0;
 
 export const blocked = (w, a, b) =>
-  w.rocks.some(o => {
+  nearby(w.rocks, a, H(b.x - a.x, b.z - a.z) + 4).some(o => {
     const dx = b.x - a.x,
       dz = b.z - a.z,
       l = dx * dx + dz * dz || 1,
@@ -227,10 +228,12 @@ function reward(m, pair) {
 }
 
 export function breakRocks(w, x, z, r, d, own) {
-  for (const o of w.rocks)
+  let broken = false;
+  for (const o of nearby(w.rocks, { x, z }, r + 3))
     if (o.hp > 0 && H(o.x - x, o.z - z) < r + o.r) {
       o.hp -= d;
       if (o.hp <= 0) {
+        broken = true;
         w.ev.push({ t: 'break', x: o.x, z: o.z, id: o.id, k: o.k });
         if (o.k === 2)
           w.zones.push({
@@ -249,5 +252,5 @@ export function breakRocks(w, x, z, r, d, own) {
           });
       }
     }
-  w.rocks = keep(w.rocks, o => o.hp > 0);
+  if (broken) w.rocks = keep(w.rocks, o => o.hp > 0);
 }

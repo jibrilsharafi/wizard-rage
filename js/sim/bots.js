@@ -1,3 +1,5 @@
+import { nearby } from './grid.js';
+import { gateNear } from './gates.js';
 import { clear, inside, inward } from './arena.js';
 import { landing, look, safest, steer, waters } from './brain-danger.js';
 import { drinks, prey, space, surfs, tired } from './brain-element.js';
@@ -68,7 +70,8 @@ export function think(w, m, dt) {
   const foes = [],
     mates = [],
     sight = sightOf(w);
-  for (const p of w.shots)
+  const shots = nearby(w.shots, m, 17);
+  for (const p of shots)
     if (
       against(w.mages[p.own], m) &&
       Math.abs(p.x - m.x) < 9 &&
@@ -77,7 +80,7 @@ export function think(w, m, dt) {
       (m.x - p.x) * p.vx + (m.z - p.z) * p.vz > 0
     )
       noticeShot(w, m, p);
-  for (const o of w.mages) {
+  for (const o of w.teams ? w.mages : nearby(w.mages, m, sight)) {
     if (!o.alive || o === m) continue;
     if (allies(m, o)) {
       mates.push(o);
@@ -124,7 +127,7 @@ export function think(w, m, dt) {
     ez = t ? t.uz : 0,
     lost = !!e?.ghost,
     see = e && clear(w, m, e);
-  const risk = look(w, m, v, foes.length > 5 ? foes.sort((p, q) => p.d - q.d).slice(0, 5) : foes),
+  const risk = look(w, m, v, foes.length > 5 ? foes.sort((p, q) => p.d - q.d).slice(0, 5) : foes, shots),
     walk = (x, z) => {
       const q = steer(m, x, z, risk);
       a.x = out.x = q.x;
@@ -152,6 +155,11 @@ export function think(w, m, dt) {
   // --- a friend to bring back, when nobody is near enough to stop it
   const help = w.teams && !(low && d < 14) && rescue(w, m, mates),
     calm = help && !foes.some(f => f.d < MIND.safe || H(f.o.x - help.o.x, f.o.z - help.o.z) < MIND.free);
+
+  if (w.gates && (low || !e || R > w.ring - 16)) {
+    const gate = gateNear(w, m, TUNE.gate.seek);
+    if (gate && clear(w, m, gate, true)) return walk(gate.x - m.x, gate.z - m.z);
+  }
 
   // --- the storm
   if (!(calm && R < w.ring - 1) && R > w.ring - 6 - 7 * k) {
@@ -249,7 +257,7 @@ export function think(w, m, dt) {
     heart =
       hurtful &&
       w.hearts.length &&
-      pick(w.hearts, 18 + 14 * k, k > 0.4 ? (o, g) => -g - (e && !lost && H(o.x - e.x, o.z - e.z) < g ? 8 : 0) : null);
+      pick(nearby(w.hearts, m, 32), 18 + 14 * k, k > 0.4 ? (o, g) => -g - (e && !lost && H(o.x - e.x, o.z - e.z) < g ? 8 : 0) : null);
   // The friends of the enemy count too. Without teams it has none: the others around fight it as well
   const threat = w.teams ? foes.reduce((n, f) => n + (f !== t && f.d < MIND.side && allies(f.o, e) ? power(f.o) : 0), 0) : 0,
     mine = e ? (power(m) + team.help) / (power(e) + threat) : 9,
@@ -259,7 +267,7 @@ export function think(w, m, dt) {
   if (e && !lost && low && d < 14 && !w.duel && !(weak && mine > 1) && !(heart && heart.d < d * 1.2)) {
     const pad =
       k > 0.4 &&
-      w.pads.find(
+      nearby(w.pads, m, 7).find(
         o =>
           H(o.x - m.x, o.z - m.z) < 7 && landing(w, o) && o.dx * ex + o.dz * ez < 0.3 && (o.x - m.x) * ex + (o.z - m.z) * ez < 2,
       );
@@ -296,7 +304,7 @@ export function think(w, m, dt) {
     // Behind a rock while my spell comes back. Earth drills through, so only from the other two
     if (m.cd > 0.5 && e.cd < 0.7 && er.form !== 'E' && k > 0.4 && MIND.cover) {
       let n = 5;
-      for (const o of w.rocks) {
+      for (const o of nearby(w.rocks, m, 5)) {
         if (o.k === 2 || Math.abs(o.x - m.x) > 5 || Math.abs(o.z - m.z) > 5) continue;
         const l = H(o.x - e.x, o.z - e.z) || 1,
           x = o.x + ((o.x - e.x) / l) * (o.r + 1) - m.x,
@@ -319,7 +327,7 @@ export function think(w, m, dt) {
   const sr = k > 0.25 && pick(w.shrines, 16 + 20 * k, null, o => o.cool <= 0);
   if (sr && (sr.d < 12 || a.mood > 0.45)) return sr.d > 1.4 ? go(sr) : walk(team.px, team.pz);
   const { home } = team,
-    near = w.gems.filter(g => Math.abs(g.x - m.x) < 15 && Math.abs(g.z - m.z) < 15),
+    near = nearby(w.gems, m, 15).filter(g => Math.abs(g.x - m.x) < 15 && Math.abs(g.z - m.z) < 15),
     gem = pick(
       near,
       15,

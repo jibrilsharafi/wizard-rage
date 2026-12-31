@@ -1,3 +1,4 @@
+import { nearby } from './grid.js';
 // A little help with aiming: the spell bends a few degrees toward an enemy that is almost in front.
 import { clear } from './arena.js';
 import { blocked, safe } from './combat.js';
@@ -19,7 +20,7 @@ export function aim(w, m, device) {
     look = Math.atan2(m.fz, m.fx);
   let best = most,
     bend = 0;
-  for (const e of w.mages) {
+  for (const e of nearby(w.mages, m, s.range + s.r)) {
     if (!e.alive || !foes(m, e) || safe(e)) continue;
     const dx = e.x - m.x,
       dz = e.z - m.z,

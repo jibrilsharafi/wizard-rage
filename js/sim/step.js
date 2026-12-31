@@ -1,4 +1,6 @@
+import { beginTick, endTick, move, nearby, take } from './grid.js';
 // Advances the world by one tick.
+import { gateNear } from './gates.js';
 import { around, ringAt } from './arena.js';
 import { botPick, think } from './bots.js';
 import { hurt, safe, status } from './combat.js';
@@ -16,7 +18,7 @@ import { cast, shots, zones } from './spells.js';
 import { allies, foes, winningTeam } from './teams.js';
 import { ultimate } from './ultimates.js';
 
-export function walk(w, m, i, dt) {
+export function walk(w, m, i, dt, water = w.zones) {
   const R = H(m.x, m.z),
     l = H(i.x, i.z),
     k = l > 1 ? 1 / l : 1,
@@ -39,7 +41,7 @@ export function walk(w, m, i, dt) {
     er = cnt(m, 'E'),
     // How much the water under it heals, the best of what is there: 0 is dry, 1 a stream
     wet = fl
-      ? w.zones.reduce((n, o) => (o.t === 'p' && o.el === 'W' && o.own === m.id && away(o, m.x, m.z) < o.r ? Math.max(n, o.heal ?? 1) : n), on === 'ice' ? 1 : 0)
+      ? water.reduce((n, o) => (o.t === 'p' && o.el === 'W' && o.own === m.id && away(o, m.x, m.z) < o.r ? Math.max(n, o.heal ?? 1) : n), on === 'ice' ? 1 : 0)
       : 0;
   m.hid = (on === 'bush' && m.cd < 0.8) || m.mist > 0;
   const sp =
@@ -107,8 +109,16 @@ export function walk(w, m, i, dt) {
           m.z = o.z + (dz / d) * q;
         }
       });
+    const gate = w.gates && gateNear(w, m);
+    if (gate) {
+      m.x = gate.exit.x;
+      m.z = gate.exit.z;
+      m.kx = m.kz = m.vx = m.vz = 0;
+      w.ev.push({ t: 'teleport', id: m.id, x: m.x, z: m.z });
+      return { face, on: '', R: H(m.x, m.z), wet: 0 };
+    }
     if (!m.dummy && !w.puppet)
-      for (const o of w.pads)
+      for (const o of nearby(w.pads, m, 1.5))
         // On a drawn arena full of pads nobody would ever land, so the storm switches them off
         if (H(o.x - m.x, o.z - m.z) < 1.5 && !(w.custom && H(o.x, o.z) >= w.ring)) {
           m.air = 0.85;
@@ -177,6 +187,14 @@ function waitToReturn(w, m, i, dt) {
 }
 
 export function step(w, inputs, dt) {
+  beginTick(w);
+  // Each mage walks before casting, so its water is already present at the start of the tick.
+  const streams = new Map();
+  for (const o of w.zones)
+    if (o.t === 'p' && o.el === 'W') {
+      if (!streams.has(o.own)) streams.set(o.own, []);
+      streams.get(o.own).push(o);
+    }
   w.t += dt;
   if (!w.practice) w.ring = ringAt(w, w.t);
   for (const m of w.mages) {
@@ -201,7 +219,8 @@ export function step(w, inputs, dt) {
     if (m.wild > 0) m.wild -= dt;
     m.last += dt;
     choose(w, m, i);
-    const { face, on, R, wet } = walk(w, m, i, dt);
+    const { face, on, R, wet } = walk(w, m, i, dt, streams.get(m.id) || []);
+    move(w.mages, m);
     if (on === 'lava') {
       m.lv = (m.lv || 0) + dt;
       if (m.lv > 0.4) {
@@ -220,7 +239,7 @@ export function step(w, inputs, dt) {
         m.tick = 0;
         hurt(w, m, 5, m.by, 1);
         if (m.wild > 0)
-          for (const e of w.mages)
+          for (const e of nearby(w.mages, m, 3))
             if (e.alive && e !== m && foes(w.mages[m.by], e) && e.burn <= 0 && H(e.x - m.x, e.z - m.z) < 3) {
               status(w, e, 'F', m.by, 1);
             }
@@ -242,28 +261,31 @@ export function step(w, inputs, dt) {
     }
     if (m.last > TIMES.shield) m.sh = Math.min(shCap(m), m.sh + 8 * cnt(m, 'E') * dt);
     // Health never comes back by itself: hearts, shrines, kills and your own water only
-    const mg = 3.2;
-    for (let j = w.gems.length; j--;) {
-      const g = w.gems[j],
+    const mg = 3.2,
+      gems = nearby(w.gems, m, mg);
+    for (let j = gems.length; j--;) {
+      const g = gems[j],
         dx = m.x - g.x,
         dz = m.z - g.z;
       if (Math.abs(dx) > mg || Math.abs(dz) > mg) continue;
       const d = H(dx, dz);
       if (d < 0.8) {
-        w.gems.splice(j, 1);
+        take(w.gems, g);
         m.xp++;
         for (const o of partners(w, m)) o.xp += TUNE.share.part;
         w.ev.push({ t: 'gem', id: m.id, x: g.x, z: g.z });
       } else if (d < mg) {
         g.x += (dx / d) * 10 * dt;
         g.z += (dz / d) * 10 * dt;
+        move(w.gems, g);
       }
     }
-    if (m.hp < m.max)
-      for (let j = w.hearts.length; j--;) {
-        const h = w.hearts[j];
+    if (m.hp < m.max) {
+      const hearts = nearby(w.hearts, m, 1.2);
+      for (let j = hearts.length; j--;) {
+        const h = hearts[j];
         if (H(h.x - m.x, h.z - m.z) < 1.2) {
-          w.hearts.splice(j, 1);
+          take(w.hearts, h);
           heal(m, TUNE.heal);
           w.ev.push({ t: 'heart', id: m.id, x: m.x, z: m.z, d: TUNE.heal });
           for (const o of partners(w, m)) {
@@ -275,6 +297,7 @@ export function step(w, inputs, dt) {
           break;
         }
       }
+    }
     while (!w.over && (!w.practice || w.school) && m.xp >= need(m.lvl)) {
       m.xp -= need(m.lvl);
       m.lvl++;
@@ -299,7 +322,7 @@ export function step(w, inputs, dt) {
       s.cool -= dt;
       continue;
     }
-    const a = w.mages.filter(m => m.alive && !m.dummy && H(m.x - s.x, m.z - s.z) < 3);
+    const a = nearby(w.mages, s, 3).filter(m => m.alive && !m.dummy && H(m.x - s.x, m.z - s.z) < 3);
     if (a.length && !a.some(m => foes(a[0], m)) && (!w.practice || w.school)) {
       if (s.by !== a[0].id && !allies(w.mages[s.by], a[0])) {
         s.by = a[0].id;
@@ -317,6 +340,7 @@ export function step(w, inputs, dt) {
       }
     } else if (!a.length) s.p = Math.max(0, s.p - dt * 0.4);
   }
+  endTick(w);
   if (w.teams && !w.over) raise(w, dt);
   const share = w.mages.length / 70, // more mages, more to pick up
     fewer = LAW.hearts ** law(w, 'hearts'),

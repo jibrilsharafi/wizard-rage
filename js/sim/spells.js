@@ -1,3 +1,4 @@
+import { move, nearby } from './grid.js';
 // Casting, flying shots and the zones they leave behind.
 import { aim } from './aim.js';
 import { hitWall } from './arena.js';
@@ -117,7 +118,7 @@ export function zones(w, dt) {
         continue;
       }
       w.ev.push({ t: 'boom', k: o.k, el: o.el, x: o.x, z: o.z, r: o.r });
-      for (const m of w.mages) {
+      for (const m of nearby(w.mages, o, o.r + 0.5)) {
         if (!m.alive || !(foes(caster, m) || (m === caster && o.all)) || safe(m)) continue;
         const dx = m.x - o.x,
           dz = m.z - o.z,
@@ -147,27 +148,29 @@ export function zones(w, dt) {
     }
     const tick = o.tk <= 0;
     if (tick) o.tk = 0.4;
-    for (const m of w.mages) {
-      if (!m.alive || !foes(caster, m) || safe(m)) continue;
-      const dx = o.x - m.x,
-        dz = o.z - m.z,
-        d = away(o, m.x, m.z) || 0.01;
-      if (d > o.r + 0.3) continue;
-      if (o.t === 'v') {
-        const f = (m.stun > 0 ? 1 : 2.1) * (o.pull || 1);
-        m.x += ((dx / d) * f + (dz / d) * 0.8) * dt * Math.min(1, d);
-        m.z += ((dz / d) * f - (dx / d) * 0.8) * dt * Math.min(1, d);
-        if (tick) {
-          hurt(w, m, o.dmg, o.own, 1);
-          if (o.hot) status(w, m, 'F', o.own);
+    if (tick || o.t === 'v')
+      for (const m of nearby(w.mages, o, o.r + 0.3 + (o.x0 === undefined ? 0 : H(o.x - o.x0, o.z - o.z0)))) {
+        if (!m.alive || !foes(caster, m) || safe(m)) continue;
+        const dx = o.x - m.x,
+          dz = o.z - m.z,
+          d = away(o, m.x, m.z) || 0.01;
+        if (d > o.r + 0.3) continue;
+        if (o.t === 'v') {
+          const f = (m.stun > 0 ? 1 : 2.1) * (o.pull || 1);
+          m.x += ((dx / d) * f + (dz / d) * 0.8) * dt * Math.min(1, d);
+          m.z += ((dz / d) * f - (dx / d) * 0.8) * dt * Math.min(1, d);
+          move(w.mages, m);
+          if (tick) {
+            hurt(w, m, o.dmg, o.own, 1);
+            if (o.hot) status(w, m, 'F', o.own);
+          }
+        } else if (tick) {
+          if (o.el === 'F') {
+            hurt(w, m, o.dmg, o.own, 1);
+            status(w, m, 'F', o.own, o.wild);
+          } else m.slow = Math.max(m.slow, 0.7);
         }
-      } else if (tick) {
-        if (o.el === 'F') {
-          hurt(w, m, o.dmg, o.own, 1);
-          status(w, m, 'F', o.own, o.wild);
-        } else m.slow = Math.max(m.slow, 0.7);
       }
-    }
     if (o.l > 0) w.zones.push(o);
     else if (o.t === 'v') {
       if (o.size) well(w, o, 'pool', o.size, o.dur);
@@ -207,7 +210,7 @@ export function shots(w, dt) {
       p.tr = 0;
       w.ev.push({ t: 'spike', x: p.x, z: p.z, r: p.r });
     }
-    for (const m of w.mages) {
+    for (const m of nearby(w.mages, p, p.r + 0.55)) {
       if (!m.alive || !foes(w.mages[p.own], m) || p.hit.includes(m.id) || safe(m) || H(m.x - p.x, m.z - p.z) > p.r + 0.55)
         continue;
       if (petGuards(w, m, p)) {
@@ -235,7 +238,7 @@ export function shots(w, dt) {
       p.z -= p.vz * dt;
     }
     let br = null;
-    for (const o of w.rocks)
+    for (const o of nearby(w.rocks, p, p.r + 3))
       if (!p.rk.includes(o.id) && H(o.x - p.x, o.z - p.z) < o.r + (p.form === 'W' ? 0.4 : p.r * 0.7)) {
         p.rk.push(o.id);
         br = o;

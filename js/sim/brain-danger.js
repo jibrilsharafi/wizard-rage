@@ -1,3 +1,4 @@
+import { nearby } from './grid.js';
 // How bad each way to walk would be in the next second.
 import { hitWall, inside } from './arena.js';
 import { TURN } from './constants.js';
@@ -60,14 +61,14 @@ export const landing = (w, o) => {
 };
 
 /** Looks around once. The answer is a function that says how bad it is to walk toward (dx, dz). */
-export function look(w, m, v, foes) {
+export function look(w, m, v, foes, shots = w.shots) {
   const k = m.ai.k,
     // A clumsy bot does not notice some spells at all, an expert misses almost none
     sees = n => ((n * 37 + m.id * 53) % 100) / 100 < 0.2 + 0.8 * k,
     near = (o, r) => Math.abs(o.x - m.x) < r && Math.abs(o.z - m.z) < r,
     S = [],
     Z = [];
-  for (const p of w.shots) {
+  for (const p of shots) {
     if (!against(w.mages[p.own], m) || !near(p, 17) || p.hit.includes(m.id) || !sees(p.id)) continue;
     const T = Math.min(p.left / p.sp, N * STEP),
       rx = m.x - p.x,
@@ -76,7 +77,8 @@ export function look(w, m, v, foes) {
       q = H(rx - p.vx * t, rz - p.vz * t);
     if (q < p.r + 1.2 + v * (t + 0.2) || (p.left / p.sp < 1.1 && H(rx - p.vx * T, rz - p.vz * T) < 4 + v * T)) S.push(p);
   }
-  for (const o of w.zones)
+  // Even the last quake of Tectonic Doom fits here with five size upgrades and six meters of warning.
+  for (const o of nearby(w.zones, m, 30))
     if (
       (against(w.mages[o.own], m) || (o.own === m.id && o.all)) &&
       near(o, o.r + 6) &&
@@ -84,9 +86,11 @@ export function look(w, m, v, foes) {
       sees(Math.round(o.x * 9 + o.z * 7) + 900)
     )
       Z.push(o);
-  const K = rocksNear(w, m),
+  // The seventeen candidate directions all stay within 2.5 m of these feet.
+  const walls = nearby(w.walls, m, 4.3),
+    K = rocksNear(w, m).filter(o => near(o, o.r + 3.2)),
     L = areasNear(w, m).filter(o => o.t === 'lava'),
-    J = w.pads.filter(o => near(o, 4)),
+    J = nearby(w.pads, m, 4).filter(o => near(o, 4)),
     R = H(m.x, m.z),
     busy = S.length || Z.length,
     // My own water: it heals and it is fast
@@ -150,7 +154,7 @@ export function look(w, m, v, foes) {
           z = m.z + dz * f,
           c = f < 2 ? 1 : 0.4,
           q = H(x, z);
-        if (!inside(w, x, z, 0.6) || hitWall(w, x, z, 0.6)) g += 2.6 * c;
+        if (!inside(w, x, z, 0.6) || (walls.length && hitWall(w, x, z, 0.6))) g += 2.6 * c;
         if (q > w.ring - 1.2 && q > R) g += 5 * c;
         for (const o of K) if (H(o.x - x, o.z - z) < o.r + 0.65) g += 1.8 * c;
         for (const o of L) if (H(o.x - x, o.z - z) < o.r + 0.5) g += 8 * c;

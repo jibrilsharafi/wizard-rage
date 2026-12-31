@@ -161,6 +161,23 @@ export const ARENA = [
     gems: 0,
     hearts: 0,
   },
+  {
+    name: 'Rush Hour',
+    solo: true,
+    mages: 500,
+    r: 1,
+    hx: 340,
+    hz: 340,
+    r0: 340,
+    wait: 25,
+    close: 245,
+    shrines: 135,
+    bush: 170,
+    pads: 90,
+    rocks: 780,
+    gems: 2100,
+    hearts: 220,
+  },
 ];
 /** Shape, storm and pickups of a match. A drawn arena has a ground of its own size, see custom.js. */
 export const groundOf = w => w.ground || ARENA[w.map];
@@ -169,6 +186,11 @@ export const DUEL_MAP = ARENA.findIndex(a => a.duel);
 export const BY_SIZE = ARENA.map((_, i) => i)
   .filter(i => i !== DUEL_MAP)
   .sort((a, b) => ARENA[a].mages - ARENA[b].mages);
+
+export const MIN_RUSH = 50;
+export const RUSH = ARENA.findIndex(a => a.solo);
+// The weekly shuffle, lab and network protocol share the original five maps.
+export const SHARED = BY_SIZE.filter(i => !ARENA[i].solo);
 
 export const MOST_MAGES = 120; // more would be too slow on a phone
 export const MAXUP = 5;

@@ -1,5 +1,6 @@
 // Every number worth balancing. Edit it here, or try changes in lab.html first.
 export const TUNE = {
+  gate: { reach: 1.5, seek: 12, destination: 0.55 },
   power: 2.3, // multiplies all spell damage
   heal: 80, // health from a heart
   // Damage of three equal elements, against the reactions and styles that a mix has

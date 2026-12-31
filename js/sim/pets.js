@@ -1,3 +1,4 @@
+import { nearby } from './grid.js';
 // Companions of the mages. Each one does a single thing by itself.
 import { clear } from './arena.js';
 import { blocked, hurt } from './combat.js';
@@ -18,7 +19,7 @@ export const cleanPet = value => (PET_KINDS.includes(value) ? value : '');
 export function nearestFoe(w, m, reach = Infinity, inSight = false) {
   let best = null,
     gap = reach;
-  for (const e of w.mages) {
+  for (const e of nearby(w.mages, m, reach)) {
     if (!e.alive || !foes(m, e)) continue;
     const d = H(e.x - m.x, e.z - m.z);
     if (d >= gap || (e.hid && d >= 4)) continue;

@@ -1,5 +1,6 @@
 // What a bot remembers: the enemy it was after, and who shot at it from a place it cannot see.
 // Kept as plain numbers and ids inside m.ai, never as a link to the other mage.
+import { nearby } from './grid.js';
 import { H } from './math.js';
 
 const SIGHT = 21;
@@ -9,7 +10,7 @@ export const visible = (w, m, o) => {
   const d = H(o.x - m.x, o.z - m.z);
   return d < sightOf(w) && (!o.hid || d <= 4);
 };
-const bushAt = (w, x, z, g = 0) => w.areas.find(o => o.t === 'bush' && H(o.x - x, o.z - z) < o.r + g);
+const bushAt = (w, x, z, g = 0) => nearby(w.areas, { x, z }, 5).find(o => o.t === 'bush' && H(o.x - x, o.z - z) < o.r + g);
 
 /** Seconds a bot of this skill keeps an enemy in mind. */
 export const memoryOf = k => 1.5 + 8 * k;
