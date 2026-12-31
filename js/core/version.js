@@ -5,7 +5,7 @@ import { t } from './lang.js';
 
 export const CHANGES = [
   {
-    version: '1.7.4',
+    version: '1.8.0',
     title: t('This meeting could have been a spell.'),
     notes: [
       ['mage', t('Rush Hour'), t('Beat Wildlands to face up to 499 mages, alone or online.')],

@@ -103,4 +103,4 @@
 - Decided: A bot with no target, low health or the storm close behind looks for a working teleport within 12 m and takes it if the walk there is clear.
 - Why: A long walk to the center leaves a bot far from the next fight. A teleport also offers an escape.
 - Instead of: Making every bot abandon a good shot to queue at the nearest spiral.
-- When: 31 Dec 2026, version 1.7.4
+- When: 31 Dec 2026, version 1.8.0

@@ -229,7 +229,7 @@
 - Decided: The chat is in the lobby of public games too, with the same 80 letters. Nobody checks what is written.
 - Why: Asked by the player. Who waits with strangers also wants to agree on the map or on the start.
 - Instead of: Moderation, which needs a server and somebody to do it.
-- When: 31 Dec 2026, version 1.7.4
+- When: 31 Dec 2026, version 1.8.0
 
 ### The host checks what guests send
 - Decided: Every message of a guest is checked, and each guest has a secret key for their place.
@@ -245,7 +245,7 @@
 - Decided: The host opens the editor from the card of the arena, as on the home screen. Back to lobby shows the new drawing to everybody, and the game stays open meanwhile.
 - Why: Asked by the player. Friends decide together what the arena should be, and going home closed the game.
 - Instead of: Sending every tile while it is drawn. Letting guests draw too, which needs a rule for who wins.
-- When: 31 Dec 2026, version 1.7.4
+- When: 31 Dec 2026, version 1.8.0
 
 ## Sharing
 
@@ -311,5 +311,5 @@
 - Decided: Rush Hour and drawn arenas with up to 500 mages are also played online, alone or in pairs and fours. The device of the host is tested and decides how many mages there are, and says it in the start message. The daily challenge and the balance lab keep the other five maps.
 - Why: Asked by the player. The host does nearly all the work, a guest only draws what is near. Daily challenges must stay the same for every date.
 - Instead of: Two teams, where the fallen come back and 500 mages would never end. The lowest number among all the devices, because one old phone would empty the map for everybody.
-- Note: A message has the nearest 70 mages in full, five times a second who is alive and where 100 of the others are, so everybody far away comes round in a second. The final ranking comes by the hundred too. Coordinates use three letters instead of two. The address of games changed, so versions before 1.7.4 do not meet the new ones.
-- When: 31 Dec 2026, version 1.7.4
+- Note: A message has the nearest 70 mages in full, five times a second who is alive and where 100 of the others are, so everybody far away comes round in a second. The final ranking comes by the hundred too. Coordinates use three letters instead of two. The address of games changed, so versions before 1.8.0 do not meet the new ones.
+- When: 31 Dec 2026, version 1.8.0

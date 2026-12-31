@@ -12,7 +12,7 @@
 - Decided: A solo win in Wildlands opens Rush Hour, map 6, just before the drawn arena. Its radius is 340 m at 500 mages and scales with the square root of the crowd. It has five sectors (see "A city and a forest"), the four difficulties and its own Rage ladder. At the device limit the crowd rule reduces area by the same factor that would have increased the population.
 - Why: At Wildlands density only 112 of 500 Master bots were standing after 20 s. With 726 square meters per mage instead of 266, 254 were standing. The same seed finished with 500 distinct places and 149 trips by teleport. The storm waits 25 s and closes in 245 s so nobody has to spend the whole match walking.
 - Instead of: Bringing back the fallen, which would turn a solo fight into a race for repeated kills. Packing extra Rage bots beyond the device limit would break the frame budget.
-- When: 31 Dec 2026, version 1.7.4
+- When: 31 Dec 2026, version 1.8.0
 
 ### A crowd that fits the device
 - Decided: Before the first Rush Hour match, play 900 ms of a hidden 250-mage Master fight, two ticks per picture. Spells start early so they are part of the test. Use the 80th percentile of the cost with a 23 ms budget, rounding down to groups of 25, from 50 to 500. A screen says that the device is being tested, with a bar, then shows the count for 1.6 s. Keep it for this version. Eight frames in a row over 34 ms drop pixels first. A five-second window below 30 frames per second cancels the result and caps the next measurement at three quarters of this crowd, down to 50.
@@ -20,31 +20,31 @@
 - Instead of: A fixed crowd for every device or removing opponents during play. A test without a word, which looked like the game was stuck.
 - Note: In Chrome on the same PC, with an Intel Arc GPU, 500 mages ran at 16.7 ms a frame, 95th percentile 19.4 ms, on all three screen sizes. No phone was measured.
 - Note: Simulation only on this PC, Node 24, seed 843, 500 Master bots, first 1,200 ticks at 60 Hz. With the 1.7.2 simulation and the scaled Wildlands fixture in `node tests/crowd.mjs wild` the mean was 13.05 ms and p95 was 24.21 ms. Rush Hour with `node tests/crowd.mjs` measured 3.84 ms and 6.93 ms. These are different layouts. The scaled fixture stretches Wildlands beyond its original navigation bounds. `node tests/seeded.mjs` compares intermediate and final state in 13 ordinary matches against 1.7.3.
-- When: 31 Dec 2026, version 1.7.4
+- When: 31 Dec 2026, version 1.8.0
 
 ### A city and a forest
 - Decided: Rush Hour has five equal sectors: volcano, city, snow, forest and canyon. The city has a street every 24 m and a solid building on most blocks. The forest has many more trees and bushes. The other maps do not change.
 - Why: On a map this large three grounds repeated themselves. Streets give long lines of fire and corners, trees give cover.
 - Instead of: Houses to walk into, which the camera from above could not show.
-- When: 31 Dec 2026, version 1.7.4
+- When: 31 Dec 2026, version 1.8.0
 
 ### Guarded shrines
 - Decided: Each sector of Rush Hour has one shrine that is hard to reach, two when the radius is 200 m or more. Behind a ring of lava with one way in it gives 40 XP, 120 health and 3 spells in a row for 15 s. In a maze of two rings, with lava on both ways round, it gives 60 XP, full health and 4 in a row for 20 s. They rest for 60 s. The spells after the first do 60% of the damage. Blue and violet crystals show how many spells in a row it gives.
 - Why: Asked by the player: risk must pay, with prizes of different strength. In one match of 250 Master bots they were captured 7 times, as often as the four normal ones.
 - Instead of: Only more XP, which nobody would notice in a fight. Every spell at full damage, which would be three or four mages in one.
-- When: 31 Dec 2026, version 1.7.4
+- When: 31 Dec 2026, version 1.8.0
 
 ### The whole map at the start
 - Decided: Rush Hour begins with a small map of all of it: the five sectors, the shrines with their prize, where you are and where your team is. It goes away after 4 s, or as soon as you walk after 1.5 s. Map in the menu of the match opens it again.
 - Why: On 340 m nobody knows where to go, and a guarded shrine is worth a trip only if you know it is there.
 - Instead of: A flight of the camera over the map, which would have to load all of it and slow down a phone. A map always on the screen, which covers the fight on a phone. The other maps, small enough to learn by walking.
-- When: 31 Dec 2026, version 1.7.4
+- When: 31 Dec 2026, version 1.8.0
 
 ### The violet express
 - Decided: Each jump pad in Rush Hour has a one-way spiral 5 m beside it. Stepping on it skips 45% of the distance to the center. The little ring marks the exit. Reserve the landing during construction and check the ground, storm, lava, walls and rocks again at use.
 - Why: A way across the larger map should get you into trouble faster without killing you on arrival.
 - Instead of: Random exits or two-way pads that throw a mage straight back.
-- When: 31 Dec 2026, version 1.7.4
+- When: 31 Dec 2026, version 1.8.0
 
 ### More mages, more to pick up
 - Decided: The number of hearts and crystals follows the number of mages.
@@ -80,7 +80,7 @@
 - Why: Absurd matches are the point of the arena, and only the device knows how many mages it can hold.
 - Instead of: One limit for all, which is either low for a computer or too slow for a phone.
 - Note: Online the device of the host is tested, see "Rush Hour online".
-- When: 31 Dec 2026, version 1.7.4
+- When: 31 Dec 2026, version 1.8.0
 
 ### A drawn arena can be tiny or huge
 - Decided: A slider sets the size, from 3 x 3 to 23 x 23 tiles of 7 m. The drawing stays in the middle. The ground, the crystals, the hearts and the time of the storm follow the size.

@@ -226,4 +226,4 @@
 - Decided: Taking a teleport opens the ultraviolet robe. Winning Rush Hour opens the high visibility robe. Wins still count for the ladder, spells and win totals. The large fight has separate goals and contributes no pickup, jump or combat counters. New collections need all six solo maps for the map sets. Already awarded trophies stay won.
 - Why: More targets and drops would cheapen existing records. Both new trophies must work at every device capacity.
 - Instead of: A trophy that needs hardware fast enough for 500 mages.
-- When: 31 Dec 2026, version 1.7.4
+- When: 31 Dec 2026, version 1.8.0
