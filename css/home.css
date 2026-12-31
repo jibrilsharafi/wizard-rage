@@ -582,6 +582,12 @@ a.plain {
     display: none;
   }
 }
+/* The lowest card: the name of your arena and its button share one line */
+@container own (max-height: 40px) {
+  #home:has(#pets:not(.none, [hidden])) .own h3 {
+    font-size: 19px;
+  }
+}
 /* Long names on a narrow phone */
 @media (max-width: 420px) {
   #pets {

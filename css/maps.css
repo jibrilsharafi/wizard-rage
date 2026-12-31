@@ -127,6 +127,7 @@
 }
 /* The last card: a plan of your own arena instead of a picture */
 .own {
+  container: own / size;
   background: #0c272d;
   align-items: flex-start;
 }
@@ -161,6 +162,16 @@
   min-height: 36px;
   margin-top: 6px;
   padding: 4px 18px;
+}
+/* On a low card there is no room for three lines, so the button goes next to the plan */
+@container own (max-height: 70px) {
+  .own .edit {
+    position: absolute;
+    right: calc(var(--plan) + 24px);
+    bottom: 10px;
+    margin: 0;
+    padding: 4px 14px;
+  }
 }
 .own:not(.on) .edit {
   pointer-events: none;
