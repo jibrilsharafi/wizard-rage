@@ -216,6 +216,7 @@ The reasons are in the entry named after each one.
 - [Who played before keeps what they wear](progress.md#who-played-before-keeps-what-they-wear)
 - [Match history, short and then long](progress.md#match-history-short-and-then-long)
 - [The history has a page of its own](progress.md#the-history-has-a-page-of-its-own)
+- [Difficulty at a glance in the history](progress.md#difficulty-at-a-glance-in-the-history)
 - [Kills with two teams have their own trophy](progress.md#kills-with-two-teams-have-their-own-trophy)
 - [One way out at the end of a match](progress.md#one-way-out-at-the-end-of-a-match)
 - [Play again at the end of a match](progress.md#play-again-at-the-end-of-a-match)

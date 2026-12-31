@@ -185,7 +185,7 @@
 }
 .match summary {
   display: grid;
-  grid-template-columns: 62px 1fr auto auto 14px;
+  grid-template-columns: 62px 1fr 89px 14px;
   gap: 12px;
   align-items: center;
   min-height: 54px;
@@ -224,9 +224,78 @@
   gap: 3px;
   font-size: 20px;
 }
-.match time {
-  color: var(--dim);
-  font-weight: 500;
+/* How hard the match was: green, yellow, orange, pink, and all red for Rage */
+.hardness {
+  --h: var(--dim);
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 8px;
+  color: var(--h);
+  font-size: 18px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.hardness .i {
+  --c: var(--h);
+  width: 22px;
+}
+.hardness i {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+}
+.hardness u {
+  width: 4px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--line);
+}
+.hardness u:nth-child(2) {
+  height: 10px;
+}
+.hardness u:nth-child(3) {
+  height: 14px;
+}
+.hardness u:nth-child(4) {
+  height: 18px;
+}
+.hardness .on {
+  background: var(--h);
+}
+.hardness[data-step='0'] {
+  --h: #6fdc8c;
+}
+.hardness[data-step='1'] {
+  --h: #f4d35e;
+}
+.hardness[data-step='2'] {
+  --h: #ff9d4a;
+}
+.hardness[data-step='3'] {
+  --h: #ff7fa8;
+}
+.hardness[data-step='rage'] {
+  --h: #14110c;
+  margin-left: -8px;
+  padding: 3px 9px 3px 8px;
+  border-radius: 9px;
+  background: #ff5a36;
+}
+/* A narrow phone, where the longest name, Rabbia 12, has to fit */
+@media (max-width: 385px) {
+  .match summary {
+    grid-template-columns: 60px 1fr 74px 14px;
+    gap: 8px;
+  }
+  .match .picks {
+    gap: 2px;
+    font-size: 17px;
+  }
+  .hardness {
+    gap: 6px;
+    font-size: 16px;
+  }
 }
 .match .inside {
   padding: 2px 14px 14px;

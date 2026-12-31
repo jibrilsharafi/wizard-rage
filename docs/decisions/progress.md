@@ -38,6 +38,13 @@
 - Why: One line has to be quick to read, and who wants more can open it. The best place was removed because everybody wins once, and then it says nothing.
 - Instead of: Everything in each line, and the best place at the top.
 - When: 26 Dec 2026 (5fd6a9e), version 1.1.0
+- Status: what the line shows is replaced by "Difficulty at a glance in the history"
+
+### Difficulty at a glance in the history
+- Decided: The line of a match shows place, difficulty and elements. The difficulty is its name with one to four bars and a color, from green to pink, and a full red label for Rage. An online match says Online instead. The level and the time of day are shown when the match is opened.
+- Why: A third place on Master is worth more than a win on Easy, so the place says little without the difficulty. Bars and names also work for who cannot tell the colors apart.
+- Instead of: The level and the time in the line, which say less and leave no room on a phone. Only a color or only an icon, which has to be learned.
+- When: 31 Dec 2026, version 1.7.0
 
 ### The history has a page of its own
 - Decided: The matches are no longer a tab of the trophies. A clock next to the cup on the home opens History, with the tabs Matches and People.
