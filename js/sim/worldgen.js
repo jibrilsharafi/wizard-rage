@@ -1,6 +1,6 @@
 import { TUNE } from './tuning.js';
 // Builds a new match: walls, rivers, rocks, pads and mages.
-import { biome, hitWall, inside } from './arena.js';
+import { biome, hitWall, inside, SECTORS } from './arena.js';
 import { ARENA, BOTS, groundOf, MIN_RUSH, RUSH, STREET } from './constants.js';
 import { cleanCustom, CUSTOM_BASE, groundFor, placeTiles } from './custom.js';
 import { cleanLaws, crowdOf, LAW, law } from './laws.js';
@@ -27,6 +27,39 @@ function city(w, free) {
       // Full to the middle, or somebody could end up inside
       for (let p = -a; p <= a; p++) for (let q = -b; q <= b; q++) w.walls.push({ x: x + p * 1.9, z: z + q * 1.9, a: 0, h });
     }
+}
+
+/** Shrines that are hard to reach, in every sector of Rush Hour: behind lava for 3 spells in a row, in a maze for 4. */
+function guarded(w) {
+  const { hx } = groundOf(w);
+  (hx < 200 ? [0.68] : [0.58, 0.84]).forEach((far, ring) => {
+    for (let i = 0; i < SECTORS.length; i++) {
+      const a = -Math.PI + ((i + 0.5) / SECTORS.length) * 2 * Math.PI,
+        x = Math.cos(a) * hx * far,
+        z = Math.sin(a) * hx * far,
+        maze = (i + ring) % 2 > 0,
+        door = rnd(w) * 6.283,
+        // Everything on a circle but where the door is
+        circle = (R, n, open, put) => {
+          for (let k = 0; k < n; k++) {
+            const q = (k / n) * 6.283,
+              d = Math.atan2(Math.sin(q - open), Math.cos(q - open));
+            if (Math.abs(d) * R > 3.6) put(x + Math.cos(q) * R, z + Math.sin(q) * R, q + 1.571);
+          }
+        },
+        wall = (x, z, a) => w.walls.push({ x, z, a });
+      w.shrines.push({ x, z, p: 0, by: -1, cool: 0, row: maze ? 4 : 3, room: maze ? 15 : 10 });
+      if (maze) {
+        // Two rings with the doors on opposite sides, and a pool of lava on each way round
+        circle(6.5, 22, door, wall);
+        circle(13, 43, door + Math.PI, wall);
+        for (const side of [1, -1]) {
+          const q = door + side * 1.571;
+          w.areas.push({ t: 'lava', x: x + Math.cos(q) * 8.7, z: z + Math.sin(q) * 8.7, r: 1.2 });
+        }
+      } else circle(6.6, 13, door, (x, z) => w.areas.push({ t: 'lava', x, z, r: 1.9 }));
+    }
+  });
 }
 
 function layout(w, spot, free) {
@@ -303,7 +336,7 @@ export function create({
     w.areas.every(o => H(o.x - x, o.z - z) > o.r + g) &&
     (!w.gates || w.gates.every(o => H(o.x - x, o.z - z) > 2 + g && H(o.exit.x - x, o.exit.z - z) > 2 + g)) &&
     w.pads.every(o => H(o.x - x, o.z - z) > 2 + g) &&
-    w.shrines.every(o => H(o.x - x, o.z - z) > 4 + g);
+    w.shrines.every(o => H(o.x - x, o.z - z) > (o.room || 4) + g);
   if (!custom) w.shrines.push({ x: 0, z: 0, p: 0, by: -1, cool: 0 });
   for (let i = 0; A.shrines && i < 3; i++) {
     const a = -Math.PI + (i + 0.5) * 2.0944;
@@ -320,6 +353,7 @@ export function create({
     }
   };
   if (map === RUSH) {
+    guarded(w);
     put('lava', 'F', A.pads, 2.4, 4.6);
     put('ice', 'W', A.pads, 4, 8);
     put('bush', 'G', A.pads * 0.6, 2.4, 3.4);

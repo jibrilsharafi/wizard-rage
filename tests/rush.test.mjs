@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cachedCount, capacity, checkPace, rememberCount } from '../js/core/capacity.js';
+import { arenaCount, cachedCount, capacity, checkPace, rememberArena, rememberCount } from '../js/core/capacity.js';
 import { save } from '../js/core/save.js';
 import { challenge } from '../js/core/daily.js';
 import { cleanMap } from '../js/net/codec.js';
 import { ARENA, BY_SIZE, create, DUEL_MAP, inward, rageLaws, RUSH, SHARED, step, walk } from '../js/sim/index.js';
-import { hitWall } from '../js/sim/arena.js';
+import { biome, hitWall, SECTORS } from '../js/sim/arena.js';
 import { openGate } from '../js/sim/gates.js';
 import { index, move, nearby, take } from '../js/sim/grid.js';
 import { think } from '../js/sim/bots.js';
@@ -41,6 +41,88 @@ test('Rage packs the crowd tighter without exceeding the measured limit and the 
   }
   assert.ok(w.over);
   assert.equal(w.mages.filter(m => m.place === 1).length, 1);
+});
+
+test('the city has solid houses and no other map has them', () => {
+  const w = create({ map: RUSH, seed: 35, mages: 250 }),
+    houses = w.walls.filter(o => o.h);
+  assert.ok(houses.length > 100);
+  assert.ok(houses.every(o => biome(o.x, o.z, RUSH) === 'C'));
+  assert.deepEqual([...new Set(w.rocks.map(o => o.b))].sort().join(''), 'CEFGMW');
+  for (const map of SHARED) assert.ok(create({ map, seed: 35 }).walls.every(o => !o.h));
+  assert.ok(w.mages.every(m => !hitWall(w, m.x, m.z, 0.5)));
+});
+
+test('every guarded shrine can be reached on foot, also with the most lava', () => {
+  for (const [seed, mages, laws] of [[1, 50, null], [2, 500, null], [3, 150, rageLaws(30)]]) {
+    const w = create({ map: RUSH, seed, mages, laws }),
+      lava = w.areas.filter(a => a.t === 'lava'),
+      hard = w.shrines.filter(s => s.row);
+    assert.equal(hard.length, SECTORS.length * (mages === 500 ? 2 : 1));
+    for (const s of hard) {
+      const seen = new Set(['0,0']),
+        todo = [[0, 0]];
+      let out = false;
+      while (todo.length && !out) {
+        const [i, j] = todo.pop();
+        for (const [a, b] of [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]]) {
+          const at = { x: s.x + a / 2, z: s.z + b / 2 },
+            hits = (l, r) => l.some(o => Math.hypot(o.x - at.x, o.z - at.z) < o.r + r);
+          if (seen.has(a + ',' + b) || hitWall(w, at.x, at.z, 0.55) || hits(lava, 0) || hits(w.rocks, 0.55)) continue;
+          seen.add(a + ',' + b);
+          todo.push([a, b]);
+          out ||= Math.hypot(a, b) > 40;
+        }
+      }
+      assert.ok(out, `seed ${seed}: closed in`);
+    }
+  }
+});
+
+test('a guarded shrine gives spells in a row, and only for a while', () => {
+  const w = create({ map: RUSH, seed: 35, mages: 50, humans: ['F'] }),
+    m = w.mages[0],
+    s = w.shrines.find(o => o.row === 4);
+  for (const o of w.mages.slice(1)) o.dummy = true;
+  w.mages.slice(1).forEach(o => Object.assign(o, { x: 0, z: 0 }));
+  Object.assign(m, { x: s.x, z: s.z, hp: 50, cd: 0 });
+  const run = (t, input) => {
+    let casts = 0;
+    for (let k = 0; k < t * 60; k++) {
+      Object.assign(m, { x: s.x, z: s.z });
+      step(w, { 0: { x: 0, z: 0, ...input } }, 1 / 60);
+      casts += w.ev.filter(e => e.t === 'cast' && e.id === 0).length;
+      w.ev.length = 0;
+    }
+    return casts;
+  };
+  run(3.1);
+  assert.ok(m.hp === m.max && m.volley > 19);
+  m.cd = 0;
+  assert.equal(run(0.05, { fire: true }), 1);
+  assert.equal(run(0.6), 3);
+  run(20);
+  m.cd = 0;
+  assert.equal(run(0.05, { fire: true }), 1);
+  assert.equal(run(0.6), 0);
+});
+
+test('a drawn arena holds as many mages as the device can, and never fewer than 120', () => {
+  const custom = { format: 2, grid: '.'.repeat(81), mages: 400 };
+  save.arenaCapacity = null;
+  assert.equal(arenaCount({ ...custom, mages: 120 }), 120);
+  assert.equal(arenaCount(custom), 0);
+  assert.equal(rememberArena(custom, Array(20).fill(8)), 400);
+  assert.equal(arenaCount({ ...custom, mages: 300 }), 300);
+  assert.equal(arenaCount({ ...custom, mages: 500 }), 0);
+  assert.equal(rememberArena(custom, Array(20).fill(46)), 200);
+  assert.equal(arenaCount(custom), 200);
+  assert.equal(rememberArena(custom, Array(20).fill(400)), 120);
+  const w = create({ custom, seed: 3, player: 'F' });
+  assert.equal(w.mages.length, 400);
+  assert.ok(w.crowd);
+  assert.equal(new Set(w.mages.map(m => m.name)).size, 400);
+  save.arenaCapacity = null;
 });
 
 test('bot goes for a gate and a landing is checked on the actual tick', () => {

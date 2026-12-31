@@ -11,9 +11,24 @@ import { foes } from './teams.js';
 import { TUNE } from './tuning.js';
 
 export function cast(w, m, device) {
-  const s = spell(m.picks, m.up),
-    [ax, az] = aim(w, m, device);
+  const s = spell(m.picks, m.up);
+  launch(w, m, s, aim(w, m, device), 1);
+  if (m.volley > 0) Object.assign(m, { more: m.row - 1, next: TUNE.volley.gap });
   m.cd = s.cd * (law(w, 'quick') ? 1 - LAW.quick : 1) * (1 - Math.min(0.35, 0.03 * m.heat * pw(m)));
+}
+
+/** The spells in a row after the first, from the prize of a guarded shrine. */
+export function volley(w, m, dt, device) {
+  m.volley -= dt;
+  if (!m.more || m.stun > 0 || m.air > 0) return;
+  m.next -= dt;
+  if (m.next > 0) return;
+  m.more--;
+  m.next += TUNE.volley.gap;
+  launch(w, m, spell(m.picks, m.up), aim(w, m, device), TUNE.volley.dmg);
+}
+
+function launch(w, m, s, [ax, az], part) {
   w.shots.push({
     id: w.nid++,
     own: m.id,
@@ -28,7 +43,7 @@ export function cast(w, m, device) {
     r0: s.r,
     left: s.range,
     range: s.range,
-    dmg: s.dmg,
+    dmg: s.dmg * part,
     size: s.size,
     dur: s.dur,
     hit: [],

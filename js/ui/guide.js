@@ -191,6 +191,7 @@ const world = () => {
         fact(trophyIcon('gems'), t('Crystal'), '', [xp(t('{n} XP', { n: 1 }))]),
         fact(trophyIcon('kills5'), t('Kill'), '', [xp(t('{n} XP', { n: 12 })), xp(t('+7 per level of the victim')), pill(t('+20% per level above you'))]),
         fact(trophyIcon('shrines'), t('Shrine'), t('Stand on it alone for 3 s.'), [xp(t('{n} XP', { n: 20 })), heal(t('+{n} health', { n: 60 })), time(t('Back after 35 s'))]),
+        fact(trophyIcon('heist'), t('Guarded shrine'), t('Only in Rush Hour, behind lava or in a maze. Your spells come 3 or 4 in a row for a while.'), [xp(t('{n} XP', { n: '40-60' })), time(t('Back after {n} s', { n: SIM.TUNE.guarded.rest }))]),
         fact(icons('FWE'), t('New element'), '', [5, 9, 13].map(n => pill(t('Level {n}', { n })))),
       ]) +
         `<div class="need"><b>${t('XP for the next level')}</b>${[1, 2, 3, 5, 8, 12].map(l => `<span><small>${t('Lv {n}', { n: l })}</small>${SIM.need(l)}</span>`).join('')}</div>`,

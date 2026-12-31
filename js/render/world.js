@@ -219,9 +219,15 @@ export function buildWorld(photo = false) {
       const q = add(g, G.box, P(0xa5a392), Math.cos(i * 1.571 + 0.78) * 2.7, 0.9, Math.sin(i * 1.571 + 0.78) * 2.7);
       q.scale.set(0.42, 1.9, 0.42);
     }
-    const c = add(g, G.gem, P(0xffe08a, { emissive: 0x8a6414 }), 0, 2.4, 0);
-    const gl = new T.Sprite(R3.glow(0xffd070));
-    gl.scale.setScalar(4);
+    // A guarded one shines blue or violet, with a small crystal for each spell in a row that it gives
+    const [tint, light] = { 3: [0x6fd3ff, 0x14648a], 4: [0xd78aff, 0x6a1a9a] }[s.row] || [0xffe08a, 0x8a6414];
+    for (let i = 0; i < (s.row || 0); i++) {
+      const q = (i / s.row) * 6.283;
+      add(g, G.gem, P(tint, { emissive: light }), Math.cos(q) * 2, 0.8, Math.sin(q) * 2).scale.setScalar(1.1);
+    }
+    const c = add(g, G.gem, P(tint, { emissive: light }), 0, 2.4, 0);
+    const gl = new T.Sprite(R3.glow(s.row ? tint : 0xffd070));
+    gl.scale.setScalar(s.row ? 7 : 4);
     gl.position.y = 2.4;
     g.add(gl);
     return { c, gl };

@@ -14,7 +14,7 @@ import { petStep } from './pets.js';
 import { gem, heart, partners } from './pickups.js';
 import { raise, standUp } from './raise.js';
 import { cnt, flow, heal, need, offer, ptype, pw, shCap } from './rules.js';
-import { cast, shots, zones } from './spells.js';
+import { cast, shots, volley, zones } from './spells.js';
 import { allies, foes, winningTeam } from './teams.js';
 import { ultimate } from './ultimates.js';
 
@@ -305,6 +305,7 @@ export function step(w, inputs, dt) {
       heal(m, 15);
       w.ev.push({ t: 'lvl', id: m.id, x: m.x, z: m.z });
     }
+    if (m.volley > 0) volley(w, m, dt, i.device);
     const can = m.stun <= 0 && m.air <= 0 && m.rec <= 0;
     if (i.ult && can && m.picks.length > 3 && m.ucd <= 0) {
       ultimate(w, m);
@@ -331,11 +332,13 @@ export function step(w, inputs, dt) {
       s.p += dt / 3;
       if (s.p >= 1) {
         s.p = 0;
-        s.cool = 35;
+        const prize = TUNE.guarded[s.row];
+        s.cool = prize ? TUNE.guarded.rest : 35;
         for (const m of a) {
-          m.xp += 20;
-          heal(m, 60);
-          w.ev.push({ t: 'shrine', id: m.id, x: s.x, z: s.z });
+          m.xp += prize ? prize.xp : 20;
+          heal(m, prize ? prize.hp : 60);
+          if (prize) Object.assign(m, { volley: prize.last, row: s.row, more: 0 });
+          w.ev.push({ t: 'shrine', id: m.id, x: s.x, z: s.z, ...(prize && { row: s.row }) });
         }
       }
     } else if (!a.length) s.p = Math.max(0, s.p - dt * 0.4);

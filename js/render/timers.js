@@ -1,5 +1,5 @@
 // Small circles under your mage: full when something is ready or active, a ring with the seconds while you wait.
-import { PET, TIMES, cnt, shCap } from '../sim/index.js';
+import { PET, TIMES, TUNE, cnt, shCap } from '../sim/index.js';
 
 const PETS = { elf: ['bow', '#a5e887'], wisp: ['hp', '#8dffb0'], golem: ['guard', '#9be8ff'] };
 const FIRE = '#ff8a3a',
@@ -16,6 +16,7 @@ export function timers(m) {
       quiet = calm - m.last; // a hit makes the wisp wait too
     wait(...PETS[m.pet], Math.max(m.wait, quiet), every);
   }
+  if (m.volley > 0) add('rate', '#d78aff', true, m.volley / TUNE.guarded[m.row].last, m.volley);
   if (m.heat > 0) {
     const left = Math.max(0, m.heatT) + TIMES.cool * (m.heat - 1);
     add('F', FIRE, true, left / (TIMES.heat + TIMES.cool * (2 * cnt(m, 'F') - 1)), left);

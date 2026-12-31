@@ -1,6 +1,9 @@
 // Every number worth balancing. Edit it here, or try changes in lab.html first.
 export const TUNE = {
   gate: { reach: 1.5, seek: 12, destination: 0.55 },
+  // Guarded shrines, by how many spells in a row they give: XP, health and seconds it lasts. rest: before it is back
+  guarded: { 3: { xp: 40, hp: 120, last: 15 }, 4: { xp: 60, hp: 999, last: 20 }, rest: 60 },
+  volley: { gap: 0.16, dmg: 0.6 }, // seconds between spells in a row, and the damage of those after the first
   power: 2.3, // multiplies all spell damage
   heal: 80, // health from a heart
   // Damage of three equal elements, against the reactions and styles that a mix has

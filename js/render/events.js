@@ -80,7 +80,7 @@ export function events() {
     if (e.t === 'die' && p && e.by === p.id && e.id !== p.id && !w.practice)
       toast(killLine(label(w.mages[e.id]), p.picks));
     if (e.t === 'xp' && mineE) floats.push({ x: e.x, z: e.z - 1, d: t('+{n} XP', { n: e.d }), l: 1.5, c: '#ffe08a' });
-    if (e.t === 'shrine' && mineE) toast(t('Shrine captured: +20 XP'));
+    if (e.t === 'shrine' && mineE) toast(e.row ? t('{n} spells in a row for {s} s', { n: e.row, s: SIM.TUNE.guarded[e.row].last }) : t('Shrine captured: +20 XP'));
     if (e.t === 'ult' && mineE) toast(t('{name}!', { name: t(SIM.ULT[e.k]) }));
     if (e.t === 'raise' && mineE) toast(t('{name} brought you back', { name: label(w.mages[e.by]) }), 2.5);
     if (e.t === 'raise' && p && e.by === p.id) toast(t('You brought {name} back', { name: label(w.mages[e.id]) }));
