@@ -4,9 +4,11 @@ import { lawText, levelName } from '../core/content.js';
 import { show } from '../core/dom.js';
 import { t } from '../core/lang.js';
 import { customSkill, MASTER, ownChosen, selectedMap, selectedRage, selectedSkill } from '../core/progress.js';
+import { cachedCount } from '../core/capacity.js';
 import { save, store } from '../core/save.js';
 import { floats, fresh, me, mode, seed, setMeId, setMode, setSeed, setWait, setWorld, w } from '../core/state.js';
 import { leaveNet } from '../net/lobby.js';
+import { measure, testing } from '../render/probe.js';
 import { buildWorld } from '../render/world.js';
 import { hud } from './hud.js';
 import { arena, myArena } from './custom.js';
@@ -22,6 +24,17 @@ import { myPet } from './pets.js';
 import { beforeMatch } from './tutorial.js';
 import { start, toast, trio } from './widgets.js';
 
+// Never start the full crowd behind a menu.
+export function preview() {
+  const map = selectedMap();
+  setWorld(SIM.create({
+    seed: setSeed(seed + 1), map,
+    mages: map === SIM.RUSH ? SIM.MIN_RUSH : undefined,
+    custom: ownChosen() ? arena() : null,
+  }));
+  buildWorld();
+}
+
 export function demo() {
   if (mode === 'match') settleDaily(w, me(), w.t); // leaving the challenge of the day is a result too
   store(); // what you picked up counts, even when you leave before the end
@@ -29,17 +42,20 @@ export function demo() {
   leaveNet();
   setMeId(0);
   setMode('demo');
-  setWorld(SIM.create({ seed: setSeed(seed + 1), map: selectedMap(), custom: ownChosen() ? arena() : null }));
+  preview();
   drawMaps();
   drawDaily();
-  buildWorld();
   drawPetRow();
   show('home');
 }
 
-function startMatch(element) {
+async function startMatch(element) {
+  if (testing) return;
   const custom = ownChosen() ? myArena() : null,
-    rage = custom ? 0 : selectedRage();
+    rage = custom ? 0 : selectedRage(),
+    laws = SIM.rageLaws(rage),
+    known = cachedCount(),
+    mages = !custom && selectedMap() === SIM.RUSH ? await measure(laws) : undefined;
   begin(
     {
       player: element,
@@ -47,11 +63,13 @@ function startMatch(element) {
       skill: custom ? customSkill() : selectedSkill(),
       custom,
       pets: [myPet()],
-      laws: SIM.rageLaws(rage),
+      laws,
+      mages,
       ...SIM.teamsOf(mySplit(), [-1]),
     },
     rage ? { rage } : {},
   );
+  if (mages && !known) return toast(t('Your device can hold about {n} mages.', { n: mages }), 3);
   if (!rage) return toast(walkTip());
   const rule = SIM.rageRule(rage); // the newest one, the others are in the menu of the match
   toast(`${levelName(MASTER, rage)}: ${lawText(rule, w.laws[rule])}`, 3);

@@ -36,8 +36,8 @@ export function resize() {
 export const fit = () => size !== now() && resize();
 
 /** Fewer pixels in 3D on devices that cannot keep up, more when there is room again. */
-export function pace(ms) {
+export function pace(ms, crowd) {
   if (!$('book').hidden) pacer.rest(); // nothing is drawn behind the guide
-  else if (pacer.frame(ms)) R3.ren.setPixelRatio(pacer.ratio);
+  else if (pacer.frame(ms, crowd)) R3.ren.setPixelRatio(pacer.ratio);
 }
 document.addEventListener('visibilitychange', () => pacer.rest());

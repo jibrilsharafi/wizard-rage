@@ -4,7 +4,7 @@ import { beep, initAudio } from './core/audio.js';
 import { $, show, initIcons } from './core/dom.js';
 import { t, translatePage } from './core/lang.js';
 import { moodOf, music } from './core/music.js';
-import { ownChosen, rageTaps, selectedMap, tapRage } from './core/progress.js';
+import { rageTaps, tapRage } from './core/progress.js';
 import {
   ended,
   me,
@@ -12,9 +12,7 @@ import {
   mode,
   net,
   pickAsk,
-  seed,
   setMode,
-  setSeed,
   setWait,
   setWorld,
   w,
@@ -26,12 +24,14 @@ import { initLobby, openInvite, pickArena, renderLobby } from './net/lobby.js';
 import { initWake } from './net/wake.js';
 import { netStep, netWatch } from './net/sync.js';
 import { events } from './render/events.js';
+import { checkPace } from './core/capacity.js';
+import { testing } from './render/probe.js';
 import { render } from './render/render.js';
 import { initScene } from './render/scene.js';
 import { fit, pace, resize } from './render/viewport.js';
 import { buildWorld } from './render/world.js';
-import { demo, initHome, play, practice } from './ui/flow.js';
-import { arena, initCustom } from './ui/custom.js';
+import { demo, initHome, play, practice, preview } from './ui/flow.js';
+import { initCustom } from './ui/custom.js';
 import { initDaily } from './ui/daily.js';
 import { duelPaused, duelStep, initDuel } from './ui/duel.js';
 import { initFullscreen } from './ui/fullscreen.js';
@@ -61,7 +61,13 @@ let prev = 0;
 function frame(ms) {
   requestAnimationFrame(frame);
   fit();
-  if (prev) pace(Math.min(60, ms - prev));
+  if (testing) {
+    prev = ms;
+    return;
+  }
+  const crowd = mode === 'match' && !!w.gates && !w.over && !document.hidden && $('book').hidden;
+  if (prev) pace(Math.min(60, ms - prev), crowd);
+  if (prev && crowd) checkPace(w, ms - prev);
   let dt = Math.min(0.05, (ms - prev) / 1000 || 0.016);
   prev = ms;
   const p = me(),
@@ -113,8 +119,7 @@ function frame(ms) {
     setWait(wait + dt);
     if (wait > 3) {
       setWait(0);
-      setWorld(SIM.create({ seed: setSeed(seed + 1), map: selectedMap(), custom: ownChosen() ? arena() : null }));
-      buildWorld();
+      preview();
     }
   }
   if (net) {

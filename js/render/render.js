@@ -11,6 +11,7 @@ import { R3 } from './scene.js';
 import { shade } from './shade.js';
 import { ground, TILT, viewDistance } from './view.js';
 import { calm } from './viewport.js';
+import { showDistricts } from './world.js';
 import { drawZones } from './zones.js';
 
 /** Close-up of your mage for the account screen, in the middle of what the sheet leaves free. */
@@ -62,6 +63,7 @@ export function render(dt, now) {
   // Nothing on screen is left out
   R3.wide = shown.side + 3;
   R3.deep = shown.ahead + 3;
+  showDistricts();
   sc.fog.near = D + 20;
   sc.fog.far = D + 85;
   // Who only watches sees the mages in the bushes too, but while the team fights only as well as the mage they follow
@@ -70,12 +72,19 @@ export function render(dt, now) {
     side = p && sideOf();
   let mates = 0;
   w.mages.forEach((m, i) => {
-    const o = R3.mages[i],
-      seen =
+    const seen =
         m.alive &&
         Math.abs(m.x - R3.cx) < R3.wide &&
         Math.abs(m.z - R3.cz) < R3.deep &&
         !(plays && m !== p && m.hid && !allies(p, m) && Math.hypot(m.x - eye.x, m.z - eye.z) > 4);
+    if (!seen && w.gates) {
+      if (R3.mages[i]) {
+        R3.world.remove(R3.mages[i].parent);
+        R3.mages[i] = null;
+      }
+      return;
+    }
+    const o = (R3.mages[i] ??= R3.makeMage(m));
     o.g.visible = seen;
     if (!seen) {
       o.pet?.hide();
@@ -155,6 +164,7 @@ export function render(dt, now) {
   R3.mates.instanceMatrix.needsUpdate = true;
   const n = { F: 0, W: 0, E: 0 };
   for (const s of w.shots) {
+    if (Math.abs(s.x - R3.cx) > R3.wide + s.r * 3 || Math.abs(s.z - R3.cz) > R3.deep + s.r * 3) continue;
     const a = R3.shots[s.form];
     let o = a[n[s.form]];
     if (!o) {
@@ -226,7 +236,7 @@ export function render(dt, now) {
       }
     }
   for (const m of w.areas)
-    if (m.t === 'lava' && Math.abs(m.x - R3.cx) < 22 && Math.random() < dt * 5)
+    if (m.t === 'lava' && Math.abs(m.x - R3.cx) < 22 && Math.abs(m.z - R3.cz) < R3.deep && Math.random() < dt * 5)
       float1(m.x + (Math.random() - 0.5) * m.r, 0.1, m.z + (Math.random() - 0.5) * m.r, 2.5, 0xffa24a, 0.22, 0.9);
   R3.sh.forEach((o, i) => {
     const s = w.shrines[i],
@@ -270,8 +280,9 @@ export function render(dt, now) {
   }
   R3.gm.count = gn;
   R3.gm.instanceMatrix.needsUpdate = true;
+  const hearts = w.gates ? w.hearts.filter(h => Math.abs(h.x - R3.cx) < R3.wide && Math.abs(h.z - R3.cz) < R3.deep) : w.hearts;
   R3.hearts.forEach((o, i) => {
-    const h = w.hearts[i];
+    const h = hearts[i];
     o.visible = !!h && Math.abs(h.x - R3.cx) < R3.wide && Math.abs(h.z - R3.cz) < R3.deep;
     if (!o.visible) return;
     const k = 1 + Math.max(0, Math.sin(now * 5 + h.x)) * 0.16;

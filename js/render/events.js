@@ -41,7 +41,7 @@ export function events() {
     if (e.t === 'break') {
       const g = R3.rk.get(e.id);
       if (g) {
-        R3.world.remove(g);
+        g.parent?.remove(g);
         R3.rk.delete(e.id);
       }
     }
@@ -87,6 +87,12 @@ export function events() {
     if (e.t === 'left' || e.t === 'back') w.mages[e.id].gone = e.t === 'left'; // see js/core/people.js
     if (e.t === 'left' && !mineE) toast(t('{name} disconnected. A bot plays for them now.', { name: label(w.mages[e.id]) }), 3);
     if (e.t === 'back' && !mineE) toast(t('{name} is back. The bot steps aside.', { name: label(w.mages[e.id]) }), 3);
+    if (e.t === 'teleport' && mineE) {
+      R3.cx = e.x;
+      R3.cz = e.z;
+      beep(900, 260, 0.35, 'sine', 0.08);
+    }
+    if (e.t === 'teleport' && (mineE || !far)) burst(e.x, 1, e.z, 24, 0xb478ff, 6, 0.25, 0.55);
     if (far) continue;
     if (e.t === 'raise') {
       flash(e.x, 1.4, e.z, 9, 0x8dffb0, 0.5);

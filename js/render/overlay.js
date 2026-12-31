@@ -59,7 +59,7 @@ function drawFallen(p, pt) {
 function arrows(p, pt, below, seen) {
   const [x, y] = pt(p.x, 0, p.z),
     unit = pt(p.x + 1, 0, p.z)[0] - x, // pixels in a metre
-    bar = y - pt(p.x, 4 + R3.mages[w.mages.indexOf(p)].rank * 0.16, p.z)[1] + 14; // from the feet to the top of your bar
+    bar = y - pt(p.x, 4 + rank(p.lvl) * 0.16, p.z)[1] + 14; // from the feet to the top of your bar
   const draw = (dx, dz, near, size, color, text, most = () => Infinity) => {
     const [ox, oy] = pt(p.x + dx * 0.5, 0, p.z + dz * 0.5),
       a = Math.atan2(oy - y, ox - x),
@@ -132,7 +132,7 @@ export function overlay(dt, W, H) {
     // The names of people are light blue, but in a team blue means a friend
     named = m => (m.human ? (w.teams && !friendly(side, m) ? '#ffa9cb' : '#8fe3ff') : rank(m.lvl) > 1 ? '#ffd35a' : '#fff3d9');
   w.mages.forEach((m, i) => {
-    if (!m.alive || !R3.mages[i].g.visible) return;
+    if (!m.alive || !R3.mages[i]?.g.visible) return;
     const [x, y] = pt(m.x, 4 + R3.mages[i].rank * 0.16, m.z); // over the hat, which tells the level
     if (x < -40 || x > W + 40 || y < -20 || y > H + 20) return;
     const mine = m === p,
@@ -174,7 +174,7 @@ export function overlay(dt, W, H) {
   w.mages.forEach((m, i) => {
     const left = m.alive && m.say ? m.say.until - performance.now() : 0,
       o = R3.mages[i];
-    if (left <= 0 || !o.g.visible) return;
+    if (left <= 0 || !o?.g.visible) return;
     const [x, y] = pt(m.x, 4 + o.rank * 0.16, m.z);
     fx.globalAlpha = Math.min(1, left / 300);
     fx.font = `${Math.round(38 * Math.min(1, (2500 - left) / 120))}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`;
@@ -186,7 +186,7 @@ export function overlay(dt, W, H) {
   w.mages.forEach((m, i) => {
     if (!m.cheers) return;
     m.cheers = m.cheers.filter(c => c.until > performance.now()).slice(-6);
-    if (!m.alive || !R3.mages[i].g.visible) return;
+    if (!m.alive || !R3.mages[i]?.g.visible) return;
     const [x, y] = pt(m.x, 2, m.z);
     m.cheers.forEach(c => {
       const left = c.until - performance.now(),
@@ -211,7 +211,7 @@ export function overlay(dt, W, H) {
     row = p.alive ? timers(p) : [];
   const seen = m => {
     const [x, y] = pt(m.x, 2, m.z);
-    return (m.down || R3.mages[w.mages.indexOf(m)].g.visible) && x > 0 && x < W && y > 0 && y < H;
+    return (m.down || R3.mages[w.mages.indexOf(m)]?.g.visible) && x > 0 && x < W && y > 0 && y < H;
   };
   if (p.alive) arrows(p, pt, low + (row.length ? 48 : 0) + (hidden ? 20 : 0), seen);
   drawTimers(fx, row, px, py + low + 20);

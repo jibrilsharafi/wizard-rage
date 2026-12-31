@@ -89,3 +89,10 @@ test('turning the phone keeps the steps taken', () => {
   p.fit(limits(844, 390, 3, true));
   near(p.ratio, before);
 });
+
+test('a sustained slowdown in Rush Hour drops pixels first', () => {
+  const p = start();
+  for (let i = 0; i < 7; i++) assert.ok(!p.frame(40, true));
+  assert.ok(p.frame(40, true));
+  near(p.ratio, 1);
+});

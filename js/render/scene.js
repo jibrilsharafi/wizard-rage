@@ -45,7 +45,15 @@ export function initScene() {
       : new T.BoxGeometry(a.hx * 2 + 8, 18, a.hz * 2 + 8);
   };
   ground(0, SIM.ARENA[0]);
-  const P = (col, o = {}) => new T.MeshPhongMaterial({ color: col, flatShading: true, shininess: 0, ...o }),
+  // The same pet can enter and leave view many times during a match.
+  const paints = new Map(),
+    paint = (color, o) => new T.MeshPhongMaterial({ color, flatShading: true, shininess: 0, ...o }),
+    P = (col, o = {}) => {
+      if (o.transparent) return paint(col, o);
+      const key = col + JSON.stringify(o);
+      if (!paints.has(key)) paints.set(key, paint(col, o));
+      return paints.get(key);
+    },
     B = (col, o = {}) => new T.MeshBasicMaterial({ color: col, ...o });
   const G = {
     unit: new T.CircleGeometry(1, 30).rotateX(-Math.PI / 2),
@@ -187,7 +195,7 @@ export function initScene() {
     return m;
   });
   const storm = new T.Mesh(
-    new T.RingGeometry(1, 170, 80, 1).rotateX(-Math.PI / 2),
+    new T.RingGeometry(1, Math.max(...SIM.ARENA.map(a => a.r0)) + 12, 144, 1).rotateX(-Math.PI / 2),
     B(0x4a1838, { transparent: true, opacity: 0.6, depthWrite: false }),
   );
   storm.position.y = 0.17;

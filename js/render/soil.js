@@ -1,7 +1,8 @@
 // The painted ground as flat shapes instead of a picture, so its edges are sharp from any distance.
+import { ISLES_START } from '../sim/arena.js';
 import { ARENA, biome, DUEL_MAP } from '../sim/index.js';
 
-const U = 1024 / 106, // the sizes below are in steps of about 10 cm
+const U = 512 / 53, // the sizes below are in steps of about 10 cm
   THIRD = 2.0944,
   SQUARE = 36, // meters
   COLORS = {
@@ -29,16 +30,17 @@ const circle = r => oval(0, 0, r, r, 0, 90);
 const box = (x0, x1, y) => [[x0, -y], [x1, -y], [x1, y], [x0, y]]; // prettier-ignore
 
 /** The biomes of a map as [biome, corners in meters], each over the ones before. The same borders as biome() of the rules. */
-export function lands(map) {
-  if (map === 1) return [['E', box(-110, 110, 110)], ['M', box(-49, 49, 49)]]; // prettier-ignore
+export function lands(map, a = ARENA[map]) {
+  const extent = Math.max(a.hx, a.hz) + 5;
+  if (map === 1) return [['E', box(-extent, extent, extent)], ['M', box(-49, 49, 49)]]; // prettier-ignore
   if (map === 2)
     return [
-      ...[0, 1, 2, 3, 4, 5].map(i => ['FE'[i % 2], box(-110 + i * 36.7, -110 + (i + 1) * 36.7, 110)]),
+      ...[0, 1, 2, 3, 4, 5].map(i => ['FE'[i % 2], box(ISLES_START + i * 36.7, ISLES_START + (i + 1) * 36.7, extent)]),
       ['M', circle(14)],
     ];
-  if (map === 3 || map === DUEL_MAP) return [['M', box(-110, 110, 110)]];
-  if (map === 4) return [['W', box(-110, 110, 110)], ['M', circle(11)]]; // prettier-ignore
-  const far = a => [Math.cos(a) * 300, Math.sin(a) * 300];
+  if (map === 3 || map === DUEL_MAP) return [['M', box(-extent, extent, extent)]];
+  if (map === 4) return [['W', box(-extent, extent, extent)], ['M', circle(11)]]; // prettier-ignore
+  const far = angle => [Math.cos(angle) * extent * 3, Math.sin(angle) * extent * 3];
   return [
     ...[...'FWE'].map((b, i) => {
       const a = -Math.PI + i * THIRD;
@@ -84,6 +86,8 @@ export function soil(map, a = ARENA[map]) {
     hx = a.hx + 4,
     hz = a.hz + 4,
     safe = hx * Math.cos(Math.PI / 90), // everything closer than this is inside the round edge
+    span = Math.max(106, hx + 4, hz + 4),
+    side = Math.ceil(2 * span / SQUARE) + 2,
     pieces = new Map();
   let q = 7 + map,
     layer = 0;
@@ -94,7 +98,7 @@ export function soil(map, a = ARENA[map]) {
     if (a.r ? d - far > hx : Math.abs(x) - far > hx || Math.abs(y) - far > hz) return;
     if (a.r ? d + far > safe : Math.abs(x) + far > hx || Math.abs(y) + far > hz) shape = clip(shape, edge);
     if (!shape.length) return;
-    const key = layer && layer * 1e4 + Math.floor((x + 110) / SQUARE) * 100 + Math.floor((y + 110) / SQUARE),
+    const key = layer && layer * side ** 2 + Math.floor((x + span + 4) / SQUARE) * side + Math.floor((y + span + 4) / SQUARE),
       rgb = parseInt(hex.slice(1), 16);
     let p = pieces.get(key);
     if (!p) pieces.set(key, (p = { key, position: [], color: [], index: [] }));
@@ -110,18 +114,18 @@ export function soil(map, a = ARENA[map]) {
     add(hex, oval(x / U, y / U, w / U, h / U, turn, far > 22 ? 28 : far > 4 ? 20 : 8), x / U, y / U, far / U);
   };
 
-  for (const [b, shape] of lands(map)) add(COLORS[b][0], shape, 0, 0, 200);
+  for (const [b, shape] of lands(map, a)) add(COLORS[b][0], shape, 0, 0, Infinity);
   layer = 1;
-  for (let i = 0; i < 3400; i++) {
-    const x = (r() - 0.5) * 2048,
-      y = (r() - 0.5) * 2048,
+  for (let i = 0; i < 3400 * span / 106; i++) {
+    const x = (r() - 0.5) * (2 * span * U),
+      y = (r() - 0.5) * (2 * span * U),
       b = biome((x + (r() - 0.5) * 60) / U, (y + (r() - 0.5) * 60) / U, map);
     el(COLORS[b][i % 3], x, y, 12 + r() * 34, 7 + r() * 16, r() * 3);
   }
   layer = 2;
-  for (let i = 0; i < 150; i++) {
+  for (let i = 0; i < 150 * span / 106; i++) {
     const turn = r() * 6.283,
-      d = 300 + r() * 650;
+      d = 300 + r() * (950 * span / 106 - 300);
     let x = Math.cos(turn) * d,
       y = Math.sin(turn) * d;
     const b = biome(x / U, y / U, map);

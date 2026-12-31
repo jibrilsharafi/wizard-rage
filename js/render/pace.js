@@ -29,9 +29,11 @@ export function createPace() {
     good = 0, // milliseconds that ran well since the last change
     wait = FIRST,
     trial = null, // the change being judged: where it came from and how slow that was
+    late = 0,
     stuck = 0; // fewer pixels do not help while frames take this long
   const last = () => Math.max(0, Math.ceil(Math.log(top) / -Math.log(STEP) - 1e-9)),
     clear = () => {
+      late = 0;
       times = [];
       sum = 0;
     };
@@ -94,10 +96,19 @@ export function createPace() {
       skip = 8;
     },
     /** One more frame, in milliseconds. True when the ratio changed. */
-    frame(ms) {
+    frame(ms, crowd = false) {
       if (skip > 0) {
         skip--;
         return false;
+      }
+      // On the large map drop resolution promptly, before the next crowd is reduced.
+      late = crowd && ms > 34 ? late + 1 : 0;
+      if (late >= 8 && level < last()) {
+        clear();
+        trial = null;
+        wait = AGAIN;
+        go(last());
+        return true;
       }
       times.push(ms);
       sum += ms;

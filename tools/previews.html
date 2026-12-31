@@ -33,6 +33,8 @@ const SHOT = [
   { z: 4, far: 105 }, // Lava Isles
   { z: 1, far: 62 }, // Courtyard
   { z: 0, far: 96 }, // Frozen Lake
+  null, // duel
+  { z: 5, far: 220 }, // Rush Hour
 ];
 initScene();
 const { ren, sc, cam, T } = R3;
@@ -54,7 +56,7 @@ SIM.BY_SIZE.forEach(map => {
   const arena = SIM.ARENA[map];
   const { x = 0, z, far } = SHOT[map];
   setWorld(SIM.create({ seed: 35, map }));
-  buildWorld();
+  buildWorld(true);
   for (const m of R3.mages) m.g.visible = false;
   sc.fog = new T.Fog(0x174a50, far * 1.1, far * 2.4);
   cam.position.set(x, far * 0.62, z + far * 0.78);

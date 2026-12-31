@@ -93,6 +93,11 @@ function spirit(add, { G, P, T, glow }, tone) {
 
 /** The golem's shield, a curved pane in front of the mage while it is ready. */
 function guard(world) {
+  if (R3.shield) {
+    const copy = R3.shield.clone();
+    world.add(copy);
+    return copy;
+  }
   const { T } = R3,
     half = Math.acos(PET.golem.front),
     shield = new T.Group(),
@@ -103,6 +108,7 @@ function guard(world) {
   edge.position.y = 0.12;
   edge.rotation.x = -Math.PI / 2;
   shield.add(pane, edge);
+  R3.shield = shield.clone();
   world.add(shield);
   return shield;
 }

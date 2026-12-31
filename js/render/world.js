@@ -5,8 +5,36 @@ import { dress, myLook, otherLook, style } from './gear.js';
 import { makePet } from './pet.js';
 import { R3 } from './scene.js';
 
-export function buildWorld() {
+// Only attach the districts the camera can reach. Preview photographs use the whole map.
+export function showDistricts() {
+  if (!R3.districts.size) return;
+  for (const { group, x, z } of R3.districts.values()) {
+    const near = Math.abs(x - R3.cx) < R3.wide + 28 && Math.abs(z - R3.cz) < R3.deep + 28;
+    if (near && !group.parent) R3.world.add(group);
+    if (!near && group.parent) R3.world.remove(group);
+  }
+}
+
+export function buildWorld(photo = false) {
   const { T, G, M, P, COL, world } = R3;
+  for (const d of R3.districts?.values() || [])
+    d.group.traverse(o => {
+      if (o.isInstancedMesh) o.dispose();
+    });
+  const districts = new Map();
+  R3.districts = districts;
+  const district = (x, z) => {
+    if (!w.gates || photo) return world;
+    const i = Math.floor(x / 32),
+      j = Math.floor(z / 32),
+      key = i * 65536 + j;
+    if (!districts.has(key)) {
+      const group = new T.Group();
+      world.add(group);
+      districts.set(key, { group, x: i * 32 + 16, z: j * 32 + 16 });
+    }
+    return districts.get(key).group;
+  };
   for (const k of [...world.children]) {
     world.remove(k);
     if (k.isInstancedMesh) k.dispose();
@@ -22,7 +50,7 @@ export function buildWorld() {
   const add = (p, g, m, x, y, z) => {
     const o = new T.Mesh(g, m);
     o.position.set(x, y, z);
-    p.add(o);
+    (p === world ? district(x, z) : p).add(o);
     return o;
   };
   const rock = { M: P(0x8b9391), F: P(0x4a4048), W: P(0x9fd3e6), E: P(0xb5703f) },
@@ -40,7 +68,15 @@ export function buildWorld() {
     };
   // Hundreds of lava discs and wall blocks, drawn in a handful of batches
   const many = (g, m, list, set) => {
-    if (!list.length) return;
+    const batches = new Map();
+    for (const item of list) {
+      const { x, z } = item[0] || item, parent = district(x, z);
+      if (!batches.has(parent)) batches.set(parent, []);
+      batches.get(parent).push(item);
+    }
+    for (const [parent, items] of batches) batch(parent, g, m, items, set);
+  };
+  const batch = (parent, g, m, list, set) => {
     const o = new T.InstancedMesh(g, m, list.length),
       q = R3.obj;
     o.frustumCulled = false;
@@ -52,7 +88,7 @@ export function buildWorld() {
       q.updateMatrix();
       o.setMatrixAt(i, q.matrix);
     });
-    world.add(o);
+    parent.add(o);
   };
   const lv = w.areas.filter(a => a.t === 'lava'),
     fl = (q, x, y, z, r) => {
@@ -81,6 +117,7 @@ export function buildWorld() {
       [0x8d8a72, 0x5f9a5c],
       [0x8fa7b3, 0xe6f3f7],
       [0x8d8a72, 0x5f9a5c],
+      [0x51436c, 0xd7b5f9],
     ][w.map],
     hh = i => 2 + ((i * 7) % 5) * 0.16;
   many(G.box, M.sh, w.walls, (q, o) => {
@@ -129,6 +166,19 @@ export function buildWorld() {
         b.rotation.y = i;
       }
   }
+  if (w.gates) {
+    const violet = new T.MeshBasicMaterial({ color: 0xb478ff });
+    for (const { x, z, exit } of w.gates) {
+      flat(M.crust, x, 0.06, z, 1.65);
+      add(world, G.rim, violet, x, 0.09, z).scale.setScalar(1.55);
+      for (let i = 0; i < 3; i++) {
+        const arc = add(world, G.swirl, i === 1 ? M.foam : violet, x, 0.1, z);
+        arc.scale.setScalar(1.3 - i * 0.42);
+        arc.rotation.y = i * 2;
+      }
+      add(world, G.rim, violet, exit.x, 0.05, exit.z).scale.setScalar(0.85);
+    }
+  }
   for (const p of w.pads) {
     flat(M.sh, p.x + 0.15, 0.03, p.z + 0.15, 1.8);
     const d = add(world, G.pad, P(0x35505a), p.x, 0.15, p.z);
@@ -157,7 +207,7 @@ export function buildWorld() {
   w.rocks.forEach((o, i) => {
     const g = new T.Group();
     g.position.set(o.x, 0, o.z);
-    world.add(g);
+    district(o.x, o.z).add(g);
     R3.rk.set(o.id, g);
     const s = add(g, G.disc, M.sh, 0.3, 0.045, 0.2);
     s.scale.setScalar(o.r * 1.7);
@@ -196,8 +246,9 @@ export function buildWorld() {
     if (o.isMesh || o.isGroup) o.matrixAutoUpdate = false;
   });
   for (const s of R3.sh) s.c.matrixAutoUpdate = true;
-  for (const m of w.mages) {
-    const mine = m.id === meId && mode !== 'demo',
+  R3.makeMage = m => {
+    const parent = new T.Group(),
+      mine = m.id === meId && mode !== 'demo',
       color = m.dummy ? 0xb98d5a : COL[1 + (m.id % 9)],
       look = m.dummy ? { hat: 0, beard: 2, beardColor: 0 } : mine ? w.look ?? myLook() : otherLook(m),
       g = new T.Group(),
@@ -211,12 +262,14 @@ export function buildWorld() {
     fz.scale.set(1.9, 2.9, 1.9);
     fz.rotation.y = 0.6;
     const mini = [0, 1, 2, 3].map(() => add(g, G.mini, M.o.F, 0, 1, 0));
-    world.add(g);
-    const o = { g, b, orb, mini, fz, sh, ph: m.id * 2, rank: 0, staff: st, ...worn };
-    o.pet = makePet(m.pet, world, m);
+    world.add(parent);
+    parent.add(g);
+    const o = { parent, g, b, orb, mini, fz, sh, ph: m.id * 2, rank: 0, staff: st, ...worn };
+    o.pet = makePet(m.pet, parent, m);
     if (!m.dummy) dress(o, m.lvl);
-    R3.mages.push(o);
-  }
+    return o;
+  };
+  if (!w.gates) R3.mages = w.mages.map(R3.makeMage);
   const p = me();
   R3.cx = p ? p.x : 0;
   R3.cz = p ? p.z : 0;
