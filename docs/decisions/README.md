@@ -120,6 +120,7 @@ The reasons are in the entry named after each one.
 - [Balance numbers in one file, and a Balance lab](idea.md#balance-numbers-in-one-file-and-a-balance-lab)
 - [Free and open source](idea.md#free-and-open-source)
 - [No numbers that may change in the readme](idea.md#no-numbers-that-may-change-in-the-readme)
+- [The readme is a visit to the therapist](idea.md#the-readme-is-a-visit-to-the-therapist)
 - [Statistics and feedback](idea.md#statistics-and-feedback)
 - [How many people are playing now](idea.md#how-many-people-are-playing-now)
 - [Accounts, and codes that carry progress to another device](idea.md#accounts-and-codes-that-carry-progress-to-another-device)

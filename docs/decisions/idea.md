@@ -45,6 +45,13 @@
 - When: 26 Dec 2026 (702e7da, 0a1cf22)
 - Note: The rule is only for the readme: the home still says "100 mages, one storm".
 
+### The readme is a visit to the therapist
+- Decided: The readme tells the game with the joke of the films: complaints to open, one element each, then the patients, therapy in a group and the places. The pictures move and are in `docs/readme`, cut from the films or filmed with the game.
+- Why: The old pictures were still or old, and a list of features is boring to read. A short film shows a fight better than words.
+- Instead of: One heading for each feature, each with its paragraph.
+- When: 31 Dec 2026, version 1.7.1
+- Note: The part of the trailer that says how many mages there are is cut, see "No numbers that may change in the readme".
+
 ## Postponed
 
 ### Statistics and feedback
