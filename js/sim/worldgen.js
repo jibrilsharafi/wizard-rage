@@ -351,7 +351,10 @@ export function create({
       sz = z;
     for (
       let q = 0;
-      q < 30 && (hitWall(w, x, z, 1) || w.areas.some(o => o.t === 'lava' && H(o.x - x, o.z - z) < o.r + 1.2));
+      q < 30 &&
+      (hitWall(w, x, z, 1) ||
+        w.areas.some(o => o.t === 'lava' && H(o.x - x, o.z - z) < o.r + 1.2) ||
+        (custom && w.rocks.some(o => H(o.x - x, o.z - z) < o.r + 1)));
       q++
     ) {
       x = sx + (rnd(w) - 0.5) * (4 + q * 0.4);
@@ -422,7 +425,7 @@ export function create({
         k: Math.min(1, [0.2, 0.48, 0.7, 1][skill] + (skill < 3 ? (rnd(w) - 0.5) * 0.14 : 0)),
       },
     });
-    w.rocks = w.rocks.filter(o => H(o.x - x, o.z - z) > o.r + 3);
+    if (!custom) w.rocks = w.rocks.filter(o => H(o.x - x, o.z - z) > o.r + 3); // what a player painted stays
   }
   if (!practice && n > 8)
     for (let q = 0; q < Math.max(1, hs.length); q++) {
