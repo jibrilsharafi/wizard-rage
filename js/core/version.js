@@ -5,6 +5,18 @@ import { t } from './lang.js';
 
 export const CHANGES = [
   {
+    version: '1.7.3',
+    title: t('Dead, but keeping score.'),
+    notes: [
+      ['eye', t('Who’s still standing?'), t('While you watch, the score and clock stay at the top.')],
+    ],
+    fixes: [
+      ['rise', t('You can choose upgrades while you wait to come back.')],
+      ['pencil', t('You can paint or erase the center of your arena.')],
+      ['atlas', t('The editor shows the round ground and every tile fits.')],
+    ],
+  },
+  {
     version: '1.7.2',
     title: t('The more, the deadlier.'),
     notes: [
