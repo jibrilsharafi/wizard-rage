@@ -1250,4 +1250,8 @@ export default {
   "Shrines behind lava or in a maze let you cast 3 or 4 spells in a row.": "Les autels derrière la lave ou dans un labyrinthe te font lancer 3 ou 4 sorts à la suite.",
   "No fire marshal": "Jauge dépassée",
   "Your arena holds up to 500 mages, if your device can take it.": "Ton arène accueille jusqu’à 500 mages, si ton appareil tient le coup.",
+  "Testing your device": "Test de ton appareil",
+  "A short fight behind the curtain shows how many mages it can hold.": "Un petit combat en coulisses montre combien de mages il supporte.",
+  "Your device can hold all {n} mages.": "Ton appareil supporte les {n} mages.",
+  "All set": "Tout est prêt",
 };

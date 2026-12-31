@@ -1294,4 +1294,8 @@ export default {
   "Shrines behind lava or in a maze let you cast 3 or 4 spells in a row.": "Gli altari dietro la lava o in un labirinto ti fanno lanciare 3 o 4 magie in fila.",
   "No fire marshal": "Capienza superata",
   "Your arena holds up to 500 mages, if your device can take it.": "La tua arena tiene fino a 500 maghi, se il tuo dispositivo regge.",
+  "Testing your device": "Provo il tuo dispositivo",
+  "A short fight behind the curtain shows how many mages it can hold.": "Un breve scontro dietro le quinte mostra quanti maghi regge.",
+  "Your device can hold all {n} mages.": "Il tuo dispositivo regge tutti i {n} maghi.",
+  "All set": "Tutto pronto",
 };

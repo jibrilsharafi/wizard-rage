@@ -4,7 +4,6 @@ import { lawText, levelName } from '../core/content.js';
 import { show } from '../core/dom.js';
 import { t } from '../core/lang.js';
 import { customSkill, MASTER, ownChosen, selectedMap, selectedRage, selectedSkill } from '../core/progress.js';
-import { arenaCount, cachedCount } from '../core/capacity.js';
 import { save, store } from '../core/save.js';
 import { floats, fresh, me, mode, seed, setMeId, setMode, setSeed, setWait, setWorld, w } from '../core/state.js';
 import { leaveNet } from '../net/lobby.js';
@@ -54,7 +53,6 @@ async function startMatch(element) {
   const custom = ownChosen() ? myArena() : null,
     rage = custom ? 0 : selectedRage(),
     laws = SIM.rageLaws(rage),
-    known = custom ? arenaCount(custom) : cachedCount(),
     mages = custom || selectedMap() === SIM.RUSH ? await measure(laws, custom) : undefined;
   begin(
     {
@@ -69,7 +67,6 @@ async function startMatch(element) {
     },
     rage ? { rage } : {},
   );
-  if (mages && !known && mages < (custom ? custom.mages : Infinity)) return toast(t('Your device can hold about {n} mages.', { n: mages }), 3);
   if (!rage) return toast(walkTip());
   const rule = SIM.rageRule(rage); // the newest one, the others are in the menu of the match
   toast(`${levelName(MASTER, rage)}: ${lawText(rule, w.laws[rule])}`, 3);

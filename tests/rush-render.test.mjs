@@ -18,7 +18,7 @@ test('Rush Hour builds only nearby mage models and attaches only local scenery',
   } };
   const ctx = { createRadialGradient: () => ({ addColorStop() {} }), fillRect() {} };
   ctx.clearRect = () => {};
-  const element = { classList: { toggle() {} }, style: {}, getContext: () => ctx };
+  const element = { classList: { toggle() {} }, style: {}, firstElementChild: { style: {} }, getContext: () => ctx };
   globalThis.document = { body: {}, addEventListener() {}, getElementById: () => element, createElement: () => element };
   globalThis.matchMedia = () => ({ matches: false });
   globalThis.window = globalThis.self = globalThis.top = globalThis;
@@ -55,6 +55,8 @@ test('Rush Hour builds only nearby mage models and attaches only local scenery',
   assert.ok(renders > 40);
   assert.equal(w, previous);
   assert.equal(document.body.inert, false);
+  assert.equal(element.hidden, true, 'the test screen goes away');
+  assert.match(element.textContent, new RegExp(`\\b${count} mages`));
   const frames = renders;
   assert.equal(await measure(null), count);
   assert.equal(renders, frames);

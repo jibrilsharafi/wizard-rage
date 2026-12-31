@@ -15,9 +15,9 @@
 - When: 31 Dec 2026, version 1.7.4
 
 ### A crowd that fits the device
-- Decided: Before the first Rush Hour match, play 900 ms of a hidden 250-mage Master fight, two ticks per picture. Spells start early so they are part of the test. Use the 80th percentile of the cost with a 23 ms budget, rounding down to groups of 25, from 50 to 500. Show the count and keep it for this version. Eight frames in a row over 34 ms drop pixels first. A five-second window below 30 frames per second cancels the result and caps the next measurement at three quarters of this crowd, down to 50.
+- Decided: Before the first Rush Hour match, play 900 ms of a hidden 250-mage Master fight, two ticks per picture. Spells start early so they are part of the test. Use the 80th percentile of the cost with a 23 ms budget, rounding down to groups of 25, from 50 to 500. A screen says that the device is being tested, with a bar, then shows the count for 1.6 s. Keep it for this version. Eight frames in a row over 34 ms drop pixels first. A five-second window below 30 frames per second cancels the result and caps the next measurement at three quarters of this crowd, down to 50.
 - Why: A warm device needs headroom. The menu uses 50 mages. During play the camera loads nearby mages and pets and attaches nearby blocks of scenery. A 12 m grid finds nearby objects in their original order.
-- Instead of: A fixed crowd for every device or removing opponents during play.
+- Instead of: A fixed crowd for every device or removing opponents during play. A test without a word, which looked like the game was stuck.
 - Note: In Chrome on the same PC, with an Intel Arc GPU, 500 mages ran at 16.7 ms a frame, 95th percentile 19.4 ms, on all three screen sizes. No phone was measured.
 - Note: Simulation only on this PC, Node 24, seed 843, 500 Master bots, first 1,200 ticks at 60 Hz. With the 1.7.2 simulation and the scaled Wildlands fixture in `node tests/crowd.mjs wild` the mean was 13.05 ms and p95 was 24.21 ms. Rush Hour with `node tests/crowd.mjs` measured 3.84 ms and 6.93 ms. These are different layouts. The scaled fixture stretches Wildlands beyond its original navigation bounds. `node tests/seeded.mjs` compares intermediate and final state in 13 ordinary matches against 1.7.3.
 - When: 31 Dec 2026, version 1.7.4
