@@ -38,7 +38,7 @@ export default {
   'Hat': 'Hut',
   'Beard': 'Bart',
   'Trophies': 'Trophäen',
-  'Your arena': 'Deine Arena',
+  'Size': 'Größe',
   'Mages': 'Magier',
   'Clear': 'Leeren',
   'Surprise me': 'Überrasch mich',
@@ -454,7 +454,6 @@ export default {
   // Maps
   'Win on {map}': 'Erst {map} schaffen',
   'Won on {skill}': 'Sieg auf {skill}',
-  'Your own arena': 'Deine eigene Arena',
   'Draw it, then play it': 'Erst malen, dann spielen',
   'Win on Master on any map': 'Schaffe eine Map auf Meister',
   'Edit': 'Ändern',
@@ -594,7 +593,6 @@ export default {
   'Join the game of {name}': 'Dem Spiel von {name} beitreten',
   'Leave game': 'Spiel verlassen',
   'Custom arena': 'Eigene Arena',
-  'My arena': 'Meine Arena',
   'Public game, anyone can join': 'Offenes Spiel, alle dürfen rein',
   'you': 'du',
   'host': 'Host',
@@ -1253,11 +1251,13 @@ export default {
   'Your matches have left the trophies. They have a page of their own, next to the cup.': 'Deine Matches sind bei den Trophäen ausgezogen. Sie haben eine eigene Seite, neben dem Pokal.',
   'Two new trophies': 'Zwei neue Trophäen',
   'One for coming from behind, one for twenty kills in two teams. Both open new last words.': 'Eine für einen Sieg aus dem Rückstand, eine für zwanzig Kills mit zwei Teams. Beide bringen neue letzte Worte.',
-  // What's new in 1.8.0
+  // What's new in 1.7.2
   'The more, the deadlier.': 'Je mehr, desto kürzer.',
   'You pick the crowd': 'Du bestimmst das Gedränge',
   'Your arena now holds from 2 to 120 mages. Yes, all in the same yard.': 'In deine Arena passen jetzt 2 bis 120 Magier. Ja, alle in denselben Hof.',
   'Just for laughs': 'Nur zum Spaß',
   'Matches on your arena no longer count for wins and trophies, except the one for the arena.': 'Matches in deiner Arena zählen nicht mehr für Siege und Trophäen, außer für die der Arena.',
   'The rocks you paint in your arena are now all there.': 'Die Felsen, die du in deine Arena malst, sind jetzt alle da.',
+  'From closet to kingdom': 'Vom Kämmerchen zum Königreich',
+  'Your arena can be tiny, or as wide as Wildlands. Painting all of it is your problem.': 'Deine Arena kann winzig sein oder so breit wie die Wildnis. Alles zu bemalen ist dein Problem.',
 };

@@ -39,7 +39,7 @@ export default {
   'Hat': 'Chapeau',
   'Beard': 'Barbe',
   'Trophies': 'Trophées',
-  'Your arena': 'Ton arène',
+  'Size': 'Taille',
   'Mages': 'Mages',
   'Clear': 'Tout effacer',
   'Surprise me': 'Surprends-moi',
@@ -437,7 +437,6 @@ export default {
   // Maps
   'Win on {map}': 'Gagne sur {map}',
   'Won on {skill}': 'Gagné en {skill}',
-  'Your own arena': 'Ta propre arène',
   'Draw it, then play it': 'Dessine-la, puis joue dessus',
   'Win on Master on any map': 'Gagne en Maître sur une carte',
   'Edit': 'Modifier',
@@ -569,7 +568,6 @@ export default {
   'Join the game of {name}': 'Rejoindre la partie de {name}',
   'Leave game': 'Quitter la partie',
   'Custom arena': 'Arène maison',
-  'My arena': 'Mon arène',
   'Public game, anyone can join': 'Partie publique, ouverte à tous',
   'you': 'toi',
   'host': 'hôte',
@@ -1196,11 +1194,13 @@ export default {
   'Your matches have left the trophies. They have a page of their own, next to the cup.': 'Tes matchs ont quitté les trophées. Ils ont leur propre page, à côté de la coupe.',
   'Two new trophies': 'Deux nouveaux trophées',
   'One for coming from behind, one for twenty kills in two teams. Both open new last words.': 'Un pour une remontée, un pour vingt kills à deux équipes. Ils débloquent de nouveaux derniers mots.',
-  // What's new in 1.8.0
+  // What's new in 1.7.2
   'The more, the deadlier.': "Plus on est de fous, moins on vit.",
   'You pick the crowd': 'La foule, c’est toi',
   'Your arena now holds from 2 to 120 mages. Yes, all in the same yard.': 'Ton arène accueille maintenant de 2 à 120 mages. Oui, tous dans la même cour.',
   'Just for laughs': 'Juste pour rire',
   'Matches on your arena no longer count for wins and trophies, except the one for the arena.': "Les matchs dans ton arène ne comptent plus pour les victoires ni les trophées, sauf celui de l'arène.",
   'The rocks you paint in your arena are now all there.': 'Les rochers que tu dessines dans ton arène y sont maintenant tous.',
+  'From closet to kingdom': 'Du placard au royaume',
+  'Your arena can be tiny, or as wide as Wildlands. Painting all of it is your problem.': 'Ton arène peut être minuscule, ou aussi large que les Terres sauvages. La peindre en entier, c’est ton problème.',
 };
