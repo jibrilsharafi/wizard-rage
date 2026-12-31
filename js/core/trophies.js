@@ -46,6 +46,7 @@ const RULES = [
   ['master', 'gold', 1, mapsBeaten(MASTER)],
   ['masters', 'gold', BY_SIZE.length, mapsBeaten(MASTER)],
   ['rush', 'gold', 1, once('rush')],
+  ['heist', 'silver', 1, once('heist')],
   ['express', 'bronze', 1, once('express')],
   ['arena', 'gold', 1, once('arena')],
   ['pets', 'silver', 4, variety('pets')],

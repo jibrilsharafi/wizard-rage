@@ -27,6 +27,7 @@ export const TROPHY_TEXT = {
   master: [t("Master's degree, no job"), t('Win a solo match on Master.')],
   masters: [t('Merlin has blocked you'), t('Win a solo match on Master on every map.')],
   rush: [t('Employee of the month'), t('Win a match in Rush Hour.')],
+  heist: [t('Breaking and entering'), t('Capture the shrine inside a maze in Rush Hour.')],
   express: [t('Fare dodger'), t('Use a teleport in Rush Hour.')],
   arena: [t('Conflict of interest'), t('Win a match with 8 mages or more on an arena you drew.')],
   pets: [t('Emotional support zoo'), t('Win a match with each of the four pets.')],

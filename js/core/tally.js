@@ -25,6 +25,7 @@ let run = null;
 export function watchMatch(w, p, dt) {
   if (w.map === RUSH) {
     if (w.ev.some(e => e.id === p.id && e.t === 'teleport')) mark('express');
+    if (w.ev.some(e => e.id === p.id && e.row === 4)) mark('heist');
     return;
   }
   if (w.custom) return; // an arena you drew is for fun, see settle()
