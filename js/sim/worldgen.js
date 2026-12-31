@@ -396,6 +396,9 @@ export function create({
       ucd: 0,
       rec: 0,
       dealt: 0,
+      hurt: 0, // health lost, without what the shield took
+      cured: 0, // health won back
+      raised: 0, // friends brought back
       heat: 0,
       heatT: 0,
       sh: 0,

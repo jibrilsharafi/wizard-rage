@@ -11,7 +11,7 @@ import { areasNear, keep, rocksNear } from './near.js';
 import { petStep } from './pets.js';
 import { gem, heart, partners } from './pickups.js';
 import { raise, standUp } from './raise.js';
-import { cnt, flow, need, offer, ptype, pw, shCap } from './rules.js';
+import { cnt, flow, heal, need, offer, ptype, pw, shCap } from './rules.js';
 import { cast, shots, zones } from './spells.js';
 import { allies, foes, winningTeam } from './teams.js';
 import { ultimate } from './ultimates.js';
@@ -224,7 +224,7 @@ export function step(w, inputs, dt) {
     }
     if (!m.alive || m.dummy) continue;
     if (m.pet) petStep(w, m, dt);
-    if (wet) m.hp = Math.min(m.max, m.hp + flow(m) * wet * dt);
+    if (wet) heal(m, flow(m) * wet * dt);
     if (m.heat > 0 && m.heatT <= 0) {
       m.heat--;
       m.heatT = TIMES.cool;
@@ -253,12 +253,12 @@ export function step(w, inputs, dt) {
         const h = w.hearts[j];
         if (H(h.x - m.x, h.z - m.z) < 1.2) {
           w.hearts.splice(j, 1);
-          m.hp = Math.min(m.max, m.hp + TUNE.heal);
+          heal(m, TUNE.heal);
           w.ev.push({ t: 'heart', id: m.id, x: m.x, z: m.z, d: TUNE.heal });
           for (const o of partners(w, m)) {
             const d = Math.min(o.max - o.hp, TUNE.heal * TUNE.share.part);
             if (d <= 0) continue;
-            o.hp += d;
+            heal(o, d);
             w.ev.push({ t: 'share', id: o.id, x: o.x, z: o.z, d: Math.ceil(d) });
           }
           break;
@@ -268,7 +268,7 @@ export function step(w, inputs, dt) {
       m.xp -= need(m.lvl);
       m.lvl++;
       m.max += 5;
-      m.hp = Math.min(m.max, m.hp + 15);
+      heal(m, 15);
       w.ev.push({ t: 'lvl', id: m.id, x: m.x, z: m.z });
     }
     const can = m.stun <= 0 && m.air <= 0 && m.rec <= 0;
@@ -300,7 +300,7 @@ export function step(w, inputs, dt) {
         s.cool = 35;
         for (const m of a) {
           m.xp += 20;
-          m.hp = Math.min(m.max, m.hp + 60);
+          heal(m, 60);
           w.ev.push({ t: 'shrine', id: m.id, x: s.x, z: s.z });
         }
       }

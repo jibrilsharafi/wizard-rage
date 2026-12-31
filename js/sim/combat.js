@@ -6,7 +6,7 @@ import { keep } from './near.js';
 import { TUNE } from './tuning.js';
 import { gem, heart, partners } from './pickups.js';
 import { outOfLava, waitOrLose } from './raise.js';
-import { both, cnt, killXp, pure, pw, shCap, spellDamage, trio } from './rules.js';
+import { both, cnt, heal, killXp, pure, pw, shCap, spellDamage, trio } from './rules.js';
 import { allies } from './teams.js';
 
 export const safe = m => m.air > 0;
@@ -61,6 +61,7 @@ export function hurt(w, m, d, by, dot) {
       });
     }
   }
+  m.hurt += Math.min(d, m.hp);
   m.hp -= d;
   m.last = 0;
   w.ev.push({ t: 'dmg', x: m.x, z: m.z, d: all, id: m.id, by });
@@ -111,10 +112,10 @@ export function fall(w, m, by) {
         w.ev.push({ t: 'xp', id: o.id, x: o.x, z: o.z, d });
       }
     }
-    k.hp = Math.min(k.max, k.hp + 25);
+    heal(k, 25);
     if (cnt(k, 'F') > 1) {
       k.cd = Math.min(k.cd, 0.15);
-      k.hp = Math.min(k.max, k.hp + 70);
+      heal(k, 70);
     }
     if (cnt(k, 'F') > 2)
       w.zones.push({
@@ -221,7 +222,7 @@ export function status(w, m, el, own, wild) {
 /** A reaction pays back a mage with all three elements, and two friends who made it together. */
 function reward(m, pair) {
   if (!m || !m.alive || !(pair || trio(m))) return;
-  m.hp = Math.min(m.max, m.hp + TUNE.react.heal);
+  heal(m, TUNE.react.heal);
   m.cd *= 1 - TUNE.react.reload;
 }
 

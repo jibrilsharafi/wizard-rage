@@ -86,6 +86,7 @@ export function raise(w, dt) {
     else if (near.every(o => allies(o, m))) m.rise += dt / raiseTime(w, m);
     if (m.rise < 1) continue;
     standUp(m, { down: false, rise: 0, back: 0, hp: Math.round(m.max * TUNE.raise.health), sh: 0 });
+    friend.raised++;
     w.ev.push({ t: 'raise', id: m.id, by: friend.id, x: m.x, z: m.z });
   }
 }

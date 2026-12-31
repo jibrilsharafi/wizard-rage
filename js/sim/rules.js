@@ -18,6 +18,13 @@ export const trio = m => !!(cnt(m, 'F') && cnt(m, 'W') && cnt(m, 'E'));
 /** Health per second in its own water. */
 export const flow = m => (cnt(m, 'W') ? (TUNE.style.flow + TUNE.style.more * (cnt(m, 'W') - 1)) * pw(m) : 0);
 
+/** Gives health back, never more than the mage can have, and keeps count of it. */
+export function heal(m, n) {
+  const hp = Math.min(m.max, m.hp + n);
+  m.cured += hp - m.hp;
+  m.hp = hp;
+}
+
 // Each level costs more, so crystals (1 XP) fade while kills keep paying.
 export const need = l => Math.round(4 + 1.2 * l + 0.27 * l * l);
 

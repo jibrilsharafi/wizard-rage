@@ -2,6 +2,7 @@
 import { clear } from './arena.js';
 import { blocked, hurt } from './combat.js';
 import { H } from './math.js';
+import { heal } from './rules.js';
 import { foes } from './teams.js';
 
 export const PET_KINDS = ['owl', 'elf', 'wisp', 'golem'];
@@ -42,7 +43,7 @@ export function petStep(w, m, dt) {
   }
   if (m.pet === 'wisp' && m.last > PET.wisp.calm && m.hp < m.max) {
     m.wait = PET.wisp.every;
-    m.hp = Math.min(m.max, m.hp + PET.wisp.heal);
+    heal(m, PET.wisp.heal);
     w.ev.push({ t: 'mend', id: m.id, x: m.x, z: m.z, d: PET.wisp.heal });
   }
 }
