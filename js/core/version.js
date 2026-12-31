@@ -9,8 +9,10 @@ export const CHANGES = [
     title: t('Death is now a short break.'),
     notes: [
       ['glass', t('Two teams, anybody\'s match'), t('Who falls is back in five seconds. After a minute and a half the last stand decides it all.')],
+      ['swords', t('Tug of war'), t('With two teams a bar shows who is stronger right now, by level and health.')],
       ['friends', t('You again?'), t('History remembers everybody you meet online, also under a new name, and your score against them.')],
       ['past', t('The past moved out'), t('Your matches have left the trophies. They have a page of their own, next to the cup.')],
+      ['rise', t('Who did what?'), t('After a match the ranking shows every mage, from kills to friends brought back.')],
       ['cup', t('Two new trophies'), t('One for coming from behind, one for twenty kills in two teams. Both open new last words.')],
     ],
   },
