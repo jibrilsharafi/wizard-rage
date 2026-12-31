@@ -11,10 +11,10 @@ const grid = tiles => {
   return g.join('');
 };
 const row = (y, from, to) => Array.from({ length: to - from + 1 }, (_, i) => [from + i, y]);
-const world = (g, more) => create({ seed: 33, custom: { name: 'Test', grid: g, mages: 12 }, player: 'F', ...more });
+const world = (g, more) => create({ seed: 33, custom: { grid: g, mages: 12 }, player: 'F', ...more });
 
 test('host and guest build the same arena from the blueprint', () => {
-  const custom = { name: 'Test', mages: 20, grid: grid({ w: [[0, 0]], b: [[1, 0]], i: [[2, 0]], l: [[3, 0]], r: [[5, 0]], p: [[6, 0]], s: [[7, 0]] }) };
+  const custom = { mages: 20, grid: grid({ w: [[0, 0]], b: [[1, 0]], i: [[2, 0]], l: [[3, 0]], r: [[5, 0]], p: [[6, 0]], s: [[7, 0]] }) };
   const opts = { seed: 33, custom, skill: 3, humans: ['F', 'W'] };
   const host = create(opts),
     guest = create({ ...opts, custom: JSON.parse(JSON.stringify(cleanCustom(custom))) });
@@ -30,7 +30,30 @@ test('host and guest build the same arena from the blueprint', () => {
 test('blueprints with a wrong shape are refused', () => {
   for (const bad of [null, {}, { grid: '.' }, { grid: 'x'.repeat(GRID_SIZE ** 2) }, { grid: 'w'.repeat(GRID_SIZE ** 2) }])
     assert.equal(cleanCustom(bad), null);
-  assert.equal(cleanCustom({ grid: EMPTY_GRID, mages: 5000 }).mages, 12);
+  for (const mages of [5000, 121, 1, 0, -3, 7.5, '20', undefined]) assert.equal(cleanCustom({ grid: EMPTY_GRID, mages }).mages, 12, mages);
+  for (const mages of [2, 47, 120]) assert.equal(cleanCustom({ grid: EMPTY_GRID, mages }).mages, mages);
+});
+
+test('from 2 to 120 mages start on free ground, and every painted rock stays', () => {
+  const drawn = grid({ r: [[1, 1], [2, 5], [5, 2], [6, 6], [7, 3]], l: [[3, 3], [6, 1]], w: row(7, 1, 6) });
+  for (const mages of [2, 47, 120])
+    for (let seed = 1; seed < 6; seed++) {
+      const w = create({ seed, custom: { grid: drawn, mages }, player: 'F' });
+      assert.equal(w.mages.length, mages);
+      assert.equal(w.rocks.length, 15);
+      for (const m of w.mages) assert.ok(w.rocks.every(o => Math.hypot(o.x - m.x, o.z - m.z) > o.r + 0.55), `${mages} mages, seed ${seed}: one starts in a rock`);
+    }
+});
+
+test('the smallest and the largest arena reach an end', () => {
+  for (const mages of [2, 120]) {
+    const w = create({ seed: 3, skill: 2, custom: { grid: EMPTY_GRID, mages } });
+    while (!w.over && w.t < 300) {
+      step(w, {}, 1 / 30);
+      w.ev.length = 0;
+    }
+    assert.ok(w.over, `${mages} mages`);
+  }
 });
 
 test('nobody walks through walls painted side by side', () => {

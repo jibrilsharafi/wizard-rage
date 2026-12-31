@@ -27,7 +27,7 @@ export const opening = ({ sign, comment }, text) => [sign, comment, text].filter
 
 /** Tells how the match of mage p went, after T seconds in it. */
 export function shareText(w, p, T, online) {
-  const where = `${w.custom ? w.custom.name : MAPS[w.map]}, ${online ? t('online') : levelName(w.skill, w.rage)}`,
+  const where = `${w.custom ? t('Custom arena') : MAPS[w.map]}, ${online ? t('online') : levelName(w.skill, w.rage)}`,
     rivals = crowd(w.mages.length, humansIn(w)),
     spell = SIM.NAMES[p.picks.slice(0, 3)] && t(SIM.NAMES[p.picks.slice(0, 3)]),
     ultimate = p.picks.length > 3 && SIM.ULT[SIM.recipe(p.picks)],
@@ -40,7 +40,7 @@ export function shareText(w, p, T, online) {
           ? t('My team placed {place} of {n} in Wizard Rage ({where}, {rivals})', { place: ordinal(p.place), n: SIM.teamsIn(w), where, rivals })
           : t(p.place === 1 ? 'My team won in Wizard Rage! ({where}, {rivals})' : 'My team lost in Wizard Rage ({where}, {rivals})', { where, rivals })
         : p.place === 1
-          ? t('I beat {n} mages in Wizard Rage! ({where})', { n: w.mages.length - 1, where })
+          ? t(w.mages.length === 2 ? 'I beat {n} mage in Wizard Rage! ({where})' : 'I beat {n} mages in Wizard Rage! ({where})', { n: w.mages.length - 1, where })
           : t('I placed {place} in Wizard Rage ({where}, {rivals})', { place: ordinal(p.place), where, rivals }),
     ),
     `⚔️ ${t(p.kills === 1 ? '{n} kill, {damage} damage, {time} survived' : '{n} kills, {damage} damage, {time} survived', { n: p.kills, damage: Math.round(p.dealt), time: time(T) })}`,

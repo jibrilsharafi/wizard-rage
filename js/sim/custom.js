@@ -1,11 +1,12 @@
 // Compact, deterministic arena blueprint shared by the editor and the room protocol: one letter per tile.
+import { MOST_MAGES } from './constants.js';
 import { H, rnd } from './math.js';
 
 export const CUSTOM_BASE = 3; // built on the ground of the Courtyard
 export const GRID_SIZE = 9;
 export const CENTER = Math.floor(GRID_SIZE ** 2 / 2); // always a shrine
 export const EMPTY_GRID = '.'.repeat(GRID_SIZE ** 2);
-export const CUSTOM_MAGES = [8, 12, 20, 32];
+export const CUSTOM_MAGES = { min: 2, max: MOST_MAGES, usual: 12 };
 const CELL = 7, // metres
   HALF = (GRID_SIZE - 1) / 2;
 
@@ -13,12 +14,9 @@ const isGrid = g => typeof g === 'string' && g.length === GRID_SIZE ** 2 && /^[.
 
 export function cleanCustom(value) {
   if (!value || !isGrid(value.grid)) return null;
-  const name = typeof value.name === 'string' ? value.name.trim().slice(0, 24) : '';
-  return {
-    name: name || 'My arena',
-    grid: value.grid,
-    mages: CUSTOM_MAGES.includes(value.mages) ? value.mages : 12,
-  };
+  const { min, max, usual } = CUSTOM_MAGES,
+    { grid, mages } = value;
+  return { grid, mages: Number.isInteger(mages) && mages >= min && mages <= max ? mages : usual };
 }
 
 const at = i => [i % GRID_SIZE, Math.floor(i / GRID_SIZE)];

@@ -26,8 +26,8 @@ test('the words follow the result', () => {
 });
 
 test('a loss with an unfinished spell leaves nothing undefined', () => {
-  const text = shareText(...match({ place: 12, kills: 1, picks: 'W', lvl: 2 }, { custom: { name: 'A & B' } }), true);
-  assert.match(text, /I placed 12th in Wizard Rage \(A & B, online, 28 bots, 2 humans\)/);
+  const text = shareText(...match({ place: 12, kills: 1, picks: 'W', lvl: 2 }, { custom: { mages: 30 } }), true);
+  assert.match(text, /I placed 12th in Wizard Rage \(Custom arena, online, 28 bots, 2 humans\)/);
   assert.match(text, /1 kill,/);
   assert.match(text, /💧 level 2\n/);
   assert.doesNotMatch(text, /undefined|false/);

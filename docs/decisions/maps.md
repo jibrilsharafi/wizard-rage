@@ -28,6 +28,25 @@
 - Decided: A player can paint an arena of 9 x 9 tiles, with walls, rocks, bushes, ice, lava, pads and shrines, for 8, 12, 20 or 32 mages. It can be played alone or online.
 - Why: not recorded
 - When: 25 Dec 2026 (b95c94b, 88b8a6a, 0f979c1)
+- Note: The four sizes are replaced by "From 2 to 120 mages on a drawn arena"
+
+### From 2 to 120 mages on a drawn arena
+- Decided: A slider sets how many mages play on a drawn arena, any number from 2 to 120. The rocks a player painted always stay, and mages start next to them.
+- Why: Four fixed sizes were a limit without a reason. With 2, 32, 64, 100 and 120 mages, three matches each, every match ended, and 120 cost about 1 ms a tick on a computer. Rocks used to disappear under who starts there, and with 120 mages there would be hardly any left.
+- Instead of: The buttons 8, 12, 20 and 32. More than 120, which is the limit for phones.
+- When: 31 Dec 2026, version 1.8.0
+
+### A drawn arena is only for fun
+- Decided: A match on a drawn arena gives the trophy of the arena, with 8 mages or more, and nothing else: no wins, no other trophies, no steps in the spell tree. It stays in the history, out of the numbers at the top.
+- Why: It is a place for funny tests. With one bot and no walls, 100 wins would take no time.
+- Instead of: Counting it like every other match, as before.
+- When: 31 Dec 2026, version 1.8.0
+
+### One name for every drawn arena
+- Decided: It is called "My arena" on its card and "Custom arena" everywhere else, for friends too.
+- Why: There is only one, so a name of its own said nothing.
+- Instead of: A name chosen by the player.
+- When: 31 Dec 2026, version 1.8.0
 
 ### Rules of a drawn arena
 - Decided: The center is always a shrine, walls side by side join, and an arena that closes somebody in cannot be played.

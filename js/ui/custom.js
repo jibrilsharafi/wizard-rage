@@ -53,7 +53,7 @@ function draw() {
     );
   });
   for (const b of $('brush').children) b.setAttribute('aria-pressed', b.dataset.tile === brush);
-  for (const b of $('arenaMages').children) b.setAttribute('aria-pressed', Number(b.dataset.n) === mages);
+  $('arenaMages').value = $('arenaCount').textContent = mages;
   const closed = sealedTiles(grid).length > 0;
   $('arenaNote').textContent = t(
     closed
@@ -94,7 +94,6 @@ function surprise() {
 }
 
 function open() {
-  $('arenaName').value = arena().name;
   draw();
   show('custom');
   $('custom').scrollTop = 0;
@@ -107,17 +106,11 @@ export function initCustom() {
   $('brush').innerHTML = Object.entries(TILES)
     .map(([tile, [look, name]]) => `<button data-tile="${tile}"><i class="tile-${look}"></i>${name}</button>`)
     .join('');
-  $('arenaMages').innerHTML = CUSTOM_MAGES.map(n => `<button data-n="${n}">${n}</button>`).join('');
+  Object.assign($('arenaMages'), { min: CUSTOM_MAGES.min, max: CUSTOM_MAGES.max });
   $('home').addEventListener('click', e => e.target.closest('.on .edit') && open());
   $('arenaDone').onclick = demo; // back home, with the arena as it is now
-  $('arenaName').onchange = () => {
-    change({ name: $('arenaName').value });
-    $('arenaName').value = arena().name;
-  };
-  $('arenaMages').onclick = e => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    change({ mages: Number(b.dataset.n) });
+  $('arenaMages').oninput = () => {
+    change({ mages: Number($('arenaMages').value) });
     draw();
   };
   $('brush').onclick = e => {

@@ -171,8 +171,7 @@
 
 <section id="custom" class="screen page" hidden><div class="in">
 <header><h2>Your arena</h2><button class="plain" data-icon="house" id="arenaDone">Home</button></header>
-<div class="setting"><label for="arenaName">Name</label><input id="arenaName" maxlength="24" autocomplete="off"></div>
-<div class="setting"><span id="magesL">Mages</span><div class="segments" id="arenaMages" role="group" aria-labelledby="magesL"></div></div>
+<div class="setting slide"><label for="arenaMages">Mages</label><input id="arenaMages" type="range"><output id="arenaCount" for="arenaMages"></output></div>
 <div class="palette" id="brush" role="group" aria-label="What to paint"></div>
 <div id="mapGrid" role="group" aria-label="Arena"></div>
 <p class="note" id="arenaNote" role="status"></p>

@@ -11,7 +11,7 @@ export const placed = q => !q.duel && q.team === undefined;
 
 /** Keeps the match of mage p, T seconds long, and says which record it is. by is who got p, in English. */
 export function keepRun(w, p, T, by, online) {
-  const same = q => q.mp === w.map && (q.custom || '') === (w.custom?.name || '') && q.of === w.mages.length,
+  const same = q => q.mp === w.map && !!q.custom === !!w.custom && q.of === w.mages.length,
     old = save.runs.filter(q => same(q) && (w.teams ? q.team !== undefined && (q.size || 0) === (w.size || 0) : placed(q))),
     best = Math.min(99, ...old.map(q => q.pl)),
     top = key => Math.max(0, ...old.map(q => q[key]));
@@ -38,7 +38,7 @@ export function keepRun(w, p, T, by, online) {
       up: { ...p.up },
       mp: w.map,
       sk: online ? -1 : w.skill,
-      ...(w.custom ? { custom: w.custom.name } : {}),
+      ...(w.custom ? { custom: 'Custom arena' } : {}),
       ...(w.rage ? { rage: w.rage } : {}),
       ...(w.daily ? { daily: w.daily } : {}),
       ...(w.teams ? { team: p.place === 1 ? 1 : 0 } : {}),

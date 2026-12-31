@@ -1,7 +1,7 @@
 // In-match buttons, level menu and upgrade values.
 import * as SIM from '../sim/index.js';
 import { lawText, levelName, MAPS, PERK, pureText, trioText, ROM, SAY, SAY_NAME, STEP, STY, ULTD, UPS, upIcon, upName } from '../core/content.js';
-import { $, esc, face, ic } from '../core/dom.js';
+import { $, face, ic } from '../core/dom.js';
 import { decimals, t } from '../core/lang.js';
 import { me, net, w } from '../core/state.js';
 import { ultIcon } from '../core/ult-icons.js';
@@ -97,7 +97,7 @@ export function hud(force) {
   face($('quit'), w.practice && !w.lesson ? 'arrow' : 'leave', w.lesson ? t('Leave tutorial') : w.practice ? t('Back to guide') : t(w.duel ? 'Leave duel' : 'Leave match'));
   $('facts').innerHTML = w.practice || w.lesson
     ? `<b>${t(w.lesson ? 'Tutorial' : 'Practice')}</b>`
-    : `<b>${w.duel ? t('Duel') : esc(w.custom ? w.custom.name : MAPS[w.map])}, ${net ? t('online') : levelName(w.skill, w.rage)}</b><span>${w.duel ? duelLine() : w.teams ? teamsLeft(left) : t('{n} of {all} alive', { n: left[0], all: w.mages.length })}, ${mmss(w.t)}</span>${SIM.untilStand(w) ? `<span>${standText()}</span>` : ''}<span>${kills}, ${t('{n} damage', { n: Math.round(p.dealt) })}</span>${w.laws ? `<span class="laws">${Object.entries(w.laws).map(([k, n]) => lawText(k, n)).join(' · ')}</span>` : ''}`;
+    : `<b>${w.duel ? t('Duel') : w.custom ? t('Custom arena') : MAPS[w.map]}, ${net ? t('online') : levelName(w.skill, w.rage)}</b><span>${w.duel ? duelLine() : w.teams ? teamsLeft(left) : t('{n} of {all} alive', { n: left[0], all: w.mages.length })}, ${mmss(w.t)}</span>${SIM.untilStand(w) ? `<span>${standText()}</span>` : ''}<span>${kills}, ${t('{n} damage', { n: Math.round(p.dealt) })}</span>${w.laws ? `<span class="laws">${Object.entries(w.laws).map(([k, n]) => lawText(k, n)).join(' · ')}</span>` : ''}`;
   $('lv').style.setProperty('--x', ((w.practice && !w.lesson) || w.duel ? 100 : (p.xp / SIM.need(p.lvl)) * 100) + '%');
   $('ics').innerHTML = [...p.picks.slice(0, 3)].map(ic).join('');
   $('ups').innerHTML =

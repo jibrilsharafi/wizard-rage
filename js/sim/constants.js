@@ -168,6 +168,7 @@ export const BY_SIZE = ARENA.map((_, i) => i)
   .filter(i => i !== DUEL_MAP)
   .sort((a, b) => ARENA[a].mages - ARENA[b].mages);
 
+export const MOST_MAGES = 120; // more would be too slow on a phone
 export const MAXUP = 5;
 export const FAV = { F: ['dmg', 'rate'], W: ['move', 'range'], E: ['hp', 'size'] };
 export const WR = 1.15; // wall block radius

@@ -59,7 +59,7 @@ export function pickArena() {
   if (!net?.host) return;
   const arena = (net.custom = ownChosen() ? myArena() : null);
   net.teams = net.duel ? 0 : mySplit();
-  net.rm.presence({ mp: arena ? CUSTOM_BASE : selectedMap(), customName: arena?.name || '', mages: magesHere(), teams: net.teams });
+  net.rm.presence({ mp: arena ? CUSTOM_BASE : selectedMap(), drawn: !!arena, mages: magesHere(), teams: net.teams });
   renderLobby();
 }
 
@@ -121,7 +121,7 @@ const card = () => ({
   name: net.nm,
   people: seen().length,
   map: net.custom ? CUSTOM_BASE : selectedMap(),
-  custom: net.custom?.name || '',
+  custom: !!net.custom,
   skill: net.custom ? customSkill() : selectedSkill(),
   teams: net.teams,
   busy: !!net.busy,
@@ -226,7 +226,7 @@ function drawGames(games, state) {
       more = document.createElement('span'),
       join = document.createElement('button');
     name.textContent = cleanName(c.name);
-    const map = c.map === CUSTOM_BASE && c.custom ? cleanName(c.custom) : MAPS[cleanMap(c.map)];
+    const map = c.map === CUSTOM_BASE && c.custom ? t('Custom arena') : MAPS[cleanMap(c.map)];
     const players = t('{n} of {max} players', { n: people, max: MAX_PEOPLE });
     more.textContent = `${[players, map, SKILL[whole(c.skill, 0, 3)], ...(SIM.cleanSplit(c.teams) ? [SPLIT[c.teams]] : [])].join(', ')}${c.busy ? `. ${t('Match running')}` : ''}`;
     join.className = 'plain';
@@ -277,7 +277,7 @@ function onPeers() {
       net.seats = h.presence.seats || {};
       const { du } = h.presence;
       if (du && du !== net.du) followDuel((net.du = du));
-      net.customName = typeof h.presence.customName === 'string' ? h.presence.customName.slice(0, 24) : '';
+      net.drawn = !!h.presence.drawn;
       const g = h.presence.g;
       if (g && g.id && g.id !== net.gid && Array.isArray(g.ps)) {
         const i = g.ps.findIndex(q => q && q[0] === myPeer());
@@ -414,8 +414,8 @@ export function renderLobby() {
     playing.map(m => m.id),
     hostBusy(),
     mapNow(),
-    net.custom?.name,
-    net.customName,
+    !!net.custom,
+    net.drawn,
     net.host ? magesHere() : seen().find(p => p.peer === net.hp)?.presence.mages,
     onLocked('lobby'),
     ownChosen(),
@@ -425,10 +425,10 @@ export function renderLobby() {
   drawMaps();
   drawPets();
   readChat(chatting());
-  const { customName } = net; // only a guest has it
-  $('lobbyArena').hidden = net.host || !customName;
-  $('lobbyArena').textContent = customName ? t('Custom arena, {name}', { name: customName }) : '';
-  $('lobIn').querySelector('.carousel').hidden = !net.host && !!customName;
+  const drawn = !net.host && net.drawn; // the arena of the host
+  $('lobbyArena').hidden = !drawn;
+  $('lobbyArena').textContent = t('Custom arena');
+  $('lobIn').querySelector('.carousel').hidden = drawn;
   $('codeCap').textContent = t(PUBLIC.includes(net.code) ? 'Public game, anyone can join' : 'Game code');
   $('bigCode').textContent = net.code;
   const ul = $('who'),

@@ -1,6 +1,6 @@
 // Extra rules of a match: the Rage levels after Master, and the twists of the daily challenge.
 // Each one is the same for everybody, bots included. w.laws says how strong each is: { storm: 2 }. Without it a match is normal.
-import { ARENA } from './constants.js';
+import { ARENA, MOST_MAGES } from './constants.js';
 
 /** What each step of a rule does. */
 export const LAW = {
@@ -18,8 +18,7 @@ export const LAW = {
   feast: 2, // crystals to pick up
 };
 const LIMIT = { storm: 6, hearts: 2, crystal: 2, lava: 2, crowd: 4, ult: 1, frail: 5, swift: 1, quick: 1, feast: 1, boom: 1, ready: 1 },
-  KINDS = ['storm', 'hearts', 'crystal', 'power', 'lava', 'crowd', 'boom', 'bite', 'ult', 'frail', 'swift', 'quick', 'feast', 'ready'],
-  MOST_MAGES = 120; // more would be too slow on a phone
+  KINDS = ['storm', 'hearts', 'crystal', 'power', 'lava', 'crowd', 'boom', 'bite', 'ult', 'frail', 'swift', 'quick', 'feast', 'ready'];
 
 /** How strong a rule is in this match, 0 when it is not there. */
 export const law = (w, kind) => w.laws?.[kind] || 0;

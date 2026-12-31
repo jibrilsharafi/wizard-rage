@@ -1,7 +1,7 @@
 // Map carousel and difficulty ladder, shared by the home screen and the lobby.
 import * as SIM from '../sim/index.js';
 import { lawText, levelName, MAPS, MAP_NOTE, SKILL } from '../core/content.js';
-import { $, esc, ic } from '../core/dom.js';
+import { $, ic } from '../core/dom.js';
 import { t } from '../core/lang.js';
 import {
   beaten,
@@ -127,16 +127,16 @@ function paint(c) {
   c.root.querySelector('[data-turn="1"]').disabled = c.at === ORDER.length - 1;
 }
 
-/** Your own arena: its name, a small plan of it and the way to the editor. */
+/** Your own arena: a small plan of it and the way to the editor. */
 function paintOwn(card, locked) {
-  const { name, mages, grid } = arena(),
-    key = `${locked}${name}${mages}${grid}`;
+  const { mages, grid } = arena(),
+    key = `${locked}${mages}${grid}`;
   // Only when it changed: a finger on a replaced element never tells the carousel that it lifted
   if (card.dataset.key === key) return;
   card.dataset.key = key;
   card.innerHTML = locked
     ? `<h3>${t('Your own arena')}</h3><p>${t('Draw it, then play it')}</p><p class="state">${ic('lock')}${t('Win on Master on any map')}</p>`
-    : `<h3>${esc(name)}</h3><p>${t('{n} mages', { n: mages })}</p><button class="plain edit">${ic('pencil')}<span>${t('Edit')}</span></button><div class="plan" aria-hidden="true">${[...grid].map((tile, i) => `<i class="${tileLook(tile, i)}"></i>`).join('')}</div>`;
+    : `<h3>${t('My arena')}</h3><p>${t('{n} mages', { n: mages })}</p><button class="plain edit">${ic('pencil')}<span>${t('Edit')}</span></button><div class="plan" aria-hidden="true">${[...grid].map((tile, i) => `<i class="${tileLook(tile, i)}"></i>`).join('')}</div>`;
 }
 
 function build(root) {
