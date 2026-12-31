@@ -12,6 +12,14 @@ export const foes = (a, b) => a !== b && (a?.team === undefined || a.team !== b?
 /** True for two different mages of the same team. */
 export const allies = (a, b) => a !== b && a?.team !== undefined && a.team === b?.team;
 export const teamLeft = (w, team) => w.mages.filter(m => m.alive && m.team === team).length;
+/** How strong a team is right now: the levels of who stands, each one worth less when it is hurt. */
+export const teamForce = (w, team) => w.mages.reduce((sum, m) => (m.alive && m.team === team ? sum + (m.lvl * m.hp) / m.max : sum), 0);
+/** The share of all the strength on the map that a team has, with two teams. Half when nobody is left. */
+export function teamShare(w, team) {
+  const ours = teamForce(w, team),
+    all = ours + teamForce(w, 1 - team);
+  return all ? ours / all : 0.5;
+}
 /** How many teams still have somebody standing. */
 export const teamsLeft = w => new Set(w.mages.filter(m => m.alive).map(m => m.team)).size;
 /** How many teams started the match. */

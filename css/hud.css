@@ -295,6 +295,52 @@
 .sides b + b {
   color: #ff8fbd;
 }
+/* Which of the two teams is stronger, with a mark in the middle */
+#lead {
+  position: absolute;
+  top: calc(max(10px, env(safe-area-inset-top)) + 46px);
+  left: 0;
+  right: 0;
+  width: min(240px, 56%);
+  height: 10px;
+  margin: 0 auto;
+  border-radius: 5px;
+  background: #d43f78;
+  box-shadow: 0 0 0 2px #07191dc0;
+}
+#lead i {
+  display: block;
+  width: var(--n, 50%);
+  height: 100%;
+  border-radius: 5px 0 0 5px;
+  background: #2f8fd0;
+  transition: width 0.4s;
+}
+#lead::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  left: calc(50% - 1px);
+  width: 2px;
+  background: var(--ink);
+}
+/* Next to the level: under the row there are the upgrade cards on a computer, and your mage on a phone on its side */
+@media (min-width: 701px), (max-height: 520px) and (orientation: landscape) {
+  #lead {
+    top: calc(max(10px, env(safe-area-inset-top)) + 11px);
+    left: calc(var(--left) + 90px);
+    right: auto;
+    width: min(170px, 24%);
+    margin: 0;
+  }
+}
+@media (min-width: 1000px) {
+  #lead {
+    left: calc(50% - 120px);
+    width: 240px;
+  }
+}
 .stand {
   display: inline-flex;
   align-items: center;

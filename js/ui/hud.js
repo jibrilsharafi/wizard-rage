@@ -38,12 +38,25 @@ const sides = left =>
 const standText = () => t('Last stand in {time}', { time: mmss(Math.ceil(SIM.untilStand(w))) });
 const stand = () => (SIM.untilStand(w) ? ` <span class="stand" role="img" aria-label="${standText()}">${ic('glass')}${mmss(Math.ceil(SIM.untilStand(w)))}</span>` : '');
 
+/** With two teams, a bar that moves towards the stronger one. */
+function drawLead() {
+  const box = $('lead');
+  box.hidden = !SIM.twoTeams(w);
+  if (box.hidden) return;
+  const n = Math.round(SIM.teamShare(w, me().team) * 100);
+  if (box.dataset.n === String(n)) return;
+  box.dataset.n = n;
+  box.style.setProperty('--n', `${n}%`);
+  box.setAttribute('aria-label', t('Strength of your team: {n}%', { n }));
+}
+
 let hk = '',
   ultShown = '';
 
 export function hud(force) {
   const p = me(),
     left = standing();
+  drawLead();
   const c = $('cast'),
     q = Math.max(0, p.cd) / SIM.spell(p.picks, p.up).cd;
   c.style.setProperty('--p', (1 - q) * 100 + '%');

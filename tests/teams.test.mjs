@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { allies, cleanTeams, create, foes, teamMages, winningTeam } from '../js/sim/index.js';
+import { allies, cleanTeams, create, foes, teamMages, teamShare, winningTeam } from '../js/sim/index.js';
 
 test('without teams everyone is an enemy', () => {
   const w = create({ seed: 1, map: 3, player: 'F' }),
@@ -33,4 +33,14 @@ test('the winner stays the winner', () => {
   assert.equal(winningTeam(w), 1);
   w.mages[0].alive = false;
   assert.equal(winningTeam(w), 1);
+});
+
+test('the stronger of two teams has more levels and health among who stands', () => {
+  const mage = (team, lvl, hp, alive = true) => ({ team, lvl, hp, max: 100, alive }),
+    w = mages => ({ mages });
+  assert.equal(teamShare(w([mage(0, 4, 100), mage(1, 4, 100)]), 0), 0.5);
+  assert.equal(teamShare(w([mage(0, 9, 100), mage(1, 3, 100)]), 0), 0.75, 'levels count');
+  assert.equal(teamShare(w([mage(0, 4, 25), mage(1, 4, 75)]), 1), 0.75, 'health counts');
+  assert.equal(teamShare(w([mage(0, 4, 100), mage(0, 9, 100, false), mage(1, 4, 100)]), 0), 0.5, 'the fallen do not');
+  assert.equal(teamShare(w([mage(0, 4, 0, false), mage(1, 4, 0, false)]), 0), 0.5);
 });

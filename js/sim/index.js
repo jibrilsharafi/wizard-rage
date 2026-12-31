@@ -11,7 +11,7 @@ export { PET, cleanPet, nearestFoe } from './pets.js';
 export { cleanLaws, crowdOf, LAW, law, RAGE_RULES, rageLaws, rageRule } from './laws.js';
 export { fall } from './combat.js';
 export { aim } from './aim.js';
-export { allies, choices, cleanSplit, cleanTeams, foes, seats, SPLITS, teamLeft, teamMages, teamsIn, teamsLeft, teamsOf, winningTeam } from './teams.js';
+export { allies, choices, cleanSplit, cleanTeams, foes, seats, SPLITS, teamLeft, teamMages, teamShare, teamsIn, teamsLeft, teamsOf, winningTeam } from './teams.js';
 export { raiseTime, twoTeams, untilStand } from './raise.js';
 export { step, walk } from './step.js';
 export { ringAt, inward, biome } from './arena.js';
