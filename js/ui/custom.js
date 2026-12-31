@@ -1,10 +1,13 @@
 // Arena editor: pick a tile, then tap or drag over the grid.
-import { $, show } from '../core/dom.js';
+import { $, face, show } from '../core/dom.js';
 import { t } from '../core/lang.js';
 import { customUnlocked } from '../core/progress.js';
 import { save, store } from '../core/save.js';
 import { cleanCustom, CUSTOM_MAGES, emptyGrid, fits, GRID, gridWidth, resize, sealedTiles, sideOf } from '../sim/custom.js';
+import { net } from '../core/state.js';
+import { pickArena } from '../net/lobby.js';
 import { demo } from './flow.js';
+import { drawMaps } from './maps.js';
 
 const TILES = {
   w: ['wall', t('Wall')],
@@ -17,10 +20,10 @@ const TILES = {
   '.': ['grass', t('Erase')],
 };
 
-/** The saved arena, or an empty one. */
 /** What the slider stops at: one by one for a few mages, by twenty for a crowd. */
 const CROWDS = [];
 for (let n = CUSTOM_MAGES.min; n <= CUSTOM_MAGES.max; n += n < 20 ? 1 : n < 50 ? 2 : n < 120 ? 5 : 20) CROWDS.push(n);
+/** The saved arena, or an empty one. */
 export const arena = () => cleanCustom(save.customArena) || cleanCustom({ grid: emptyGrid(GRID.usual) });
 
 let brush = 'w',
@@ -114,6 +117,8 @@ function surprise(side) {
 
 function open() {
   whole = null;
+  if (net) face($('arenaDone'), 'arrow', t('Back to lobby'));
+  else face($('arenaDone'), 'house', t('Home'));
   draw();
   show('custom');
   $('custom').scrollTop = 0;
@@ -125,8 +130,14 @@ export function initCustom() {
     .map(([tile, [look, name]]) => `<button data-tile="${tile}"><i class="tile-${look}"></i>${name}</button>`)
     .join('');
   Object.assign($('arenaMages'), { min: 0, max: CROWDS.length - 1 });
-  $('home').addEventListener('click', e => e.target.closest('.on .edit') && open());
-  $('arenaDone').onclick = demo; // back home, with the arena as it is now
+  for (const id of ['home', 'lobby']) $(id).addEventListener('click', e => (!net || net.host) && e.target.closest('.on .edit') && open());
+  // Back where you were, with the arena as it is now
+  $('arenaDone').onclick = () => {
+    if (!net) return demo();
+    show('lobby');
+    drawMaps();
+    pickArena();
+  };
   Object.assign($('arenaSize'), { min: GRID.min, max: GRID.max, step: 2 });
   $('arenaSize').oninput = () => {
     whole ??= arena().grid;

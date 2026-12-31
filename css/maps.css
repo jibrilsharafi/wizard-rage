@@ -175,9 +175,6 @@
 .own:not(.on) .edit {
   pointer-events: none;
 }
-#lobby .edit {
-  display: none; /* leaving the room to draw would close it */
-}
 .dots {
   display: flex;
   justify-content: center;
