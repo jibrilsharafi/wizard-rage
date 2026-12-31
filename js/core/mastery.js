@@ -4,7 +4,7 @@ import { placed } from './runs.js';
 import { save } from './save.js';
 
 export const SPELLS = Object.keys(NAMES);
-/** By difficulty. Online, on your own arena and on Easy or Normal it is the first step. */
+/** By difficulty. Online and on Easy or Normal it is the first step. */
 const STEP = [1, 1, 2, 3];
 const note = (picks, skill) => {
   const spell = picks.slice(0, 3),

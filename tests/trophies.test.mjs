@@ -58,6 +58,18 @@ test('no ultimate means you had one and kept it', () => {
   assert.ok(won('ult1'));
 });
 
+test('an arena you drew gives its own trophy and nothing else', () => {
+  const drawn = mages => {
+    const w = create({ seed: 4, player: 'F', custom: { grid: '.'.repeat(81), mages } });
+    see(w, { t: 'gem', id: 0 }, { t: 'die', id: 1, by: 0 });
+    return w;
+  };
+  assert.deepEqual(end(drawn(2), 1), [], 'one bot is not enough');
+  assert.deepEqual(end(drawn(8), 2), []);
+  assert.deepEqual(end(drawn(8), 1), ['arena']);
+  assert.deepEqual([tally().matches, tally().losses, tally().kills, tally().gems, tally().bestKills], [0, 0, 0, 0, 0]);
+});
+
 test('only what you do counts', () => {
   const w = match();
   see(w, { t: 'gem', id: 0 }, { t: 'gem', id: 1 }, { t: 'steam', id: 1, by: 0 }, { t: 'magma', id: 0, by: 1 });

@@ -48,7 +48,7 @@ function match(q) {
     ups = Object.entries(q.up || {}),
     ultimate = q.pk.length > 3 && SIM.ULT[SIM.recipe(q.pk)];
   return `<details class="match${q.pl === 1 ? ' first' : ''}"><summary><b>${outcome(q)}</b>${hardness(q)}<span class="picks">${[...q.pk].map(ic).join('')}</span></summary>
-<div class="inside"><div class="pills">${q.duel ? pill('swords', t('Duel')) : pill('atlas', esc(q.custom || MAPS[q.mp] || ''))}${q.team === undefined ? '' : pill('sun', ic('moon') + SPLIT[q.size || 'two'])}${q.daily ? pill('day', t('Daily')) : ''}${pill('mage', q.duel && q.foe ? esc(q.foe) : rivals(q))}${pill('past', clock(q.at))}<span class="pill">${t('Lv {n}', { n: q.lv })}</span></div>${tiles([
+<div class="inside"><div class="pills">${q.duel ? pill('swords', t('Duel')) : pill('atlas', esc(q.custom ? t(q.custom) : MAPS[q.mp] || ''))}${q.team === undefined ? '' : pill('sun', ic('moon') + SPLIT[q.size || 'two'])}${q.daily ? pill('day', t('Daily')) : ''}${pill('mage', q.duel && q.foe ? esc(q.foe) : rivals(q))}${pill('past', clock(q.at))}<span class="pill">${t('Lv {n}', { n: q.lv })}</span></div>${tiles([
     q.duel ? [q.k, t(q.k === 1 ? 'round won' : 'rounds won')] : [q.k, t(q.k === 1 ? 'kill' : 'kills')],
     [number(Math.round(q.dd)), t('damage')],
     [mmss(q.t), t(q.duel ? 'of fighting' : 'survived')],
@@ -68,7 +68,7 @@ export function matches() {
   const runs = save.runs;
   if (!runs.length) return `<p>${t('No matches yet. Every match you finish shows up here, saved on this device only.')}</p>`;
   const c = tally(),
-    alone = runs.filter(placed),
+    alone = runs.filter(q => placed(q) && !q.custom),
     best = key => Math.max(0, ...alone.map(q => q[key])),
     played = Math.max(c.matches, alone.length);
   let day = '';

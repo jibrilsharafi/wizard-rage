@@ -26,7 +26,7 @@ export const TROPHY_TEXT = {
   hard: [t('Mildly inconvenienced'), t('Win a solo match on Hard.')],
   master: [t("Master's degree, no job"), t('Win a solo match on Master.')],
   masters: [t('Merlin has blocked you'), t('Win a solo match on Master on each of the five maps.')],
-  arena: [t('Conflict of interest'), t('Win a match on an arena you drew.')],
+  arena: [t('Conflict of interest'), t('Win a match with 8 mages or more on an arena you drew.')],
   pets: [t('Emotional support zoo'), t('Win a match with each of the four pets.')],
   guard: [t('Talk to the rock'), t('Block 10 spells in all with your golem.')],
   close: [t('Held together by beard'), t('Win a match with 60 health or less left.')],

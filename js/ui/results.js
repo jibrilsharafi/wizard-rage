@@ -227,10 +227,10 @@ export function finishMatch() {
   w.told = true;
   let news = '',
     got = null;
-  if (won && !w.teams && !w.practice && !p.saved) {
+  if (won && !w.teams && !w.practice && !w.custom && !p.saved) {
     save.wins++;
-    if (!net && !w.custom && !w.daily) news = unlocks((got = recordWin(w.map, w.skill, w.rage)));
-    news += spellLine(recordSpell(p.picks, net || w.custom ? 0 : w.skill));
+    if (!net && !w.daily) news = unlocks((got = recordWin(w.map, w.skill, w.rage)));
+    news += spellLine(recordSpell(p.picks, net ? 0 : w.skill));
   }
   $('endT').textContent = w.teams ? teamTitle(w, p) : won ? t('You won!') : t('You placed {place}', { place: ordinal(p.place) });
   $('endJoke').textContent = w.teams ? teamLine(won) : won ? winLine() : '';

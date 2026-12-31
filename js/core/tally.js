@@ -7,6 +7,7 @@ import { award, tally } from './trophies.js';
 import { teamLeft, twoTeams, untilStand } from '../sim/index.js';
 
 const DOUBLE = 3, // seconds between two kills
+  CROWD = 8, // mages of a drawn arena, or its trophy would be a duel against one bot
   CLOSE = 60, // health left
   HARD = 2,
   JUMP = 1.5; // meters in one frame: more than this is a correction from the network
@@ -22,6 +23,7 @@ let run = null;
 
 /** Reads one frame of a match, before its events are cleared. p is your mage. */
 export function watchMatch(w, p, dt) {
+  if (w.custom) return; // an arena you drew is for fun, see settle()
   if (run?.w !== w) run = { w, x: p.x, z: p.z, bush: 0, lastKill: -Infinity, ult: false, over: null, behind: null };
   const t = tally();
   for (const e of w.ev) {
@@ -71,6 +73,13 @@ export function watchMatch(w, p, dt) {
 export function settle(w, p) {
   const t = tally(),
     won = p.place === 1;
+  // With one bot and no walls every goal would be easy, so an arena you drew gives its own trophy and nothing else
+  if (w.custom) {
+    if (won && !w.teams && w.mages.length >= CROWD) mark('arena');
+    const got = award();
+    store();
+    return got;
+  }
   // With two teams the enemies come back, so its numbers are of another size
   if (twoTeams(w)) t.crowdKills = Math.max(t.crowdKills, p.kills);
   else {
@@ -123,7 +132,6 @@ function countPlace(w, p, t, won) {
   if (won) {
     add(t.elements, p.picks[0]);
     add(t.pets, p.pet);
-    if (w.custom) mark('arena');
     if ((own.over?.hp ?? p.hp) <= CLOSE) mark('close');
     if (p.kills <= 1) mark('peace');
     if (p.picks.length > 3 && !own.ult) mark('noult');
