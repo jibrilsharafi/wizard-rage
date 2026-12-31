@@ -5,6 +5,16 @@ import { t } from './lang.js';
 
 export const CHANGES = [
   {
+    version: '1.7.2',
+    title: t('The more, the deadlier.'),
+    notes: [
+      ['mage', t('You pick the crowd'), t('Your arena now holds from 2 to 120 mages. Yes, all in the same yard.')],
+      ['atlas', t('From closet to kingdom'), t('Your arena can be tiny, or as wide as Wildlands. Painting all of it is your problem.')],
+      ['dice', t('Just for laughs'), t('Matches on your arena no longer count for wins and trophies, except the one for the arena.')],
+    ],
+    fixes: [['pencil', t('The rocks you paint in your arena are now all there.')]],
+  },
+  {
     version: '1.7.1',
     fixes: [['rise', t('On a computer, each upgrade card shows the key that takes it.')]],
   },
