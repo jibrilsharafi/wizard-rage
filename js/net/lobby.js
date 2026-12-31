@@ -57,7 +57,8 @@ const magesHere = () => net.custom?.mages ?? SIM.ARENA[cleanMap(selectedMap())].
 /** Tells the room which map or arena the host has chosen. */
 export function pickArena() {
   if (!net?.host) return;
-  const arena = (net.custom = ownChosen() ? myArena() : null);
+  const mine = ownChosen() ? myArena() : null,
+    arena = (net.custom = mine && { ...mine, mages: Math.min(mine.mages, SIM.MOST_MAGES) }); // friends may have a slow phone
   net.teams = net.duel ? 0 : mySplit();
   net.rm.presence({ mp: arena ? CUSTOM_BASE : cleanMap(selectedMap()), drawn: arena, mages: magesHere(), teams: net.teams });
   renderLobby();

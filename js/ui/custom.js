@@ -18,6 +18,9 @@ const TILES = {
 };
 
 /** The saved arena, or an empty one. */
+/** What the slider stops at: one by one for a few mages, by twenty for a crowd. */
+const CROWDS = [];
+for (let n = CUSTOM_MAGES.min; n <= CUSTOM_MAGES.max; n += n < 20 ? 1 : n < 50 ? 2 : n < 120 ? 5 : 20) CROWDS.push(n);
 export const arena = () => cleanCustom(save.customArena) || cleanCustom({ grid: emptyGrid(GRID.usual) });
 
 let brush = 'w',
@@ -62,7 +65,9 @@ function draw() {
     );
   });
   for (const b of $('brush').children) b.setAttribute('aria-pressed', b.dataset.tile === brush);
-  $('arenaMages').value = $('arenaCount').textContent = mages;
+  $('arenaMages').value = CROWDS.findLastIndex(n => n <= mages);
+  $('arenaMages').setAttribute('aria-valuetext', mages);
+  $('arenaCount').textContent = mages;
   $('arenaSize').value = side;
   $('arenaSide').textContent = `${side} × ${side}`;
   const closed = sealedTiles(grid).length > 0;
@@ -119,7 +124,7 @@ export function initCustom() {
   $('brush').innerHTML = Object.entries(TILES)
     .map(([tile, [look, name]]) => `<button data-tile="${tile}"><i class="tile-${look}"></i>${name}</button>`)
     .join('');
-  Object.assign($('arenaMages'), { min: CUSTOM_MAGES.min, max: CUSTOM_MAGES.max });
+  Object.assign($('arenaMages'), { min: 0, max: CROWDS.length - 1 });
   $('home').addEventListener('click', e => e.target.closest('.on .edit') && open());
   $('arenaDone').onclick = demo; // back home, with the arena as it is now
   Object.assign($('arenaSize'), { min: GRID.min, max: GRID.max, step: 2 });
@@ -129,7 +134,7 @@ export function initCustom() {
     draw();
   };
   $('arenaMages').oninput = () => {
-    change({ mages: Number($('arenaMages').value) });
+    change({ mages: CROWDS[Number($('arenaMages').value)] });
     draw();
   };
   $('brush').onclick = e => {

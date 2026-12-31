@@ -1,5 +1,5 @@
 // Compact, deterministic arena blueprint shared by the editor and the room protocol: one letter per tile.
-import { ARENA, MOST_MAGES } from './constants.js';
+import { ARENA, MOST_CUSTOM } from './constants.js';
 import { H, rnd } from './math.js';
 
 export const CUSTOM_BASE = 3; // built on the ground of the Courtyard
@@ -12,7 +12,7 @@ export function emptyGrid(side) {
   tiles[centerOf(tiles)] = 's';
   return tiles.join('');
 }
-export const CUSTOM_MAGES = { min: 2, max: MOST_MAGES, usual: 12 };
+export const CUSTOM_MAGES = { min: 2, max: MOST_CUSTOM, usual: 12 };
 const CELL = 7, // metres
   EDGE = 12.5; // metres of grass around the tiles
 

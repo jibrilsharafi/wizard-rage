@@ -34,8 +34,8 @@ test('host and guest build the same arena from the blueprint', () => {
 test('blueprints with a wrong shape are refused', () => {
   for (const bad of [null, {}, { grid: '.' }, { grid: emptyGrid(1) }, { grid: emptyGrid(8) }, { grid: emptyGrid(25) }, { grid: '.'.repeat(80) }, { grid: 'x'.repeat(GRID_SIZE ** 2) }, { grid: EMPTY_GRID, format: 3 }])
     assert.equal(cleanCustom(bad), null);
-  for (const mages of [5000, 121, 1, 0, -3, 7.5, '20', undefined]) assert.equal(cleanCustom({ grid: EMPTY_GRID, mages }).mages, 12, mages);
-  for (const mages of [2, 47, 120]) assert.equal(cleanCustom({ grid: EMPTY_GRID, mages }).mages, mages);
+  for (const mages of [5000, 501, 1, 0, -3, 7.5, '20', undefined]) assert.equal(cleanCustom({ grid: EMPTY_GRID, mages }).mages, 12, mages);
+  for (const mages of [2, 47, 120, 500]) assert.equal(cleanCustom({ grid: EMPTY_GRID, mages }).mages, mages);
 });
 
 test('from 2 to 120 mages start on free ground, and every painted rock stays', () => {
