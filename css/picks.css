@@ -20,6 +20,7 @@
 #pick .trio button {
   pointer-events: auto;
   touch-action: none;
+  position: relative;
   min-height: 46px;
   padding: 4px 6px;
   border-radius: 12px;
@@ -45,6 +46,23 @@
   white-space: nowrap;
   text-align: center;
 }
+/* The key that takes the card, over its edge so the words keep their room */
+#pick .trio kbd {
+  position: absolute;
+  top: -15px;
+  right: 8px;
+  min-width: 20px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: #0c272d;
+  color: #fff3dc;
+  font:
+    700 14px/20px 'Alegreya Sans',
+    system-ui,
+    sans-serif;
+  text-align: center;
+  box-shadow: 0 0 0 1.5px #fff3dc;
+}
 /* On phones the cards stand beside the right thumb, just over the buttons it already uses. */
 @media (pointer: coarse), (max-width: 700px) {
   #pick .low {
@@ -57,6 +75,9 @@
   }
   :root:has(#ult[hidden]) #pick .low {
     bottom: calc(max(18px, env(safe-area-inset-bottom)) + 164px);
+  }
+  #pick .trio kbd {
+    display: none;
   }
   #pick .trio {
     grid-template-columns: 1fr;

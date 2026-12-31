@@ -55,6 +55,11 @@
 - Instead of: The same place at the top on every device.
 - When: 25 Dec 2026 (5fc606d), phone on its side a45e1c5
 
+### The key is on the card
+- Decided: On a computer each upgrade or element card has its key, 1, 2 or 3, on the top edge. Touch screens and narrow windows do not show it.
+- Why: The keys were named only in the tutorial and in the settings, so people reached for the mouse in the middle of a fight.
+- When: 31 Dec 2026, version 1.7.1
+
 ### Menu and match facts are two buttons
 - Decided: The menu is at the top right. The level at the top left opens the facts of the match.
 - Why: Nobody understood that pressing the level opened the menu.

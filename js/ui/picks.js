@@ -69,11 +69,12 @@ export function askPick() {
   $('pickT').textContent =
     (el ? t(n === 3 ? 'Choose your ultimate' : 'New element') : t('Upgrade')) + (due > 1 ? ` ×${due}` : '');
   $('next').innerHTML = p.offer
-    .map((o, i) =>
-      el
-        ? `<button class="${o}" data-i="${i}">${n === 3 ? ultIcon(SIM.recipe(p.picks + o)) : ic(o)}<b>${n === 3 ? t(SIM.ULT[SIM.recipe(p.picks + o)]) : STEP[n][o]}</b><span>${n === 2 && SIM.pure(p.picks + o) > 1 ? pureText(p.picks + o) : `${STY[o]} ${ROM[SIM.cnt(p, o)]}`}</span></button>`
-        : `<button class="up" data-i="${i}">${ic(upIcon(p, o))}<b>${upName(p, o)[0]}</b><span>${change(p, o, p.up[o] || 0, (p.up[o] || 0) + 1)}</span></button>`,
-    )
+    .map((o, i) => {
+      const key = `<kbd aria-hidden="true">${i + 1}</kbd>`; // only seen on a computer
+      return el
+        ? `<button class="${o}" data-i="${i}">${n === 3 ? ultIcon(SIM.recipe(p.picks + o)) : ic(o)}<b>${n === 3 ? t(SIM.ULT[SIM.recipe(p.picks + o)]) : STEP[n][o]}</b><span>${n === 2 && SIM.pure(p.picks + o) > 1 ? pureText(p.picks + o) : `${STY[o]} ${ROM[SIM.cnt(p, o)]}`}</span>${key}</button>`
+        : `<button class="up" data-i="${i}">${ic(upIcon(p, o))}<b>${upName(p, o)[0]}</b><span>${change(p, o, p.up[o] || 0, (p.up[o] || 0) + 1)}</span>${key}</button>`;
+    })
     .join('');
   $('pick').hidden = false;
 }

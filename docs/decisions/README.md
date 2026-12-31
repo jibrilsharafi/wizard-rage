@@ -73,6 +73,7 @@ The reasons are in the entry named after each one.
 - [One hand, a tap casts](controls.md#one-hand-a-tap-casts)
 - [Left hand, right hand and free keys](controls.md#left-hand-right-hand-and-free-keys)
 - [Upgrade cards near the thumb](controls.md#upgrade-cards-near-the-thumb)
+- [The key is on the card](controls.md#the-key-is-on-the-card)
 - [Menu and match facts are two buttons](controls.md#menu-and-match-facts-are-two-buttons)
 - [No arrows to the other people](controls.md#no-arrows-to-the-other-people)
 - [Arrows to your team](controls.md#arrows-to-your-team)
