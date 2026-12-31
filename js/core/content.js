@@ -132,7 +132,7 @@ export const pieces = p =>
 
 export const MAPS = SIM.ARENA.map(a => t(a.name));
 /** What to expect on each map, by map number. */
-export const MAP_NOTE = [t('Fire, snow and canyon'), t('Maze of walls'), t('Lava rivers'), t('Rings of hedge'), t('Slippery ice')];
+export const MAP_NOTE = [t('Fire, snow and canyon'), t('Maze of walls'), t('Lava rivers'), t('Rings of hedge'), t('Slippery ice'), null, t('Teleports and traffic')];
 export const SKILL = [t('Easy'), t('Normal'), t('Hard'), t('Master')];
 /** How a match can be split, see SPLITS in js/sim/teams.js. */
 export const SPLIT = { 0: t('Alone'), 2: t('Pairs'), 4: t('Fours'), two: t('Two teams') };
@@ -157,7 +157,8 @@ export const LAWS = {
   ready: ['check', t('Everyone starts with a complete spell')],
 };
 /** "Spells hit harder ×2" */
-export const lawText = (kind, n = 1) => `${LAWS[kind][1]}${n > 1 ? ` ×${n}` : ''}`;
+export const lawText = (kind, n = 1, map) =>
+  `${map === SIM.RUSH && kind === 'crowd' ? t('Less room per mage') : LAWS[kind][1]}${n > 1 ? ` ×${n}` : ''}`;
 
 /* Looks for your own mage. Saves keep the position in these lists, so only add at the end.
    The shapes of hats and beards are in js/render/gear.js. */
@@ -185,6 +186,8 @@ export const ROBES = [
   [t('Thunder'), 0x5f6fa8, { emissive: 0x10163a }],
   [t('Aurora'), 0x24c4a0, { emissive: 0x2a1466 }],
   [t('Dusk'), 0x7a2f78, { emissive: 0x541420 }],
+  [t('High visibility'), 0xdeff32, { emissive: 0x485600 }],
+  [t('Ultraviolet'), 0x832aff, { emissive: 0x350076 }],
 ];
 export const HATS = [
   t('Classic'),

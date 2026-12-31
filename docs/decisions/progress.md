@@ -221,3 +221,9 @@
 - Decided: The game says how much each pet does and how often.
 - Why: not recorded. It was not clear that a pet is also a power (deduced).
 - When: 25 Dec 2026 (a45e1c5), version 1.0.0. Since version 1.1.0 the numbers are in the Guide (c028b1e)
+
+### Two fares for Rush Hour
+- Decided: Taking a teleport opens the ultraviolet robe. Winning Rush Hour opens the high visibility robe. Wins still count for the ladder, spells and win totals. The large fight has separate goals and contributes no pickup, jump or combat counters. New collections need all six solo maps for the map sets. Already awarded trophies stay won.
+- Why: More targets and drops would cheapen existing records. Both new trophies must work at every device capacity.
+- Instead of: A trophy that needs hardware fast enough for 500 mages.
+- When: 31 Dec 2026, version 1.7.4

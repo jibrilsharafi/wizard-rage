@@ -4,7 +4,7 @@ import { placed } from './runs.js';
 import { save, store } from './save.js';
 import { MASTER } from './progress.js';
 import { award, tally } from './trophies.js';
-import { teamLeft, twoTeams, untilStand } from '../sim/index.js';
+import { RUSH, teamLeft, twoTeams, untilStand } from '../sim/index.js';
 
 const DOUBLE = 3, // seconds between two kills
   CROWD = 8, // mages of a drawn arena, or its trophy would be a duel against one bot
@@ -23,6 +23,10 @@ let run = null;
 
 /** Reads one frame of a match, before its events are cleared. p is your mage. */
 export function watchMatch(w, p, dt) {
+  if (w.map === RUSH) {
+    if (w.ev.some(e => e.id === p.id && e.t === 'teleport')) mark('express');
+    return;
+  }
   if (w.custom) return; // an arena you drew is for fun, see settle()
   if (run?.w !== w) run = { w, x: p.x, z: p.z, bush: 0, lastKill: -Infinity, ult: false, over: null, behind: null };
   const t = tally();
@@ -74,8 +78,10 @@ export function settle(w, p) {
   const t = tally(),
     won = p.place === 1;
   // With one bot and no walls every goal would be easy, so an arena you drew gives its own trophy and nothing else
-  if (w.custom) {
-    if (won && !w.teams && w.mages.length >= CROWD) mark('arena');
+  // Rush Hour has its own goals so it cannot inflate kill, damage or pickup records.
+  if (w.custom || w.map === RUSH) {
+    if (won && w.map === RUSH) mark('rush');
+    if (won && w.custom && !w.teams && w.mages.length >= CROWD) mark('arena');
     const got = award();
     store();
     return got;

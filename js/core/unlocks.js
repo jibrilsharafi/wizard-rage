@@ -9,7 +9,7 @@ export const OPENS = {
   robe: {
     1: 'ult1', 2: 'bush', 3: 'kills5', 4: 'maps', 5: 'hearts', 6: 'storm', 7: 'self',
     8: 'gems', 9: 'kills100', 10: 'pets', 11: 'noult', 12: 'peace', 13: 'ult15', 14: 'masters', 15: 'platinum',
-    16: 'team1', 17: 'duel1', 18: 'raised', 19: 'carry', 20: 'splits', 21: 'duelmaster',
+    16: 'team1', 17: 'duel1', 18: 'raised', 19: 'carry', 20: 'splits', 21: 'duelmaster', 22: 'rush', 23: 'express',
   },
   hat: {
     1: 'elements', 2: 'shrines',

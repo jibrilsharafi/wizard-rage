@@ -1,5 +1,5 @@
 // The trophies: what they ask for and how far you are. What happened in your matches is counted in tally.js.
-import { ULT } from '../sim/constants.js';
+import { BY_SIZE, ULT } from '../sim/constants.js';
 import { mastered, SPELLS } from './mastery.js';
 import { beaten, MASTER, rageWon } from './progress.js';
 import { save, store } from './save.js';
@@ -17,7 +17,7 @@ const total = key => () => tally()[key];
 const variety = key => () => tally()[key].length;
 /** Something that happens once. tally.js marks it as done. */
 const once = id => () => (tally().done.includes(id) ? 1 : 0);
-const mapsBeaten = skill => () => [0, 1, 2, 3, 4].filter(map => beaten(map) >= skill).length;
+const mapsBeaten = skill => () => BY_SIZE.filter(map => beaten(map) >= skill).length;
 
 /* id, tier, goal, how far you are. Names, texts and icons are in trophy-content.js. */
 const RULES = [
@@ -41,10 +41,12 @@ const RULES = [
   ['spells27', 'gold', 27, () => save.seen.length],
   ['elements', 'silver', 3, variety('elements')],
   ['reactions', 'bronze', 3, variety('reactions')],
-  ['maps', 'silver', 5, mapsBeaten(0)],
+  ['maps', 'silver', BY_SIZE.length, mapsBeaten(0)],
   ['hard', 'silver', 1, mapsBeaten(HARD)],
   ['master', 'gold', 1, mapsBeaten(MASTER)],
-  ['masters', 'gold', 5, mapsBeaten(MASTER)],
+  ['masters', 'gold', BY_SIZE.length, mapsBeaten(MASTER)],
+  ['rush', 'gold', 1, once('rush')],
+  ['express', 'bronze', 1, once('express')],
   ['arena', 'gold', 1, once('arena')],
   ['pets', 'silver', 4, variety('pets')],
   ['guard', 'bronze', 10, total('guards')],
@@ -61,7 +63,7 @@ const RULES = [
   ['manual', 'bronze', 1, once('manual')],
   ['streak7', 'silver', 7, () => save.daily?.best || 0],
   ['grimoire', 'gold', SPELLS.length, () => mastered()],
-  ['rage5', 'gold', 5, () => Math.max(...[0, 1, 2, 3, 4].map(rageWon))],
+  ['rage5', 'gold', 5, () => Math.max(...BY_SIZE.map(rageWon))],
   ['friend', 'bronze', 1, once('friend')],
   ['team1', 'bronze', 1, total('teamWins')],
   ['team10', 'silver', 10, total('teamWins')],

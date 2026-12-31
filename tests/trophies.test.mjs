@@ -235,3 +235,23 @@ test('what was already counted gives its trophies when a new version opens', () 
   importHistory();
   assert.ok(won('duel1') && won('duel25'));
 });
+
+test('Rush Hour has its own goals and never adds kills or jumps to the old ones', () => {
+  const w = match({ map: 6, mages: 50 });
+  see(w, { t: 'teleport', id: 1 }, { t: 'die', id: 1, by: 0 });
+  assert.deepEqual(end(w, 2, { kills: 12 }), []);
+  see(w, { t: 'teleport', id: 0 });
+  assert.deepEqual(end(w, 1, { kills: 12 }), ['rush', 'express']);
+  assert.deepEqual([tally().kills, tally().bestKills, tally().pads], [0, 0, 0]);
+});
+
+test('new collections need all six maps and old awards survive', () => {
+  save.beaten = { 0: 3, 1: 3, 2: 3, 3: 3, 4: 3 };
+  save.trophies.maps = 123;
+  award();
+  assert.equal(won('maps'), 123);
+  assert.ok(!won('masters'));
+  save.beaten[6] = 3;
+  award();
+  assert.ok(won('masters'));
+});
