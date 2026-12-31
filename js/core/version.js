@@ -9,11 +9,11 @@ export const CHANGES = [
     title: t('Dead, but keeping score.'),
     notes: [
       ['eye', t('Who’s still standing?'), t('While you watch, the score and clock stay at the top.')],
+      ['swords', t('Weigh the crowd'), t('With two teams, two bars compare levels by element and health.')],
     ],
     fixes: [
       ['rise', t('You can choose upgrades while you wait to come back.')],
       ['pencil', t('You can paint or erase the center of your arena.')],
-      ['atlas', t('The editor shows the round ground and every tile fits.')],
       ['cup', t('The ranking no longer changes once the match is over.')],
       ['house', t('The maps on the home screen are large on every screen.')],
     ],

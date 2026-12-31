@@ -182,7 +182,7 @@ The reasons are in the entry named after each one.
 - [Squads of two and four](online.md#squads-of-two-and-four)
 - [Friends bring you back](online.md#friends-bring-you-back)
 - [With two teams who falls comes back alone, until the last stand](online.md#with-two-teams-who-falls-comes-back-alone-until-the-last-stand)
-- [A bar shows which team is stronger](online.md#a-bar-shows-which-team-is-stronger)
+- [Two bars show how the two teams are doing](online.md#two-bars-show-how-the-two-teams-are-doing)
 - [Friends share what they find](online.md#friends-share-what-they-find)
 - [No healing friends with your element](online.md#no-healing-friends-with-your-element)
 - [Each team starts on its half](online.md#each-team-starts-on-its-half)

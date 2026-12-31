@@ -201,6 +201,9 @@
   justify-content: center;
   gap: 6px;
 }
+#watchCount:has(b + b) {
+  gap: 24px;
+}
 #watchCount b {
   color: #8fe3ff;
 }
@@ -216,8 +219,6 @@
   font-size: 15px;
 }
 #watchLead {
-  position: relative;
-  height: 6px;
   margin: 5px 4px;
 }
 #watchTime {

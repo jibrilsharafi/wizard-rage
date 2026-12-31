@@ -295,53 +295,98 @@
 .sides b + b {
   color: #ff8fbd;
 }
-/* Which of the two teams is stronger, with a mark in the middle */
-#lead {
-  position: absolute;
-  top: calc(max(10px, env(safe-area-inset-top)) + 46px);
-  left: 0;
-  right: 0;
-  width: min(240px, 56%);
-  height: 10px;
-  margin: 0 auto;
+/* Two teams: levels by element above, health below. Both sides grow from the middle, so the longer one is ahead */
+#mid {
+  flex: 0 1 auto;
+  min-width: 0;
+  text-align: center;
 }
-:is(#lead, #watchLead) {
-  border-radius: 5px;
-  background: #d43f78;
-  box-shadow: 0 0 0 2px #07191dc0;
+#bar:has(#lead:not([hidden])) {
+  align-items: flex-start;
 }
-:is(#lead, #watchLead) i {
-  display: block;
-  width: var(--n, 50%);
-  height: 100%;
-  border-radius: 5px 0 0 5px;
-  background: #2f8fd0;
-  transition: width 0.4s;
+#bar:has(#lead:not([hidden])) #mid {
+  flex: 0 1 300px;
+  margin: -4px 8px 0;
 }
-:is(#lead, #watchLead)::after {
-  content: '';
-  position: absolute;
-  top: -4px;
-  bottom: -4px;
-  left: calc(50% - 1px);
-  width: 2px;
-  background: var(--ink);
+#lead:not([hidden]) {
+  padding: 4px 8px;
+  border-radius: 12px;
+  background: #0c272dc0;
 }
-/* Next to the level: under the row there are the upgrade cards on a computer, and your mage on a phone on its side */
+/* The cards are under the row on a computer, and your mage on a phone on its side: the words go next to the bars, not below */
 @media (min-width: 701px), (max-height: 520px) and (orientation: landscape) {
+  #bar:has(#lead:not([hidden])) #mid {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
   #lead {
-    top: calc(max(10px, env(safe-area-inset-top)) + 11px);
-    left: calc(var(--left) + 90px);
-    right: auto;
-    width: min(170px, 24%);
-    margin: 0;
+    flex: 0 1 280px;
   }
 }
 @media (min-width: 1000px) {
-  #lead {
-    left: calc(50% - 120px);
-    width: 240px;
+  #bar:has(#lead:not([hidden])) #mid {
+    justify-content: flex-end;
+    min-height: 40px;
   }
+  #lead {
+    position: absolute;
+    left: calc(50vw - var(--left) - 150px);
+    width: 300px;
+  }
+}
+.lead:not([hidden]) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 15px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 3px 5px;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.lead b:nth-child(5n + 1) {
+  color: #8fd0ff;
+  text-align: right;
+}
+.lead b:nth-child(5n) {
+  color: #ff9dc6;
+  text-align: left;
+}
+.lead .i {
+  --c: var(--ink);
+  width: 15px;
+  height: 15px;
+}
+.lead .half {
+  display: flex;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #07191dc0;
+}
+.lead .us {
+  flex-direction: row-reverse;
+}
+.lead i {
+  flex: none;
+}
+.lead .F {
+  background: var(--F);
+}
+.lead .W {
+  background: var(--W);
+}
+.lead .E {
+  background: var(--E);
+}
+.lead .us .health {
+  background: #2f8fd0;
+}
+.lead .them .health {
+  background: #d43f78;
 }
 .stand {
   display: inline-flex;

@@ -32,22 +32,34 @@ const teamsLeft = ([ours, theirs]) =>
 export const leftText = ([a, b]) =>
   w.size ? t(b === 1 ? '{n} team' : '{n} teams', { n: b }) : t('{n} alive', { n: w.teams ? `${a}\u00a0:\u00a0${b}` : a });
 const sides = left =>
-  `<span class="sides" role="img" aria-label="${teamsLeft(left)}">${w.size ? `<b>${left[0]}</b>/${w.size}</span> · ${leftText(left)}` : `<b>${left[0]}</b> : <b>${left[1]}</b></span>`}`;
+  `<span class="sides" role="img" aria-label="${teamsLeft(left)}"><b>${left[0]}</b>/${w.size}</span> · ${leftText(left)}`;
 
 /** With two teams, how long the fallen still come back alone. */
 export const standText = () => t('Last stand in {time}', { time: mmss(Math.ceil(SIM.untilStand(w))) });
-const stand = () => (SIM.untilStand(w) ? ` <span class="stand" role="img" aria-label="${standText()}">${ic('glass')}${mmss(Math.ceil(SIM.untilStand(w)))}</span>` : '');
+const stand = () => (SIM.untilStand(w) ? `<span class="stand" role="img" aria-label="${standText()}">${ic('glass')}${mmss(Math.ceil(SIM.untilStand(w)))}</span>` : '');
 
-/** With two teams, a bar that moves towards the stronger one. */
+const BARS = [
+  ['rise', 'levels', 'levels', ['F', 'W', 'E']], // icon, number at the ends, what fills the bar, its pieces from the middle outwards
+  ['hp', 'mages', 'health', ['health']],
+];
+/** With two teams, two bars that grow from the middle: levels by element, and health. The longer side is ahead. */
 export function drawLead(box, team) {
   const hidden = !SIM.twoTeams(w);
   if (box.hidden !== hidden) box.hidden = hidden;
   if (hidden) return;
-  const n = Math.round(SIM.teamShare(w, team) * 100);
-  if (box.dataset.n === String(n)) return;
-  box.dataset.n = n;
-  box.style.setProperty('--n', `${n}%`);
-  if (box.id === 'lead') box.setAttribute('aria-label', t('Strength of your team: {n}%', { n }));
+  const sums = [SIM.teamSum(w, team), SIM.teamSum(w, 1 - team)],
+    html = BARS.map(([icon, count, fill, parts]) => {
+      const most = Math.max(1, sums[0][fill], sums[1][fill]),
+        half = (sum, i) =>
+          `<span class="half ${i ? 'them' : 'us'}">${parts.map(k => `<i class="${k}" style="width:${Math.round((sum[k] / most) * 100)}%"></i>`).join('')}</span>`;
+      return `<b>${sums[0][count]}</b>${half(sums[0], 0)}${ic(icon)}${half(sums[1], 1)}<b>${sums[1][count]}</b>`;
+    }).join('');
+  if (box.drawn === html) return;
+  box.innerHTML = box.drawn = html;
+  box.setAttribute(
+    'aria-label',
+    t('Your side: {mages} alive, {levels} levels. The other: {mages2} alive, {levels2} levels.', { mages: sums[0].mages, levels: sums[0].levels, mages2: sums[1].mages, levels2: sums[1].levels }),
+  );
 }
 
 let hk = '',
@@ -92,7 +104,7 @@ export function hud(force) {
   $('alive').innerHTML = w.practice
     ? ''
     : w.duel ? `${duelLine()}${ping ? `<small>${ping} ms</small>` : ''}`
-    : `${w.teams ? sides(left) + stand() : leftText(left)}${p.kills ? ` · ${kills}` : ''}${ping ? ` · ${ping} ms` : ''}${eyesText(eyes)}`;
+    : [w.size || !w.teams ? (w.teams ? sides(left) : leftText(left)) : stand(), p.kills && kills, ping && `${ping} ms`].filter(Boolean).join(' · ') + eyesText(eyes);
   $('lv').textContent = `${t('Lv {n}', { n: p.lvl })} ▾`;
   face($('quit'), w.practice && !w.lesson ? 'arrow' : 'leave', w.lesson ? t('Leave tutorial') : w.practice ? t('Back to guide') : t(w.duel ? 'Leave duel' : 'Leave match'));
   $('facts').innerHTML = w.practice || w.lesson

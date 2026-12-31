@@ -87,12 +87,12 @@
 - When: 30 Dec 2026, version 1.7.0
 - Note: Measured on 20 to 60 matches for each map. A match on the Wildlands now lasts about 128 s instead of 59, and a mage waits 5 s after a fall instead of 26. Without the rule on the storm, 3 matches of 16 on the Labyrinth never ended: friends in the storm kept each other on their feet for ever.
 
-### A bar shows which team is stronger
-- Decided: With two teams a bar at the top, blue against pink, moves towards the stronger team. Strength is the sum of the levels of who stands, each one multiplied by the share of health it has left. The numbers of who stands stay next to it.
-- Why: The numbers alone do not say who is winning: thirty hurt mages of level 3 are less than twenty healthy ones of level 9. In 67 matches with bots only, this measure told the winner best in the last stand (right in 91% of the comparisons, against 88% for the mages standing, 89% for the levels and 90% for the health).
-- Instead of: One bar for each thing, too much to read in a fight. In pairs and fours there is no bar, because there are many teams and not two sides.
-- When: 31 Dec 2026, version 1.7.0
-- Note: Before the last stand no measure tells who will win, because who falls comes back. There the bar only says how it goes now.
+### Two bars show how the two teams are doing
+- Decided: With two teams there are two bars at the top that grow from the middle, yours to the left. The upper one is the sum of the levels of who stands, split in fire, water and earth, where each mage gives its levels in equal parts to its elements. The lower one is their health, with the number of mages standing at its ends. The longer side is ahead, and it always fills its half.
+- Why: One bar with one mark for levels times health was hard to read (Jibril). Two things with a name are clear at once, and the colors say what the others are made of.
+- Instead of: The single bar of 1.7.0, blue against pink. It told the winner of the last stand a little better (91% against 89% for the levels and 90% for the health), but nobody could say what it measured. A third bar for the mages standing, which a number says as well. In pairs and fours there are no bars, because there are many teams and not two sides.
+- When: 31 Dec 2026, version 1.7.3
+- Note: Before the last stand no measure tells who will win, because who falls comes back.
 
 ### Friends share what they find
 - Decided: Crystals, hearts and the XP of a kill also give half to the friends within 10 m, three at most. Who picks up or wins gets the same as always.

@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { allies, cleanTeams, create, foes, teamMages, teamShare, winningTeam } from '../js/sim/index.js';
+import { allies, cleanTeams, create, foes, step, teamMages, teamSum, winningTeam } from '../js/sim/index.js';
+import { readSnap } from '../js/net/guest.js';
+import { snap } from '../js/net/host.js';
+import { setMeId, setNet, setWorld } from '../js/core/state.js';
 
 test('without teams everyone is an enemy', () => {
   const w = create({ seed: 1, map: 3, player: 'F' }),
@@ -35,12 +38,32 @@ test('the winner stays the winner', () => {
   assert.equal(winningTeam(w), 1);
 });
 
-test('the stronger of two teams has more levels and health among who stands', () => {
-  const mage = (team, lvl, hp, alive = true) => ({ team, lvl, hp, max: 100, alive }),
-    w = mages => ({ mages });
-  assert.equal(teamShare(w([mage(0, 4, 100), mage(1, 4, 100)]), 0), 0.5);
-  assert.equal(teamShare(w([mage(0, 9, 100), mage(1, 3, 100)]), 0), 0.75, 'levels count');
-  assert.equal(teamShare(w([mage(0, 4, 25), mage(1, 4, 75)]), 1), 0.75, 'health counts');
-  assert.equal(teamShare(w([mage(0, 4, 100), mage(0, 9, 100, false), mage(1, 4, 100)]), 0), 0.5, 'the fallen do not');
-  assert.equal(teamShare(w([mage(0, 4, 0, false), mage(1, 4, 0, false)]), 0), 0.5);
+test('the bars of two teams count who stands: mages, health, and levels split between the elements', () => {
+  const mage = (team, lvl, hp, picks, alive = true) => ({ team, lvl, hp, max: 100, picks, alive }),
+    w = { mages: [mage(0, 6, 50, 'FFW'), mage(0, 4, 100, 'E'), mage(0, 9, 100, 'F', false), mage(1, 3, 80, 'WE')] };
+  assert.deepEqual(teamSum(w, 0), { mages: 2, health: 150, levels: 10, F: 4, W: 2, E: 4 });
+  assert.deepEqual(teamSum(w, 1), { mages: 1, health: 80, levels: 3, F: 0, W: 1.5, E: 1.5 });
+  assert.equal(teamSum({ mages: [] }, 0).levels, 0);
+});
+
+test('a guest sees the same bars as the host', () => {
+  const start = { seed: 3, map: 3, humans: ['F', 'W'], teams: [0, 1], size: 0 },
+    host = create(start),
+    guest = create(start);
+  for (let n = 0; n < 300; n++) step(host, {}, 1 / 30);
+  setWorld(host);
+  setNet({ ids: ['host', 'g1'], ack: {}, gone: {}, lines: [], look: {}, eyes: {}, said: {}, saidAt: {}, sq: 4, rocks: [...host.rocks] });
+  const s = snap(1);
+  setWorld(guest);
+  setNet({ rocks: [...guest.rocks], hist: [], lastSq: -1, lastEv: 7999, pend: null });
+  setMeId(1);
+  readSnap(s);
+  for (const team of [0, 1]) {
+    const a = teamSum(host, team),
+      b = teamSum(guest, team);
+    assert.ok(Math.abs(a.health - b.health) <= host.mages.length);
+    assert.deepEqual({ ...b, health: 0 }, { ...a, health: 0 });
+  }
+  setNet(null);
+  setMeId(0);
 });

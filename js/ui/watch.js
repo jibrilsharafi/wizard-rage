@@ -92,7 +92,7 @@ function score(team) {
   const pink = ours() ? t('Others') : teamName(1 - team),
     kills = sideKills(w, team, net && !net.host),
     total = i => kills ? `<small role="img" aria-label="${t(kills[i] === 1 ? '{n} kill' : '{n} kills', { n: kills[i] })}">${ic('skull')}${kills[i]}</small>` : '';
-  return `<b>${total(0)}${blue} <strong>${left[0]}</strong></b> : <b><strong>${left[1]}</strong> ${pink}${total(1)}</b>`;
+  return `<b>${total(0)}${blue}</b><b>${pink}${total(1)}</b>`;
 }
 
 function stormText() {

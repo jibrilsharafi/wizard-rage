@@ -235,6 +235,7 @@ const world = () => {
         facts([
           fact(`<i class="side ours"></i>`, t('Blue is your team'), t('Your spells never touch it, and fly through it. Blue arrows lead to your friends.')),
           fact(`<i class="side"></i>`, t('Pink is an enemy'), ''),
+          fact(ic('rise'), t('Two bars at the top'), t('Your team is on the left. Levels by element above, health below. The longer side is ahead.')),
           fact(ic('hp'), t('A friend fell'), t('Stand there to bring them back. No enemy may be near.'), [
             time(`${SIM.TUNE.raise.time} s`),
             pill(t('Back with {p}% health', { p: SIM.TUNE.raise.health * 100 })),
