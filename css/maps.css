@@ -152,11 +152,7 @@
   top: 10px;
   bottom: 10px;
   right: 14px;
-  aspect-ratio: 1;
-  display: grid;
-  grid-template: repeat(var(--side), 1fr) / repeat(var(--side), 1fr);
-  overflow: hidden;
-  border-radius: 14%;
+  height: var(--plan);
 }
 .own .edit {
   min-height: 36px;

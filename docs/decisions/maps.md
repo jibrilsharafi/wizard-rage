@@ -56,9 +56,22 @@
 - When: 31 Dec 2026, version 1.7.2
 
 ### Rules of a drawn arena
+- Status: replaced by "A brush works in the middle too"
 - Decided: The center is always a shrine, walls side by side join, and an arena that closes somebody in cannot be played.
 - Why: not recorded. Everyone must be able to reach everyone else (deduced).
 - When: 25 Dec 2026 (0667b01, 88b8a6a)
+
+### A brush works in the middle too
+- Decided: The middle starts as a shrine, including after Clear or Surprise me. Every brush works there. A jump pad there points north. Walls still join and must leave a way out. The storm closes completely and switches off the last pad.
+- Why: The player decides what belongs in the middle. Even when the last safe spot is a pad or ice, the match must end.
+- Instead of: A permanent shrine, or putting one back on every load. Only old drawings used blank grass to mean a shrine.
+- When: 31 Dec 2026, version 1.7.3
+
+### A round plan for a round arena
+- Decided: Show the real grass border in the editor and both previews. Only tiles with all four corners on the ground can be painted or played. A mage without a clear start among the tiles starts on the grass.
+- Why: The corners of a square drawing could put walls and rocks beyond the edge. Players need to see where they can walk.
+- Instead of: Enlarging the world beyond the reach of online coordinates, or keeping partial tiles that cannot hold a whole brush.
+- When: 31 Dec 2026, version 1.7.3
 
 ### Your arena is the last card
 - Decided: The arena you drew is in the same row as the maps, at the end.

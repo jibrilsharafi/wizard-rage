@@ -163,5 +163,5 @@ export function clear(w, a, b, feet) {
 
 export const ringAt = (w, t) => {
   const { r0, wait, duel } = groundOf(w);
-  return Math.max(duel ? 0 : 1, r0 - (Math.max(0, t - wait) * r0) / closeTime(w));
+  return Math.max(duel || w.custom ? 0 : 1, r0 - (Math.max(0, t - wait) * r0) / closeTime(w));
 };

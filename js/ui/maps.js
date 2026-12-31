@@ -20,7 +20,7 @@ import { save, store } from '../core/save.js';
 import { mode, net, seed, setSeed, setWorld, w } from '../core/state.js';
 import { pickArena } from '../net/lobby.js';
 import { buildWorld } from '../render/world.js';
-import { arena, myArena, tileLook } from './custom.js';
+import { arena, myArena, plan } from './custom.js';
 import { duelSkill } from './duel.js';
 import { openLadder } from './ladder.js';
 import { dailyMode, duelMode } from './modes.js';
@@ -136,7 +136,7 @@ function paintOwn(card, locked) {
   card.dataset.key = key;
   card.innerHTML = locked
     ? `<h3>${t('Custom arena')}</h3><p>${t('Draw it, then play it')}</p><p class="state">${ic('lock')}${t('Win on Master on any map')}</p>`
-    : `<h3>${t('Custom arena')}</h3><p>${t('{n} mages', { n: mages })}</p><button class="plain edit">${ic('pencil')}<span>${t('Edit')}</span></button><div class="plan" style="--side:${Math.sqrt(grid.length)}" aria-hidden="true">${[...grid].map((_, i) => `<i class="${tileLook(grid, i)}"></i>`).join('')}</div>`;
+    : `<h3>${t('Custom arena')}</h3><p>${t('{n} mages', { n: mages })}</p><button class="plain edit">${ic('pencil')}<span>${t('Edit')}</span></button>${plan(grid)}`;
 }
 
 function build(root) {

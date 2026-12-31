@@ -3,7 +3,7 @@ import { $, show } from '../core/dom.js';
 import { t } from '../core/lang.js';
 import { customUnlocked } from '../core/progress.js';
 import { save, store } from '../core/save.js';
-import { centerOf, cleanCustom, CUSTOM_MAGES, emptyGrid, GRID, resize, sealedTiles, sideOf } from '../sim/custom.js';
+import { cleanCustom, CUSTOM_MAGES, emptyGrid, fits, GRID, gridWidth, resize, sealedTiles, sideOf } from '../sim/custom.js';
 import { demo } from './flow.js';
 
 const TILES = {
@@ -24,7 +24,13 @@ let brush = 'w',
   painting = null, // pointer that is drawing
   whole = null; // the drawing before its size changed, so that nothing is lost while the slider moves
 
-export const tileLook = (grid, i) => `tile-${TILES[i === centerOf(grid) ? 's' : grid[i]][0]}`;
+const tileLook = tile => 'tile-' + TILES[tile][0];
+
+export function plan(grid) {
+  const side = sideOf(grid),
+    tiles = [...grid].map((tile, i) => fits(side, i) ? '<i class="' + tileLook(tile) + '"></i>' : '<i></i>');
+  return `<div class="plan ground" aria-hidden="true"><div style="--side:${side};--width:${gridWidth(side)}">${tiles.join('')}</div></div>`;
+}
 
 const change = changes => {
   save.customArena = cleanCustom({ ...arena(), ...changes });
@@ -34,22 +40,24 @@ const change = changes => {
 function draw() {
   const { grid, mages } = arena(),
     side = sideOf(grid),
-    center = centerOf(grid),
     map = $('mapGrid');
   if (map.children.length !== grid.length) {
     map.innerHTML = '<button></button>'.repeat(grid.length);
-    map.children[center].disabled = true;
+    map.style.setProperty('--width', gridWidth(side));
     map.style.setProperty('--side', side);
   }
   [...map.children].forEach((b, i) => {
-    const name = TILES[i === center ? 's' : grid[i]][1];
-    b.className = tileLook(grid, i);
+    if (!fits(side, i)) {
+      b.style.visibility = 'hidden';
+      return;
+    }
+    b.className = tileLook(grid[i]);
     b.setAttribute(
       'aria-label',
       t('Row {row}, column {column}: {tile}', {
         row: Math.floor(i / side) + 1,
         column: (i % side) + 1,
-        tile: i === center || grid[i] !== '.' ? name : t('Grass'),
+        tile: grid[i] !== '.' ? TILES[grid[i]][1] : t('Grass'),
       }),
     );
   });
@@ -58,18 +66,18 @@ function draw() {
   $('arenaSize').value = side;
   $('arenaSide').textContent = `${side} × ${side}`;
   const closed = sealedTiles(grid).length > 0;
-  $('arenaNote').textContent = t(
-    closed
-      ? 'Some ground is closed in by walls. Open a gap to play here.'
-      : 'Tap or drag to paint. The shrine in the middle always stays.',
-  );
+  $('arenaNote').textContent = t(closed ? 'Some ground is closed in by walls. Open a gap to play here.' : 'Tap or drag to paint.');
 }
 
-function paint(i) {
-  const { grid } = arena();
-  if (i < 0 || i === centerOf(grid) || grid[i] === brush) return;
+function paint(...indices) {
+  const { grid } = arena(),
+    side = sideOf(grid),
+    tiles = [...grid];
+  for (const i of indices) if (i >= 0 && fits(side, i)) tiles[i] = brush;
+  const painted = tiles.join('');
+  if (painted === grid) return;
   whole = null;
-  change({ grid: grid.slice(0, i) + brush + grid.slice(i + 1) });
+  change({ grid: painted });
   draw();
 }
 
@@ -80,7 +88,7 @@ function surprise(side) {
   for (;;) {
     const tiles = [...emptyGrid(side)];
     const put = (i, tile) => {
-      if (i !== center) tiles[i] = tiles[tiles.length - 1 - i] = tile;
+      if (i !== center && fits(side, i)) tiles[i] = tiles[tiles.length - 1 - i] = tile;
     };
     const any = n => Math.floor(Math.random() * n);
     for (let k = 0; k < 4 * more; k++) {
@@ -132,24 +140,25 @@ export function initCustom() {
   };
   // The finger may move faster than its events, so fill in the tiles between two of them
   let last = null;
-  const under = e => {
-    const side = sideOf(arena().grid),
-      r = grid.getBoundingClientRect(),
+  const under = (e, side) => {
+    const r = grid.getBoundingClientRect(),
       x = Math.floor(((e.clientX - r.left) / r.width) * side),
       y = Math.floor(((e.clientY - r.top) / r.height) * side);
     return { x, y };
   };
   const stroke = e => {
     const side = sideOf(arena().grid),
-      to = under(e),
+      to = under(e, side),
+      indices = [],
       a = last || to,
       n = Math.max(1, Math.abs(to.x - a.x), Math.abs(to.y - a.y));
     for (let k = 0; k <= n; k++) {
       const x = Math.round(a.x + ((to.x - a.x) * k) / n),
         y = Math.round(a.y + ((to.y - a.y) * k) / n);
-      if (x >= 0 && y >= 0 && x < side && y < side) paint(y * side + x);
+      if (x >= 0 && y >= 0 && x < side && y < side) indices.push(y * side + x);
     }
-    last = to;
+    paint(...indices);
+    last = to.x >= 0 && to.y >= 0 && to.x < side && to.y < side && fits(side, to.y * side + to.x) ? to : null;
   };
   grid.addEventListener('pointerdown', e => {
     if (e.button || painting !== null) return;

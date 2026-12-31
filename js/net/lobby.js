@@ -21,8 +21,8 @@ import { hostStart, joinMatch } from './match.js';
 import { MAX_PEOPLE, openRoom, watchGames } from './link.js';
 import { lineUp, myPeer, seen } from './room.js';
 import { keepAwake } from './wake.js';
-import { CUSTOM_BASE } from '../sim/custom.js';
-import { myArena } from '../ui/custom.js';
+import { cleanCustom, CUSTOM_BASE } from '../sim/custom.js';
+import { myArena, plan } from '../ui/custom.js';
 import { duelLost, dueling, followDuel, hostWait } from '../ui/duel.js';
 import { demo } from '../ui/flow.js';
 import { myLook } from '../render/gear.js';
@@ -59,7 +59,7 @@ export function pickArena() {
   if (!net?.host) return;
   const arena = (net.custom = ownChosen() ? myArena() : null);
   net.teams = net.duel ? 0 : mySplit();
-  net.rm.presence({ mp: arena ? CUSTOM_BASE : selectedMap(), drawn: !!arena, mages: magesHere(), teams: net.teams });
+  net.rm.presence({ mp: arena ? CUSTOM_BASE : selectedMap(), drawn: arena, mages: magesHere(), teams: net.teams });
   renderLobby();
 }
 
@@ -277,7 +277,7 @@ function onPeers() {
       net.seats = h.presence.seats || {};
       const { du } = h.presence;
       if (du && du !== net.du) followDuel((net.du = du));
-      net.drawn = !!h.presence.drawn;
+      net.drawn = cleanCustom(h.presence.drawn);
       const g = h.presence.g;
       if (g && g.id && g.id !== net.gid && Array.isArray(g.ps)) {
         const i = g.ps.findIndex(q => q && q[0] === myPeer());
@@ -427,7 +427,7 @@ export function renderLobby() {
   readChat(chatting());
   const drawn = !net.host && net.drawn; // the arena of the host
   $('lobbyArena').hidden = !drawn;
-  $('lobbyArena').textContent = t('Custom arena');
+  if (drawn) $('lobbyArena').innerHTML = t('Custom arena') + plan(drawn.grid);
   $('lobIn').querySelector('.carousel').hidden = drawn;
   $('codeCap').textContent = t(PUBLIC.includes(net.code) ? 'Public game, anyone can join' : 'Game code');
   $('bigCode').textContent = net.code;

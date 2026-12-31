@@ -516,15 +516,25 @@
   height: 22px;
   border-radius: 6px;
 }
-#mapGrid {
+.ground {
   display: grid;
-  grid-template-columns: repeat(var(--side), 1fr);
-  width: min(100%, max(min(52vh, 420px), var(--side) * 15px)); /* tiles stay large enough for a finger */
+  place-items: center;
   aspect-ratio: 1;
-  margin: 0 auto;
-  overflow: hidden;
-  border-radius: 14%;
   background: #4a8f6c;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.ground > div {
+  display: grid;
+  grid-template: repeat(var(--side), 1fr) / repeat(var(--side), 1fr);
+  width: calc(100% * var(--width));
+  aspect-ratio: 1;
+}
+#custom .ground {
+  width: min(100vw, 460px);
+  margin-inline: calc(50% - min(50vw, 230px));
+}
+#mapGrid {
   touch-action: none;
   cursor: crosshair;
 }

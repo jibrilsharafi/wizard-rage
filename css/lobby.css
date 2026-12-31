@@ -301,7 +301,13 @@
   background: var(--gold);
   color: #14110c;
 }
+#lobbyArena .plan {
+  width: 80px;
+}
 #lobbyArena {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
   margin-bottom: 0;
   padding: 16px;
   border-radius: 16px;

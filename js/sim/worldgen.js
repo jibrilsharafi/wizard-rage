@@ -167,6 +167,8 @@ function makeSquads(w, teams, size) {
   }
 }
 
+const onPad = (w, x, z) => w.pads.some(o => H(o.x - x, o.z - z) < 1.5);
+
 /** Free ground 2.5 m from a place, near this direction. */
 function beside(w, at, a) {
   for (let i = 0; i < 12; i++) {
@@ -176,6 +178,7 @@ function beside(w, at, a) {
     if (
       inside(w, x, z, 1) &&
       !hitWall(w, x, z, 0.6) &&
+      !(w.custom && onPad(w, x, z)) &&
       !w.areas.some(o => o.t === 'lava' && H(o.x - x, o.z - z) < o.r + 0.6) &&
       !w.rocks.some(o => H(o.x - x, o.z - z) < o.r + 0.6)
     )
@@ -265,7 +268,7 @@ export function create({
     w.areas.every(o => H(o.x - x, o.z - z) > o.r + g) &&
     w.pads.every(o => H(o.x - x, o.z - z) > 2 + g) &&
     w.shrines.every(o => H(o.x - x, o.z - z) > 4 + g);
-  w.shrines.push({ x: 0, z: 0, p: 0, by: -1, cool: 0 });
+  if (!custom) w.shrines.push({ x: 0, z: 0, p: 0, by: -1, cool: 0 });
   for (let i = 0; A.shrines && i < 3; i++) {
     const a = -Math.PI + (i + 0.5) * 2.0944;
     w.shrines.push({ x: Math.cos(a) * A.shrines, z: Math.sin(a) * A.shrines, p: 0, by: -1, cool: 0 });
@@ -349,16 +352,23 @@ export function create({
     } // even spread on a rectangle
     const sx = x,
       sz = z;
-    for (
-      let q = 0;
+    let q = 0;
+    while (
       q < 30 &&
       (hitWall(w, x, z, 1) ||
         w.areas.some(o => o.t === 'lava' && H(o.x - x, o.z - z) < o.r + 1.2) ||
-        (custom && w.rocks.some(o => H(o.x - x, o.z - z) < o.r + 1)));
-      q++
+        (custom && (!inside(w, x, z, 1) || onPad(w, x, z) || w.rocks.some(o => H(o.x - x, o.z - z) < o.r + 1))))
     ) {
       x = sx + (rnd(w) - 0.5) * (4 + q * 0.4);
       z = sz + (rnd(w) - 0.5) * (4 + q * 0.4);
+      q++;
+    }
+    // A dense drawing can exhaust the retries. The grass beyond each axis is always clear.
+    if (custom && q === 30) {
+      const axis = Math.round(b / (Math.PI / 2)) * (Math.PI / 2),
+        angle = axis + (rnd(w) - 0.5) * 0.7;
+      x = Math.cos(angle) * (A.hx - 2);
+      z = Math.sin(angle) * (A.hx - 2);
     }
     const pet = me ? cleanPet(pets[i]) : practice ? '' : PET_KINDS[(i + (seed >>> 0)) % PET_KINDS.length];
     w.mages.push({
