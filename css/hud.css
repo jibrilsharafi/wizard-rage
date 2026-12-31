@@ -396,6 +396,58 @@
   color: var(--gold);
   white-space: nowrap;
 }
+/* The whole map, for a moment at the start or from the menu */
+#whole {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  margin: auto;
+  width: max-content;
+  height: max-content;
+  max-width: calc(100% - 32px);
+  display: grid;
+  justify-items: center;
+  padding: 14px;
+  border-radius: 18px;
+  background: #0c272df0;
+  pointer-events: none;
+}
+#whole.stay {
+  pointer-events: auto;
+}
+#whole[hidden] {
+  display: none;
+}
+#whole canvas {
+  position: static;
+  height: auto;
+  width: min(300px, 72vw, 58vh);
+  aspect-ratio: 1;
+}
+#whole ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 14px;
+  max-width: 300px;
+  margin: 10px auto 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+}
+#whole li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#whole li i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+}
+body:has(#whole:not([hidden])) #toast {
+  visibility: hidden;
+}
 /* The test of the device, over everything else */
 #probe {
   position: fixed;
@@ -494,6 +546,7 @@
     right: calc(var(--right) + 118px);
     width: 330px;
   }
+  #seeMap,
   #full2:not([hidden]) + #quit {
     grid-column: 1 / -1;
   }

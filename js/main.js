@@ -23,6 +23,7 @@ import { watchMatch } from './core/tally.js';
 import { initLobby, openInvite, pickArena, renderLobby } from './net/lobby.js';
 import { initWake } from './net/wake.js';
 import { netStep, netWatch } from './net/sync.js';
+import { initWhole, wholeStep } from './ui/overview.js';
 import { events } from './render/events.js';
 import { checkPace } from './core/capacity.js';
 import { testing } from './render/probe.js';
@@ -99,7 +100,10 @@ function frame(ms) {
     render(dt, ms / 1000);
   }
   if (p) {
-    if (!$('hud').hidden) hud();
+    if (!$('hud').hidden) {
+      hud();
+      wholeStep(dt);
+    }
     if (w.teams && mode === 'match') {
       if (p.fell && p.alive && !w.over) backOnFeet();
       p.fell = !p.alive;
@@ -152,6 +156,7 @@ function boot(d) {
   }
   try {
     initScene();
+    initWhole();
   } catch {
     $('tag').textContent = t('This browser cannot show 3D graphics, so the game cannot start here.');
     return;

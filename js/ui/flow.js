@@ -16,6 +16,7 @@ import { endDuel } from './duel.js';
 import { drop, walkTip } from './input.js';
 import { countTeam } from './results.js';
 import { mySplit } from './split.js';
+import { showWhole } from './overview.js';
 import { drawMaps } from './maps.js';
 import { played } from './news.js';
 import { drawPetRow } from './pet-row.js';
@@ -100,6 +101,7 @@ function begin(match, about) {
   buildWorld();
   show('hud');
   hud(true);
+  showWhole();
   played();
 }
 

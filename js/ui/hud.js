@@ -13,6 +13,7 @@ import { countTeam } from './results.js';
 import { demo } from './flow.js';
 import { stopTutorial } from './tutorial.js';
 import { openBook } from './guide.js';
+import { showWhole } from './overview.js';
 import { mmss } from './widgets.js';
 
 export const spellName = p =>
@@ -181,6 +182,10 @@ export function initHud() {
     menu('');
   };
   $('gear').onclick = () => menu($('opts').hidden ? 'opts' : '');
+  $('seeMap').onclick = () => {
+    menu('');
+    showWhole(true);
+  };
   $('quit').onclick = () => {
     if (w.practice && !w.lesson) return openBook();
     // This device runs the match: the host's mage falls, and the others play on

@@ -53,6 +53,9 @@ export function lands(map, a = ARENA[map]) {
   ];
 }
 
+/** The main color of a biome. */
+export const colorOf = biome => COLORS[biome][0];
+
 /** The edge of the ground, four meters past the last step a mage can take. */
 export function outline(map, a = ARENA[map]) {
   return a.r ? circle(a.hx + 4) : [[-a.hx - 4, -a.hz - 4], [a.hx + 4, -a.hz - 4], [a.hx + 4, a.hz + 4], [-a.hx - 4, a.hz + 4]]; // prettier-ignore
