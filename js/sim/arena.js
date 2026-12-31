@@ -1,5 +1,5 @@
 // Arena shape, biomes, walls, path to the center and the storm ring.
-import { ARENA, groundOf, WR } from './constants.js';
+import { ARENA, groundOf, RUSH, WR } from './constants.js';
 import { closeTime } from './laws.js';
 import { index, nearby } from './grid.js';
 import { H } from './math.js';
@@ -11,12 +11,15 @@ export const inside = (w, x, z, g = 0) => {
 };
 
 // Map 0 Wildlands: meadow center, then volcano, snow and canyon. 1 Labyrinth. 2 Lava Isles.
-// 3 Courtyard and 5 Ring: meadow. 4 Frozen Lake: snow around a meadow. 6 Rush Hour shares the Wildlands sectors.
+// 3 Courtyard and 5 Ring: meadow. 4 Frozen Lake: snow around a meadow. 6 Rush Hour: the Wildlands sectors, a city and a forest.
+/** The sectors of Rush Hour, all of the same size. C is the city, G the forest. */
+export const SECTORS = 'FCWGE';
 export const biome = (x, z, map = 0) => {
   const R = H(x, z),
     a = Math.atan2(z, x) + Math.PI;
   if (map === 3 || map === 5) return 'M';
   if (map === 4) return R < 11 ? 'M' : 'W';
+  if (map === RUSH) return R < 20 ? 'M' : SECTORS[Math.floor((a / (2 * Math.PI)) * SECTORS.length) % SECTORS.length];
   return map === 1
     ? Math.max(Math.abs(x), Math.abs(z)) < 49
       ? 'M'

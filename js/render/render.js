@@ -77,7 +77,7 @@ export function render(dt, now) {
         Math.abs(m.x - R3.cx) < R3.wide &&
         Math.abs(m.z - R3.cz) < R3.deep &&
         !(plays && m !== p && m.hid && !allies(p, m) && Math.hypot(m.x - eye.x, m.z - eye.z) > 4);
-    if (!seen && w.gates) {
+    if (!seen && w.crowd) {
       if (R3.mages[i]) {
         R3.world.remove(R3.mages[i].parent);
         R3.mages[i] = null;
@@ -280,7 +280,7 @@ export function render(dt, now) {
   }
   R3.gm.count = gn;
   R3.gm.instanceMatrix.needsUpdate = true;
-  const hearts = w.gates ? w.hearts.filter(h => Math.abs(h.x - R3.cx) < R3.wide && Math.abs(h.z - R3.cz) < R3.deep) : w.hearts;
+  const hearts = w.crowd ? w.hearts.filter(h => Math.abs(h.x - R3.cx) < R3.wide && Math.abs(h.z - R3.cz) < R3.deep) : w.hearts;
   R3.hearts.forEach((o, i) => {
     const h = hearts[i];
     o.visible = !!h && Math.abs(h.x - R3.cx) < R3.wide && Math.abs(h.z - R3.cz) < R3.deep;

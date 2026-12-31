@@ -24,7 +24,7 @@ export function buildWorld(photo = false) {
   const districts = new Map();
   R3.districts = districts;
   const district = (x, z) => {
-    if (!w.gates || photo) return world;
+    if (!w.crowd || photo) return world;
     const i = Math.floor(x / 32),
       j = Math.floor(z / 32),
       key = i * 65536 + j;
@@ -53,9 +53,9 @@ export function buildWorld(photo = false) {
     (p === world ? district(x, z) : p).add(o);
     return o;
   };
-  const rock = { M: P(0x8b9391), F: P(0x4a4048), W: P(0x9fd3e6), E: P(0xb5703f) },
-    leaf = { M: P(0x2f7a5c), F: P(0x3a3036), W: P(0xb9d3da), E: P(0x7f8f3a) },
-    leaf2 = { M: P(0x45976f), F: P(0x7a3a30), W: P(0xcfe4e8), E: P(0x9aa84a) },
+  const rock = { M: P(0x8b9391), F: P(0x4a4048), W: P(0x9fd3e6), E: P(0xb5703f), C: P(0x848c97), G: P(0x6f8276) },
+    leaf = { M: P(0x2f7a5c), F: P(0x3a3036), W: P(0xb9d3da), E: P(0x7f8f3a), C: P(0x3f8a58), G: P(0x1f5a3c) },
+    leaf2 = { M: P(0x45976f), F: P(0x7a3a30), W: P(0xcfe4e8), E: P(0x9aa84a), C: P(0x5aa86c), G: P(0x2f7a4c) },
     boom = P(0xff7a2e, { emissive: 0xb03008 });
   // Areas
   const lava = M.lava,
@@ -125,16 +125,38 @@ export function buildWorld(photo = false) {
     q.rotation.y = -o.a;
     q.scale.set(2.3, 0.02, 2.5);
   });
-  many(G.box, P(wc[0]), w.walls, (q, o, i) => {
+  const plain = w.walls.filter(o => !o.h),
+    houses = w.walls.filter(o => o.h);
+  many(G.box, P(wc[0]), plain, (q, o, i) => {
     q.position.set(o.x, hh(i) / 2, o.z);
     q.rotation.y = -o.a;
     q.scale.set(2.05, hh(i), 1.9);
   });
-  many(G.box, P(wc[1]), w.walls, (q, o, i) => {
+  many(G.box, P(wc[1]), plain, (q, o, i) => {
     q.position.set(o.x, hh(i) + 0.1, o.z);
     q.rotation.y = -o.a;
     q.scale.set(2.12, 0.22, 2.05);
   });
+  // The city: a color for each kind of house, a flat roof and lit windows on the side you see
+  [[0x9a5a4a, 0xc98a6a], [0x4f6480, 0x8fa9c4], [0xa08a5c, 0xd9c48a], [0x5d5a78, 0xa39ac8]].forEach(([wall, roof], k) => {
+    const mine = houses.filter(o => o.h === k + 1),
+      top = 2.7 + k * 0.2;
+    if (!mine.length) return;
+    many(G.box, P(wall), mine, (q, o) => {
+      q.position.set(o.x, top / 2, o.z);
+      q.scale.set(1.92, top, 1.92);
+    });
+    many(G.box, P(roof), mine, (q, o) => {
+      q.position.set(o.x, top + 0.1, o.z);
+      q.scale.set(1.98, 0.22, 1.98);
+    });
+  });
+  const front = houses.filter(o => !houses.some(p => p.x === o.x && Math.abs(p.z - o.z - 1.9) < 0.1));
+  if (front.length)
+    many(G.box, P(0xffe3a0, { emissive: 0x8a6414 }), front, (q, o) => {
+      q.position.set(o.x, 1.6, o.z + 0.95);
+      q.scale.set(0.8, 0.9, 0.08);
+    });
   for (const a of w.areas) {
     if (a.t === 'ice') {
       flat(M.iceRim, a.x, 0.021, a.z, a.r * 1.07);
@@ -269,7 +291,7 @@ export function buildWorld(photo = false) {
     if (!m.dummy) dress(o, m.lvl);
     return o;
   };
-  if (!w.gates) R3.mages = w.mages.map(R3.makeMage);
+  if (!w.crowd) R3.mages = w.mages.map(R3.makeMage);
   const p = me();
   R3.cx = p ? p.x : 0;
   R3.cz = p ? p.z : 0;

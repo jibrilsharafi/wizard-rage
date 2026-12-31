@@ -1,6 +1,6 @@
 // The painted ground as flat shapes instead of a picture, so its edges are sharp from any distance.
-import { ISLES_START } from '../sim/arena.js';
-import { ARENA, biome, DUEL_MAP } from '../sim/index.js';
+import { ISLES_START, SECTORS } from '../sim/arena.js';
+import { ARENA, biome, DUEL_MAP, RUSH, STREET } from '../sim/index.js';
 
 const U = 512 / 53, // the sizes below are in steps of about 10 cm
   THIRD = 2.0944,
@@ -10,8 +10,10 @@ const U = 512 / 53, // the sizes below are in steps of about 10 cm
     F: ['#54403f', '#624a46', '#483637'],
     W: ['#7f9fae', '#8aabb9', '#7494a3'],
     E: ['#8d6a46', '#987450', '#80603f'],
+    C: ['#59616c', '#606873', '#525a65'],
+    G: ['#2f6b4a', '#37764f', '#295f42'],
   },
-  CRACKS = { F: '#e0552e', W: '#a3c4d0', E: '#6e5236' },
+  CRACKS = { F: '#e0552e', W: '#a3c4d0', E: '#6e5236', C: '#4a515b', G: '#4d5a36' },
   PATH = ['#8f8a70', '#7f8a72', '#9a9478'];
 
 const oval = (x, y, a, b, turn, n) => {
@@ -42,9 +44,10 @@ export function lands(map, a = ARENA[map]) {
   if (map === 4) return [['W', box(-extent, extent, extent)], ['M', circle(11)]]; // prettier-ignore
   const far = angle => [Math.cos(angle) * extent * 3, Math.sin(angle) * extent * 3];
   return [
-    ...[...'FWE'].map((b, i) => {
-      const a = -Math.PI + i * THIRD;
-      return [b, [[0, 0], far(a), far(a + THIRD / 2), far(a + THIRD)]];
+    ...[...(map === RUSH ? SECTORS : 'FWE')].map((b, i, all) => {
+      const wide = (2 * Math.PI) / all.length,
+        a = -Math.PI + i * wide;
+      return [b, [[0, 0], far(a), far(a + wide / 2), far(a + wide)]];
     }),
     ['M', circle(20)],
   ];
@@ -144,6 +147,23 @@ export function soil(map, a = ARENA[map]) {
       add(CRACKS[b], bar.map(p => [p[0] / U, p[1] / U]), (x + x0) / 2 / U, (y + y0) / 2 / U, (long / 2 + half) / U);
       el(CRACKS[b], x, y, half, half, 0);
     }
+  }
+  if (map === RUSH) {
+    // Pavements where the houses stand and dashes along the streets
+    layer = 3;
+    const n = Math.ceil(a.hx / STREET),
+      tile = (hex, x, z, w, h) => {
+        const c = [[x - w, z - h], [x + w, z - h], [x + w, z + h], [x - w, z + h]]; // prettier-ignore
+        if (c.every(p => biome(p[0], p[1], map) === 'C')) add(hex, c, x, z, Math.hypot(w, h));
+      };
+    for (let i = -n; i <= n; i++)
+      for (let j = -n; j <= n; j++) {
+        tile('#7b838e', (i + 0.5) * STREET, (j + 0.5) * STREET, 7.2, 7.2);
+        for (let k = 0; k < 4; k++) {
+          tile('#d8c888', i * STREET, j * STREET + 4.5 + k * 5, 0.13, 1.2);
+          tile('#d8c888', i * STREET + 4.5 + k * 5, j * STREET, 1.2, 0.13);
+        }
+      }
   }
   if (map === 1)
     for (let i = 0; i < 900; i++) {

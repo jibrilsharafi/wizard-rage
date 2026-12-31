@@ -65,7 +65,7 @@ function frame(ms) {
     prev = ms;
     return;
   }
-  const crowd = mode === 'match' && !!w.gates && !w.over && !document.hidden && $('book').hidden;
+  const crowd = mode === 'match' && !!w.crowd && !w.over && !document.hidden && $('book').hidden;
   if (prev) pace(Math.min(60, ms - prev), crowd);
   if (prev && crowd) checkPace(w, ms - prev);
   let dt = Math.min(0.05, (ms - prev) / 1000 || 0.016);

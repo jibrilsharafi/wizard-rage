@@ -3,7 +3,7 @@
    Spells are built from "zones": delayed strikes, lingering pools and vortexes. */
 
 export { TUNE, DEFAULTS, applyTuning } from './tuning.js';
-export { WR, NAMES, ARENA, BY_SIZE, SHARED, MIN_RUSH, RUSH, DUEL_MAP, groundOf, MAXUP, ULT } from './constants.js';
+export { WR, NAMES, ARENA, BY_SIZE, SHARED, MIN_RUSH, MOST_MAGES, RUSH, STREET, DUEL_MAP, groundOf, MAXUP, ULT } from './constants.js';
 export { create } from './worldgen.js';
 export { cardsLeft, createDuel, dealBot, DUEL_WINS, legalHand, newSeries, openHand, randomHand, scoreRound } from './duel.js';
 export { TIMES } from './constants.js';

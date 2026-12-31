@@ -1,7 +1,7 @@
 import { TUNE } from './tuning.js';
 // Builds a new match: walls, rivers, rocks, pads and mages.
 import { biome, hitWall, inside } from './arena.js';
-import { ARENA, BOTS, groundOf, MIN_RUSH, RUSH } from './constants.js';
+import { ARENA, BOTS, groundOf, MIN_RUSH, RUSH, STREET } from './constants.js';
 import { cleanCustom, CUSTOM_BASE, groundFor, placeTiles } from './custom.js';
 import { cleanLaws, crowdOf, LAW, law } from './laws.js';
 import { index } from './grid.js';
@@ -10,6 +10,24 @@ import { gem, heart } from './pickups.js';
 import { cleanPet, PET_KINDS } from './pets.js';
 import { pickOf } from './rules.js';
 import { cleanTeams, teamMages } from './teams.js';
+
+/** Buildings in the city of Rush Hour, one for each block between the streets. Some blocks stay empty, as squares. */
+function city(w, free) {
+  const { hx } = groundOf(w),
+    n = Math.ceil(hx / STREET);
+  for (let i = -n; i < n; i++)
+    for (let j = -n; j < n; j++) {
+      const x = (i + 0.5) * STREET,
+        z = (j + 0.5) * STREET,
+        [a, b] = [[2, 2], [2, 1], [1, 2]][(rnd(w) * 3) | 0], // blocks on each side of the middle one
+        h = 1 + ((rnd(w) * 4) | 0),
+        corners = [-9, 9].flatMap(p => [-9, 9].map(q => [x + p, z + q]));
+      if (rnd(w) < 0.18 || H(x, z) < 34 || !free(x, z, 7)) continue;
+      if (!corners.every(([p, q]) => biome(p, q, w.map) === 'C' && inside(w, p, q, 3))) continue;
+      // Full to the middle, or somebody could end up inside
+      for (let p = -a; p <= a; p++) for (let q = -b; q <= b; q++) w.walls.push({ x: x + p * 1.9, z: z + q * 1.9, a: 0, h });
+    }
+}
 
 function layout(w, spot, free) {
   const wall = (x, z, a) => {
@@ -37,8 +55,10 @@ function layout(w, spot, free) {
   if (w.map === 0 || w.map === RUSH)
     for (let i = 0; i < (w.map === RUSH ? groundOf(w).pads * 1.6 : 32); i++) {
       const p = spot(16, 10);
+      if (w.map === RUSH && biome(p.x, p.z, w.map) === 'C') continue;
       line(p.x, p.z, rnd(w) * 6.283, 7 + rnd(w) * 13, (rnd(w) - 0.5) * 0.34);
     }
+  if (w.map === RUSH) city(w, free);
   if (w.map === 1) {
     // A real maze: carve a path through every cell, then knock down extra walls so there is always a second way round
     const n = 11,
@@ -269,6 +289,7 @@ export function create({
   };
   if (map === RUSH) Object.assign(w, { ground: A, gates: [] });
   if (custom) Object.assign(w, { custom, ground: A });
+  if (map === RUSH || (custom && mages >= 40)) w.crowd = true; // draw and look up only what is near
   if (laws) w.laws = laws;
   const near = Math.min(1, A.hx / 77), // small maps keep less room free around the center
     spot = (min, g = 6) => {
@@ -301,6 +322,7 @@ export function create({
   if (map === RUSH) {
     put('lava', 'F', A.pads, 2.4, 4.6);
     put('ice', 'W', A.pads, 4, 8);
+    put('bush', 'G', A.pads * 0.6, 2.4, 3.4);
   }
   if (map === 0) {
     put('lava', 'F', 10, 2.4, 4.6);
@@ -352,7 +374,7 @@ export function create({
                 : q < 0.9
                   ? 1
                   : 0
-              : q < 0.7
+              : q < (b === 'G' ? 0.93 : b === 'C' ? 0.5 : 0.7)
                 ? 0
                 : 1,
       r = kind === 2 ? 0.8 : 0.8 + rnd(w) * (b === 'E' ? 1.5 : 0.9);
@@ -362,6 +384,15 @@ export function create({
       w.rocks.every(o => H(o.x - p.x, o.z - p.z) > o.r + r + 2.6)
     )
       w.rocks.push({ id: w.nid++, ...p, r, k: kind, b, hp: kind === 2 ? 1 : r * 42 });
+  }
+  // The trees that make a forest of it
+  for (let k = 0, c = 0; map === RUSH && k < 3000 && c < A.rocks * 0.4; k++) {
+    const p = spot(23, 3),
+      r = 0.9 + rnd(w) * 0.8;
+    if (biome(p.x, p.z, map) !== 'G' || !free(p.x, p.z, r) || hitWall(w, p.x, p.z, r + 1.5)) continue;
+    if (w.rocks.some(o => H(o.x - p.x, o.z - p.z) < o.r + r + 2.6)) continue;
+    w.rocks.push({ id: w.nid++, ...p, r, k: 0, b: 'G', hp: r * 42 });
+    c++;
   }
   if (law(w, 'crystal'))
     for (const o of w.rocks) if (rnd(w) < LAW.crystal * law(w, 'crystal')) Object.assign(o, { k: 2, r: 0.8, hp: 1 });
@@ -463,7 +494,7 @@ export function create({
         k: Math.min(1, [0.2, 0.48, 0.7, 1][skill] + (skill < 3 ? (rnd(w) - 0.5) * 0.14 : 0)),
       },
     });
-    if (w.gates && !me && i >= BOTS.length) w.mages[i].name += ' ' + (1 + Math.floor(i / BOTS.length));
+    if (w.crowd && !me && i >= BOTS.length) w.mages[i].name += ' ' + (1 + Math.floor(i / BOTS.length));
     if (!custom) w.rocks = w.rocks.filter(o => H(o.x - x, o.z - z) > o.r + 3); // what a player painted stays
   }
   if (!practice && n > 8)
@@ -480,7 +511,7 @@ export function create({
     else makeTeams(w, teams);
   }
   lawsOnMages(w);
-  if (w.gates) {
+  if (w.crowd) {
     index(w.rocks);
     index(w.areas);
   }

@@ -32,8 +32,8 @@ export function index(all) {
 export function beginTick(w) {
   // The host can move mages between ticks. Drops and scenery only change here.
   if (w.mages.length >= 40) index(w.mages);
-  if (w.gates) index(w.zones);
-  if (w.shots.length >= 40 || w.gates) index(w.shots);
+  if (w.crowd) index(w.zones);
+  if (w.shots.length >= 40 || w.crowd) index(w.shots);
   for (const all of [w.gems, w.hearts, w.rocks, w.pads, w.areas, w.gates, w.walls])
     if (all && all.length >= 40 && !grids.has(all)) index(all);
 }
