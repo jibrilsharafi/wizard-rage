@@ -7,7 +7,7 @@ The game is online in two places. A push updates only the first.
 | GitHub Pages | https://jibrilsharafi.github.io/wizard-rage/ | By itself, at every push to `main` |
 | itch.io | https://jibrilsharafi.itch.io/wizard-rage | By hand, one file |
 
-Update both every time, or friends with different versions may not find each other online.
+Update both every time, itch.io right after GitHub Pages and without asking again, or friends with different versions may not find each other online.
 
 ## 1. Prepare
 
