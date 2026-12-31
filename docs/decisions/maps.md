@@ -9,7 +9,7 @@
 - When: 25 Dec 2026 (9c25f56, c911557)
 
 ### Rush Hour, one commuter against up to 499 bots
-- Decided: A solo win in Wildlands opens Rush Hour, map 6, just before the drawn arena. Its radius is 340 m at 500 mages and scales with the square root of the crowd. It keeps the three Wildlands sectors, the four difficulties and its own Rage ladder. At the device limit the crowd rule reduces area by the same factor that would have increased the population.
+- Decided: A solo win in Wildlands opens Rush Hour, map 6, just before the drawn arena. Its radius is 340 m at 500 mages and scales with the square root of the crowd. It has five sectors (see "A city and a forest"), the four difficulties and its own Rage ladder. At the device limit the crowd rule reduces area by the same factor that would have increased the population.
 - Why: At Wildlands density only 112 of 500 Master bots were standing after 20 s. With 726 square meters per mage instead of 266, 254 were standing. The same seed finished with 500 distinct places and 149 trips by teleport. The storm waits 25 s and closes in 245 s so nobody has to spend the whole match walking.
 - Instead of: Bringing back the fallen, which would turn a solo fight into a race for repeated kills. Packing extra Rage bots beyond the device limit would break the frame budget.
 - When: 31 Dec 2026, version 1.7.4
@@ -19,7 +19,19 @@
 - Why: A warm device needs headroom. The menu uses 50 mages. During play the camera loads nearby mages and pets and attaches nearby blocks of scenery. A 12 m grid finds nearby objects in their original order.
 - Instead of: A fixed crowd for every device or removing opponents during play.
 - Note: In Chrome on the same PC, with an Intel Arc GPU, 500 mages ran at 16.7 ms a frame, 95th percentile 19.4 ms, on all three screen sizes. No phone was measured.
-- Note: Simulation only on this PC, Node 24, seed 843, 500 Master bots, first 1,200 ticks at 60 Hz. With the 1.7.2 simulation and the scaled Wildlands fixture in `node tests/crowd.mjs wild` the mean was 13.05 ms and p95 was 24.21 ms. Rush Hour with `node tests/crowd.mjs` measured 3.84 ms and 6.93 ms. These are different layouts. The scaled fixture stretches Wildlands beyond its original navigation bounds. `node tests/seeded.mjs` compares intermediate and final state in 13 ordinary matches against 1.7.2.
+- Note: Simulation only on this PC, Node 24, seed 843, 500 Master bots, first 1,200 ticks at 60 Hz. With the 1.7.2 simulation and the scaled Wildlands fixture in `node tests/crowd.mjs wild` the mean was 13.05 ms and p95 was 24.21 ms. Rush Hour with `node tests/crowd.mjs` measured 3.84 ms and 6.93 ms. These are different layouts. The scaled fixture stretches Wildlands beyond its original navigation bounds. `node tests/seeded.mjs` compares intermediate and final state in 13 ordinary matches against 1.7.3.
+- When: 31 Dec 2026, version 1.7.4
+
+### A city and a forest
+- Decided: Rush Hour has five equal sectors: volcano, city, snow, forest and canyon. The city has a street every 24 m and a solid building on most blocks. The forest has many more trees and bushes. The other maps do not change.
+- Why: On a map this large three grounds repeated themselves. Streets give long lines of fire and corners, trees give cover.
+- Instead of: Houses to walk into, which the camera from above could not show.
+- When: 31 Dec 2026, version 1.7.4
+
+### Guarded shrines
+- Decided: Each sector of Rush Hour has one shrine that is hard to reach, two when the radius is 200 m or more. Behind a ring of lava with one way in it gives 40 XP, 120 health and 3 spells in a row for 15 s. In a maze of two rings, with lava on both ways round, it gives 60 XP, full health and 4 in a row for 20 s. They rest for 60 s. The spells after the first do 60% of the damage. Blue and violet crystals show how many spells in a row it gives.
+- Why: Asked by the player: risk must pay, with prizes of different strength. In one match of 250 Master bots they were captured 7 times, as often as the four normal ones.
+- Instead of: Only more XP, which nobody would notice in a fight. Every spell at full damage, which would be three or four mages in one.
 - When: 31 Dec 2026, version 1.7.4
 
 ### The violet express
@@ -54,7 +66,14 @@
 - Decided: A slider sets how many mages play on a drawn arena, any number from 2 to 120. The rocks a player painted always stay, and mages start next to them.
 - Why: Four fixed sizes were a limit without a reason. With 2, 32, 64, 100 and 120 mages, three matches each, every match ended, and 120 cost about 1 ms a tick on a computer. Rocks used to disappear under who starts there, and with 120 mages there would be hardly any left.
 - Instead of: The buttons 8, 12, 20 and 32. More than 120, which is the limit for phones.
+- Note: Alone it now goes to 500, see "Up to 500 mages on a drawn arena".
 - When: 31 Dec 2026, version 1.7.2
+
+### Up to 500 mages on a drawn arena
+- Decided: Alone, the slider goes to 500 mages: one by one at first, then in larger steps. Above 120 the device is tested first with 900 ms of that very match, hidden, and the match gets as many mages as it can hold, never fewer than 120. A slow match lowers the number for the next one. With friends it stays at 120.
+- Why: Absurd matches are the point of the arena, and only the device knows how many mages it can hold.
+- Instead of: One limit for all, which is either low for a computer or too slow for a phone. More than 120 online, where a guest has to receive all of them.
+- When: 31 Dec 2026, version 1.7.4
 
 ### A drawn arena can be tiny or huge
 - Decided: A slider sets the size, from 3 x 3 to 23 x 23 tiles of 7 m. The drawing stays in the middle. The ground, the crystals, the hearts and the time of the storm follow the size.
