@@ -516,7 +516,8 @@ export default {
   'Match running': 'Partita in corso',
   'Join the game of {name}': 'Entra nella stanza di {name}',
   'Leave game': 'Lascia stanza',
-  'Custom arena, {name}': 'Arena personale, {name}',
+  'Custom arena': 'Arena personale',
+  'My arena': 'La mia arena',
   'Public game, anyone can join': 'Stanza pubblica, può entrare chiunque',
   'you': 'tu',
   'host': 'host',
@@ -758,6 +759,7 @@ export default {
 
   // Shared results
   'I beat {n} mages in Wizard Rage! ({where})': 'Ho battuto {n} maghi a Wizard Rage! ({where})',
+  'I beat {n} mage in Wizard Rage! ({where})': 'Ho battuto {n} mago a Wizard Rage! ({where})',
   'I placed {place} in Wizard Rage ({where}, {rivals})': '{place} posto a Wizard Rage ({where}, {rivals})',
   '{n} kill, {damage} damage, {time} survived': '{n} kill, {damage} danni, {time} in vita',
   '{n} kills, {damage} damage, {time} survived': '{n} kill, {damage} danni, {time} in vita',
@@ -814,7 +816,7 @@ export default {
   'Merlin has blocked you': 'Merlino non ti segue più',
   'Win a solo match on Master on each of the five maps.': 'Vinci una partita in solitaria a Master su ognuna delle cinque mappe.',
   'Conflict of interest': 'Conflitto di interessi',
-  'Win a match on an arena you drew.': "Vinci una partita in un'arena disegnata da te.",
+  'Win a match with 8 mages or more on an arena you drew.': "Vinci una partita con almeno 8 maghi in un'arena disegnata da te.",
   'Emotional support zoo': 'Zoo di supporto emotivo',
   'Win a match with each of the four pets.': 'Vinci una partita con ognuno dei quattro famigli.',
   'Talk to the rock': 'Come parlare a un muro',
@@ -1238,4 +1240,11 @@ export default {
   'Your matches have left the trophies. They have a page of their own, next to the cup.': 'Le tue partite hanno lasciato i trofei. Hanno una pagina tutta loro, accanto alla coppa.',
   'Two new trophies': 'Due nuovi trofei',
   'One for coming from behind, one for twenty kills in two teams. Both open new last words.': 'Uno per una rimonta, uno per venti kill a due squadre. Aprono nuove ultime parole.',
+  // What's new in 1.8.0
+  'The more, the deadlier.': 'Più amici, più nemici.',
+  'You pick the crowd': 'Tu scegli la folla',
+  'Your arena now holds from 2 to 120 mages. Yes, all in the same yard.': "La tua arena ora tiene da 2 a 120 maghi. Sì, tutti nello stesso cortile.",
+  'Just for laughs': 'Solo per ridere',
+  'Matches on your arena no longer count for wins and trophies, except the one for the arena.': "Le partite nella tua arena non contano più per vittorie e trofei, tranne quello dell'arena.",
+  'The rocks you paint in your arena are now all there.': "Le rocce che disegni nella tua arena ora ci sono tutte.",
 };

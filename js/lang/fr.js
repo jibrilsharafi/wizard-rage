@@ -568,7 +568,8 @@ export default {
   'Match running': 'Match en cours',
   'Join the game of {name}': 'Rejoindre la partie de {name}',
   'Leave game': 'Quitter la partie',
-  'Custom arena, {name}': 'Arène maison, {name}',
+  'Custom arena': 'Arène maison',
+  'My arena': 'Mon arène',
   'Public game, anyone can join': 'Partie publique, ouverte à tous',
   'you': 'toi',
   'host': 'hôte',
@@ -805,6 +806,7 @@ export default {
   'At least you have somebody to blame': "Au moins, c'est la faute des autres",
   // Shared results
   'I beat {n} mages in Wizard Rage! ({where})': "J'ai battu {n} mages dans Wizard Rage ! ({where})",
+  'I beat {n} mage in Wizard Rage! ({where})': "J'ai battu {n} mage dans Wizard Rage ! ({where})",
   'I placed {place} in Wizard Rage ({where}, {rivals})': "J'ai fini {place} dans Wizard Rage ({where}, {rivals})",
   'My team won in Wizard Rage! ({where}, {rivals})': 'Mon équipe a gagné dans Wizard Rage ! ({where}, {rivals})',
   'My team lost in Wizard Rage ({where}, {rivals})': 'Mon équipe a perdu dans Wizard Rage ({where}, {rivals})',
@@ -862,7 +864,7 @@ export default {
   'Merlin has blocked you': 'Merlin ne te suit plus',
   'Win a solo match on Master on each of the five maps.': 'Gagne un match solo en Maître sur chacune des cinq cartes.',
   'Conflict of interest': "Conflit d'intérêts",
-  'Win a match on an arena you drew.': 'Gagne un match sur une arène que tu as dessinée.',
+  'Win a match with 8 mages or more on an arena you drew.': 'Gagne un match à 8 mages ou plus sur une arène que tu as dessinée.',
   'Emotional support zoo': 'Zoo de soutien émotionnel',
   'Win a match with each of the four pets.': 'Gagne un match avec chacun des quatre familiers.',
   'Talk to the rock': 'Parle à mon golem',
@@ -1194,4 +1196,11 @@ export default {
   'Your matches have left the trophies. They have a page of their own, next to the cup.': 'Tes matchs ont quitté les trophées. Ils ont leur propre page, à côté de la coupe.',
   'Two new trophies': 'Deux nouveaux trophées',
   'One for coming from behind, one for twenty kills in two teams. Both open new last words.': 'Un pour une remontée, un pour vingt kills à deux équipes. Ils débloquent de nouveaux derniers mots.',
+  // What's new in 1.8.0
+  'The more, the deadlier.': "Plus on est de fous, moins on vit.",
+  'You pick the crowd': 'La foule, c’est toi',
+  'Your arena now holds from 2 to 120 mages. Yes, all in the same yard.': 'Ton arène accueille maintenant de 2 à 120 mages. Oui, tous dans la même cour.',
+  'Just for laughs': 'Juste pour rire',
+  'Matches on your arena no longer count for wins and trophies, except the one for the arena.': "Les matchs dans ton arène ne comptent plus pour les victoires ni les trophées, sauf celui de l'arène.",
+  'The rocks you paint in your arena are now all there.': 'Les rochers que tu dessines dans ton arène y sont maintenant tous.',
 };

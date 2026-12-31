@@ -593,7 +593,8 @@ export default {
   'Match running': 'Match läuft',
   'Join the game of {name}': 'Dem Spiel von {name} beitreten',
   'Leave game': 'Spiel verlassen',
-  'Custom arena, {name}': 'Eigene Arena, {name}',
+  'Custom arena': 'Eigene Arena',
+  'My arena': 'Meine Arena',
   'Public game, anyone can join': 'Offenes Spiel, alle dürfen rein',
   'you': 'du',
   'host': 'Host',
@@ -850,6 +851,7 @@ export default {
 
   // Shared results
   'I beat {n} mages in Wizard Rage! ({where})': '{n} Magier in Wizard Rage besiegt! ({where})',
+  'I beat {n} mage in Wizard Rage! ({where})': '{n} Magier in Wizard Rage besiegt! ({where})',
   'I placed {place} in Wizard Rage ({where}, {rivals})': '{place} Platz in Wizard Rage ({where}, {rivals})',
   'My team won in Wizard Rage! ({where}, {rivals})': 'Mein Team hat in Wizard Rage gewonnen! ({where}, {rivals})',
   'My team lost in Wizard Rage ({where}, {rivals})': 'Mein Team hat in Wizard Rage verloren ({where}, {rivals})',
@@ -908,7 +910,7 @@ export default {
   'Merlin has blocked you': 'Merlin hat dich blockiert',
   'Win a solo match on Master on each of the five maps.': 'Gewinne solo auf Meister ein Match auf jeder der fünf Maps.',
   'Conflict of interest': 'Klarer Heimvorteil',
-  'Win a match on an arena you drew.': 'Gewinne ein Match in einer selbst gemalten Arena.',
+  'Win a match with 8 mages or more on an arena you drew.': 'Gewinne ein Match mit mindestens 8 Magiern in einer selbst gemalten Arena.',
   'Emotional support zoo': 'Zoo für die Seele',
   'Win a match with each of the four pets.': 'Gewinne je ein Match mit jedem der vier Tiere.',
   'Talk to the rock': 'Stein des Anstoßes',
@@ -1251,4 +1253,11 @@ export default {
   'Your matches have left the trophies. They have a page of their own, next to the cup.': 'Deine Matches sind bei den Trophäen ausgezogen. Sie haben eine eigene Seite, neben dem Pokal.',
   'Two new trophies': 'Zwei neue Trophäen',
   'One for coming from behind, one for twenty kills in two teams. Both open new last words.': 'Eine für einen Sieg aus dem Rückstand, eine für zwanzig Kills mit zwei Teams. Beide bringen neue letzte Worte.',
+  // What's new in 1.8.0
+  'The more, the deadlier.': 'Je mehr, desto kürzer.',
+  'You pick the crowd': 'Du bestimmst das Gedränge',
+  'Your arena now holds from 2 to 120 mages. Yes, all in the same yard.': 'In deine Arena passen jetzt 2 bis 120 Magier. Ja, alle in denselben Hof.',
+  'Just for laughs': 'Nur zum Spaß',
+  'Matches on your arena no longer count for wins and trophies, except the one for the arena.': 'Matches in deiner Arena zählen nicht mehr für Siege und Trophäen, außer für die der Arena.',
+  'The rocks you paint in your arena are now all there.': 'Die Felsen, die du in deine Arena malst, sind jetzt alle da.',
 };
