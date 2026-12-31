@@ -65,9 +65,11 @@ function frame(ms) {
   let dt = Math.min(0.05, (ms - prev) / 1000 || 0.016);
   prev = ms;
   const p = me(),
-    choosing = p && (p.alive || p.lives > 0) && !!p.offer && p.offer.length > 0;
-  if (choosing && pickAsk === null && !(net && net.pend) && !$('hud').hidden) askPick();
-  if ((!choosing || $('hud').hidden) && !$('pick').hidden) {
+    waiting = p && SIM.waitingToReturn(w, p),
+    canPick = p && (p.alive || p.lives > 0 || waiting),
+    choosing = canPick && !w.over && p.offer?.length && (!$('hud').hidden || (waiting && !$('watch').hidden));
+  if (choosing && pickAsk === null && !net?.pend) askPick();
+  if (!choosing && !$('pick').hidden) {
     $('pick').hidden = true;
     setShown('');
   }
@@ -120,7 +122,7 @@ function frame(ms) {
     if (net && !$('lobby').hidden) renderLobby();
   }
   duelStep(dt);
-  if (tipT > 0 && (setTipT(tipT - dt) <= 0 || !p || !p.alive)) hideTip();
+  if (tipT > 0 && (setTipT(tipT - dt) <= 0 || !choosing)) hideTip();
   if (toastT > 0 && setToastT(toastT - dt) <= 0) $('toast').style.opacity = 0;
   music({ ...moodOf(w, me(), mode), muted: !!save.mute, hidden: document.hidden });
 }

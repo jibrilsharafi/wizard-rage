@@ -192,7 +192,9 @@ export function initInput() {
   addEventListener('keydown', e => {
     const at = e.target.closest?.('input, button');
     // Typing, or pressing a menu button with Enter or Space, is not playing
-    if (e.repeat || at?.matches('input') || (at && $('hud').hidden)) return;
+    if (e.repeat || at?.matches('input')) return;
+    if (/^Digit[123]$/.test(e.code)) choose(+e.code[5] - 1);
+    if (at && $('hud').hidden) return;
     keys[e.code] = 1;
     if (mode !== 'demo' && !$('hud').hidden) {
       if (e.code === castKey()) {
@@ -203,7 +205,6 @@ export function initInput() {
         e.preventDefault();
         setUltAsk(1.2);
       }
-      if (/^Digit[123]$/.test(e.code)) choose(+e.code[5] - 1);
     }
   });
   addEventListener('keyup', e => {

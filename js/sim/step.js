@@ -110,7 +110,7 @@ export function walk(w, m, i, dt) {
     if (!m.dummy && !w.puppet)
       for (const o of w.pads)
         // On a drawn arena full of pads nobody would ever land, so the storm switches them off
-        if (H(o.x - m.x, o.z - m.z) < 1.5 && !(w.custom && H(o.x, o.z) > w.ring)) {
+        if (H(o.x - m.x, o.z - m.z) < 1.5 && !(w.custom && H(o.x, o.z) >= w.ring)) {
           m.air = 0.85;
           m.dx = o.dx;
           m.dz = o.dz;
@@ -132,6 +132,8 @@ export function walk(w, m, i, dt) {
   return { face, on, R, wet };
 }
 
+export const waitingToReturn = (w, m) => !!w.teams && !w.over && !m.place && (m.down || m.back > 0);
+
 /** One choice at a time: the state owns the offer, players only send an index. */
 function choose(w, m, i) {
   if (m.lvl - 1 <= m.n) return;
@@ -147,7 +149,7 @@ function choose(w, m, i) {
       m.up[o] = (m.up[o] || 0) + 1;
       if (o === 'hp') {
         m.max += 22;
-        m.hp += 30;
+        if (m.alive) m.hp += 30;
       }
     }
     m.hp = Math.min(m.max, m.hp);
@@ -173,6 +175,7 @@ export function step(w, inputs, dt) {
   for (const m of w.mages) {
     if (!m.alive) {
       if (w.duel) waitToReturn(w, m, inputs[m.id] || {}, dt);
+      else if (!m.bot && waitingToReturn(w, m)) choose(w, m, inputs[m.id] || {});
       continue;
     }
     const i = m.dummy ? { x: 0, z: 0 } : m.bot ? think(w, m, dt) : inputs[m.id] || { x: 0, z: 0 };
@@ -216,7 +219,7 @@ export function step(w, inputs, dt) {
             }
       }
     }
-    if (R > w.ring) {
+    if (R > w.ring || (w.custom && !w.ring)) {
       m.st = (m.st || 0) + dt;
       if (m.st > 0.5) {
         m.st = 0;

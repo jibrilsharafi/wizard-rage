@@ -172,6 +172,34 @@
   grid-column: 2;
   text-align: left;
 }
+/* The scoreboard and controls keep their own rows while a fallen player chooses. */
+#watch #pick {
+  grid-area: 2 / 1;
+  position: static;
+  padding: 0;
+  margin-bottom: 6px;
+}
+#watch #pick .low {
+  position: static;
+  margin: 0 auto;
+}
+#watch #pick:not([hidden]) ~ #watchSee,
+#watch #pick:has(#tip:not([hidden])) .low {
+  display: none;
+}
+#watch #tip {
+  position: static;
+  margin: 0 auto;
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  #watch #pick .low {
+    width: min(100%, 440px);
+  }
+  #watch #tip {
+    max-width: 100%;
+    font-size: 13px;
+  }
+}
 #end {
   background: #0c272dec;
 }

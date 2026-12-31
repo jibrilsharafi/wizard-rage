@@ -18,7 +18,8 @@ let hold = null;
 
 export function choose(i) {
   const p = me();
-  if (!p || !p.offer || !p.offer[i] || pickAsk !== null || performance.now() - openedPick < 250) return;
+  if ($('pick').hidden || $('pick').style.visibility === 'hidden') return;
+  if (!p?.offer?.[i] || pickAsk !== null || performance.now() - openedPick < 250) return;
   setPickAsk(i);
   hideTip();
   if (SIM.ptype(p) === 'el') {
@@ -63,7 +64,11 @@ export function askPick() {
     n = p.picks.length,
     due = p.lvl - 1 - p.n,
     key = [p.n, due].join();
-  if (key === shown) return;
+  if (key === shown && !$('pick').hidden) return;
+  // Let the watch layout reserve space for these same cards, including while the list is open.
+  const anchor = $('watch').hidden ? $('hud') : $('watchScore');
+  if (anchor.nextElementSibling !== $('pick')) anchor.after($('pick'));
+  $('pick').hidden = false;
   if (+shown.split(',')[0] !== p.n || !shown) openedPick = performance.now();
   shown = key;
   $('pickT').textContent =
@@ -76,7 +81,6 @@ export function askPick() {
         : `<button class="up" data-i="${i}">${ic(upIcon(p, o))}<b>${upName(p, o)[0]}</b><span>${change(p, o, p.up[o] || 0, (p.up[o] || 0) + 1)}</span>${key}</button>`;
     })
     .join('');
-  $('pick').hidden = false;
 }
 
 export function initPicks() {

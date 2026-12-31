@@ -185,6 +185,7 @@ export function snap(i) {
       e1(Math.min(m.last, 3) * 25) +
       e1(m.shcd > 0 ? m.shcd * 10 : 0) +
       e1(m.mcd > 0 ? m.mcd * 6 : 0) +
+      (m.alive ? '' : e1(m.lvl) + e2(pc(m.picks)) + e2(m.max)) +
       e2(Math.floor(m.xp)) + // friends share halves
       e1(m.n) +
       KEYS.map(k => e1(m.up[k] || 0)).join('') +

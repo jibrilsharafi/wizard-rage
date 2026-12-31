@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as SIM from '../js/sim/index.js';
+import { sideKills, standing } from '../js/core/ranking.js';
 import { setMeId, setNet, setWorld } from '../js/core/state.js';
 import { hostInputs, queueEvents, say, snap, watchers } from '../js/net/host.js';
 import { readSnap } from '../js/net/guest.js';
@@ -245,6 +246,68 @@ const receive = (guest, net, id, s) => {
   setMeId(id);
   readSnap(s);
 };
+
+test('a guest counts both sides but waits for fresh kill totals after each fall', () => {
+  const start = { map: 3, humans: ['F', 'W'], teams: [0, 1] },
+    host = SIM.create(start),
+    guest = SIM.create(start),
+    server = online(host.rocks),
+    client = listening(guest);
+  for (const sq of [4, 20, 24, 28, 40]) {
+    const m = host.mages[1];
+    if (sq === 24) Object.assign(m, { alive: true, down: false, back: 0 });
+    else if (m.alive) SIM.fall(host, m, 0);
+    setWorld(host);
+    setNet(server);
+    server.sq = sq;
+    receive(guest, client, 1, snap(1));
+    assert.deepEqual(standing(guest, 1), standing(host, 1));
+    assert.deepEqual(sideKills(guest, 1, true), sq % 20 ? null : sideKills(host, 1));
+  }
+});
+
+test('a guest can take an element and the next upgrade while down, once each', () => {
+  for (const size of [0, 2]) {
+    const start = { map: 3, humans: ['F', 'W'], teams: [0, 0], size },
+      host = SIM.create(start),
+      guest = SIM.create(start),
+      m = host.mages[1],
+      p = guest.mages[1],
+      client = listening(guest),
+      input = [7, 1, 0, 0, 0, 0, -1, 0],
+      server = online(host.rocks, { gid: 7, rm: { peers: () => [{ peer: 'g1', presence: { i: input } }] } });
+    const tick = () => {
+      setWorld(host);
+      setNet(server);
+      SIM.step(host, hostInputs({ x: 0, z: 0 }), 1 / 60);
+      server.sq++;
+      receive(guest, client, 1, snap(1));
+    };
+    Object.assign(m, { lvl: 6, n: 3 });
+    SIM.fall(host, m, -1);
+    tick();
+    assert.ok(!p.alive && p.down);
+    assert.equal(p.back > 0, !size);
+    assert.equal(p.lvl, 6);
+    assert.deepEqual(p.offer, ['F', 'W', 'E']);
+    input[6] = p.n;
+    input[7] = 2;
+    client.pend = [p.n, 2];
+    tick();
+    assert.equal(client.pend, null);
+    assert.equal(p.picks, 'WE');
+    tick();
+    assert.equal(p.n, 4);
+    assert.deepEqual(p.offer, m.offer);
+    const upgrade = p.offer[0];
+    input[6] = p.n;
+    input[7] = 0;
+    tick();
+    assert.equal(p.up[upgrade], 1);
+    assert.equal(p.max, m.max);
+    assert.equal(p.alive, false);
+  }
+});
 
 test('two teams: host and guest have the same sides, rocks and winner', () => {
   for (const [winner, id] of [[0, 1], [1, 2], [0, 2], [-1, 1]]) {

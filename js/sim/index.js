@@ -13,6 +13,6 @@ export { fall } from './combat.js';
 export { aim } from './aim.js';
 export { allies, choices, cleanSplit, cleanTeams, foes, seats, SPLITS, teamLeft, teamMages, teamShare, teamsIn, teamsLeft, teamsOf, winningTeam } from './teams.js';
 export { raiseTime, twoTeams, untilStand } from './raise.js';
-export { step, walk } from './step.js';
+export { step, waitingToReturn, walk } from './step.js';
 export { ringAt, inward, biome } from './arena.js';
 export { spellDamage, pure, spell, need, main, cnt, shCap, flow, trio, pw, ptype, recipe, hitDamage, ultCooldown } from './rules.js';

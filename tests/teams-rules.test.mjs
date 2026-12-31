@@ -15,6 +15,27 @@ function scene(places, more = {}) {
   places.forEach(([, x, z], i) => Object.assign(w.mages[i], { x, z, fx: 1, fz: 0, cd: 0 }));
   return w;
 }
+
+test('only people who can come back can spend a choice while down', () => {
+  for (const size of [0, 2]) {
+    const w = scene([[0, 0, 0], [0, 10, 0], [1, 20, 0], [1, 23, 0]], { size }),
+      [m, friend] = w.mages;
+    m.lvl = friend.lvl = 3;
+    SIM.fall(w, m, -1);
+    SIM.step(w, {}, 1 / 60);
+    assert.ok(m.offer);
+    SIM.step(w, { 0: STILL }, 1 / 60);
+    assert.equal(m.n, 1);
+    assert.equal(m.alive, false);
+    friend.bot = true;
+    SIM.fall(w, friend, -1);
+    SIM.step(w, { 0: STILL }, 1 / 60);
+    assert.equal(friend.n, 0);
+    assert.equal(m.n, size ? 1 : 2);
+    assert.equal(SIM.waitingToReturn(w, m), !size);
+  }
+});
+
 const run = (w, seconds, inputs = {}, each = () => {}) => {
   const all = Object.fromEntries(w.mages.map(m => [m.id, inputs[m.id] || STILL]));
   for (let i = 0; i < seconds * 60; i++) {

@@ -65,7 +65,9 @@ export function readSnap(s) {
     m.tx = x;
     m.tz = z;
   }
-  for (const m of w.mages) if (all || alive.has(m.id)) m.alive = alive.has(m.id);
+  for (const m of w.mages) if (all || m.id === meId || alive.has(m.id)) m.alive = alive.has(m.id);
+  // While standing we stop receiving the ranking. Wait for a fresh one after the next fall.
+  if (own && !w.over && w.ranked) w.ranked = false;
   const me1 = w.mages[meId];
   {
     const m = me1,
@@ -79,6 +81,8 @@ export function readSnap(s) {
       last = r.a() / 25,
       shcd = r.a() / 10,
       mcd = r.a() / 6,
+      // A fallen mage can still build a spell between snapshots.
+      build = own ? null : { lvl: r.a(), picks: pd(r.b()), max: r.b() },
       xp = r.b(),
       k = r.a(),
       up = {};
@@ -93,6 +97,7 @@ export function readSnap(s) {
     for (let j = r.a(); j--;) of.push(PK[r.a()]);
     Object.assign(m, {
       cd,
+      ...build,
       ucd: u,
       rec,
       heat,
