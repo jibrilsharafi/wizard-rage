@@ -1228,6 +1228,7 @@ export default {
   'You {mine}, {name} {theirs}': 'Tu {mine}, {name} {theirs}',
   'All your duels: you {mine}, {name} {theirs}': 'Tutti i duelli tra voi: tu {mine}, {name} {theirs}',
   // What's new in 1.7.0
+  'On a computer, each upgrade card shows the key that takes it.': 'Al computer ogni carta mostra il tasto per sceglierla.',
   'Death is now a short break.': 'La morte ora è una breve pausa.',
   "Two teams, anybody's match": 'Due squadre, partita aperta',
   'Who falls is back in five seconds. After a minute and a half the last stand decides it all.': "Chi cade torna in cinque secondi. Dopo un minuto e mezzo l'ultima resistenza decide tutto.",

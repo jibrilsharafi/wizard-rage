@@ -5,6 +5,10 @@ import { t } from './lang.js';
 
 export const CHANGES = [
   {
+    version: '1.7.1',
+    fixes: [['rise', t('On a computer, each upgrade card shows the key that takes it.')]],
+  },
+  {
     version: '1.7.0',
     title: t('Death is now a short break.'),
     notes: [
