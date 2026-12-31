@@ -9,10 +9,11 @@
 - Note: Since version 1.1.0 the notice is gold and louder, because it matters (c3ade1c).
 
 ### Every change that a player notices is a version
-- Decided: 1.0.1 for a fix, 1.1.0 for something new, 2.0.0 for a different game.
+- Decided: 1.0.1 for a fix or for more of something that is already there, 1.1.0 for something new, 2.0.0 for a different game.
 - Why: Without a new number nobody is told to reload.
 - When: 25 Dec 2026 (1b747a0)
 - Note: The help with aiming came out as 1.0.1 although it was new. Why is not recorded.
+- Note: Since 31 Dec 2026 more of the same is a small version too, such as a larger arena or a larger map.
 
 ### Notes for players
 - Decided: Each version has a title and at most six notes, each with an icon, a title and one short line.
