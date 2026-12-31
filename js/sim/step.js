@@ -134,9 +134,16 @@ export function walk(w, m, i, dt) {
 
 export const waitingToReturn = (w, m) => !!w.teams && !w.over && !m.place && (m.down || m.back > 0);
 
+const COUNTED = ['place', 'kills', 'dealt', 'hurt', 'cured', 'raised'];
+/** The mages play on behind the result, but what they did in the match stays as it was at its last moment. */
+function closeCount(w) {
+  w.final ??= w.mages.map(m => COUNTED.map(k => m[k]));
+  w.mages.forEach((m, i) => COUNTED.forEach((k, j) => (m[k] = w.final[i][j])));
+}
+
 /** One choice at a time: the state owns the offer, players only send an index. */
 function choose(w, m, i) {
-  if (m.lvl - 1 <= m.n) return;
+  if (w.over || m.lvl - 1 <= m.n) return;
   if (!m.offer) m.offer = offer(w, m);
   const c = m.bot ? botPick(w, m) : i.pick,
     o = m.offer[c];
@@ -268,7 +275,7 @@ export function step(w, inputs, dt) {
           break;
         }
       }
-    while ((!w.practice || w.school) && m.xp >= need(m.lvl)) {
+    while (!w.over && (!w.practice || w.school) && m.xp >= need(m.lvl)) {
       m.xp -= need(m.lvl);
       m.lvl++;
       m.max += 5;
@@ -331,4 +338,5 @@ export function step(w, inputs, dt) {
       if (w.duel) w.winner = a[0] ? a[0].id : -1; // -1 when both lost their last life at once
     }
   }
+  if (w.over) closeCount(w);
 }

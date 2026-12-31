@@ -99,3 +99,21 @@ test('what a guest receives at the end of the largest match still fits', () => {
   const { length } = snap(1);
   assert.ok(length < 8000, `${length} characters`);
 });
+
+test('once the match is over the mages play on, but the ranking stays the same', () => {
+  for (const about of [{ player: 'F' }, { player: 'F', teams: [0], size: 0 }]) {
+    const w = SIM.create({ seed: 5, map: 3, ...about }),
+      page = () => ranking(w, w.mages[0]).map(({ m, place }) => [m.id, place, m.kills, m.dealt, m.hurt, m.cured, m.raised, m.lvl, m.picks]);
+    for (let n = 0; !w.over && n < 60 * 600; n++) SIM.step(w, {}, 1 / 30);
+    assert.ok(w.over);
+    const end = page(),
+      winner = w.mages.find(m => m.place === 1),
+      last = w.mages.find(m => m.alive);
+    if (last) Object.assign(last, { hp: last.max / 2, xp: 999 });
+    for (let n = 0; n < 30; n++) SIM.step(w, {}, 1 / 30);
+    if (last) hurt(w, last, 9999, -1);
+    for (let n = 0; n < 30 * 20; n++) SIM.step(w, {}, 1 / 30);
+    assert.deepEqual(page(), end);
+    assert.equal(winner.place, 1);
+  }
+});

@@ -115,6 +115,7 @@ export default {
   'You can choose upgrades while you wait to come back.': 'Tu peux choisir tes améliorations en attendant de revenir.',
   'You can paint or erase the center of your arena.': 'Tu peux peindre ou effacer le centre de ton arène.',
   'The editor shows the round ground and every tile fits.': 'Dans l’éditeur, le terrain est rond et toutes les cases tiennent dedans.',
+  'The ranking no longer changes once the match is over.': 'Le classement ne change plus une fois le match terminé.',
   'The maps on the home screen are large on every screen.': 'Les cartes de l’accueil sont grandes sur tous les écrans.',
   // Duel
   'Round {n}': 'Manche {n}',

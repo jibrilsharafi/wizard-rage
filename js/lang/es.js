@@ -111,6 +111,7 @@ export default {
   'You can choose upgrades while you wait to come back.': 'Puedes elegir mejoras mientras esperas para volver.',
   'You can paint or erase the center of your arena.': 'Puedes pintar o borrar el centro de tu arena.',
   'The editor shows the round ground and every tile fits.': 'El editor muestra el terreno redondo y todas las casillas caben dentro.',
+  'The ranking no longer changes once the match is over.': 'La clasificación ya no cambia cuando termina la partida.',
   'The maps on the home screen are large on every screen.': 'Los mapas del inicio se ven grandes en cualquier pantalla.',
   'Round {n}': 'Ronda {n}',
   'You both fell. Same spells, once more.': 'Doble caída. Otra vez, con los mismos hechizos.',

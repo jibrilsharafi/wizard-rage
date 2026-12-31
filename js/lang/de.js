@@ -119,6 +119,7 @@ export default {
   'You can choose upgrades while you wait to come back.': 'Du kannst beim Warten auf deine Rückkehr Verbesserungen wählen.',
   'You can paint or erase the center of your arena.': 'Du kannst die Mitte deiner Arena bemalen oder löschen.',
   'The editor shows the round ground and every tile fits.': 'Der Editor zeigt das runde Spielfeld und alle Felder passen hinein.',
+  'The ranking no longer changes once the match is over.': 'Die Rangliste ändert sich nach dem Ende des Matches nicht mehr.',
   'The maps on the home screen are large on every screen.': 'Die Karten auf der Startseite sind auf jedem Bildschirm groß.',
 
   // Duel

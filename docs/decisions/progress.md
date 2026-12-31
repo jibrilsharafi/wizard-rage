@@ -77,7 +77,7 @@
 - Why: To see who did what, above all with friends and in a team, where the end screen only told your part.
 - Instead of: The list on the end screen itself, where a hundred lines push Play again out of sight. How long each mage lived, which says the same as the place.
 - When: 31 Dec 2026, version 1.7.0
-- Note: On a phone the numbers go under the name, each one with its word: seven columns do not fit, and icons alone have to be learned. What a shield takes is not health lost, and coming back alone is not healing. Online the host sends what everybody did only to who has fallen or finished, so the ranking gives no help to who still fights. Damage and health arrive rounded to ten.
+- Note: On a phone the numbers go under the name, each one with its word: seven columns do not fit, and icons alone have to be learned. What a shield takes is not health lost, and coming back alone is not healing. Online the host sends what everybody did only to who has fallen or finished, so the ranking gives no help to who still fights. Damage and health arrive rounded to ten. Once the match is over the mages go on playing behind the result, but levels, places and numbers stay as they were at the end (1.7.3).
 
 ### Longer life without equipment
 - Decided: What keeps the game going after Master is Rage, the daily challenge and the medals of the spells. None of them makes a mage stronger.
