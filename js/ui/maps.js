@@ -275,6 +275,7 @@ export function drawMaps() {
   for (const c of reels) {
     follow(c);
     paint(c);
+    if (ORDER[c.at] !== chosen() && isOpen(ORDER[c.at])) settle(c); // the card in the middle has just opened
   }
   drawSkills();
 }
