@@ -54,7 +54,7 @@ export function initRanking() {
     drawn = '';
     draw();
     show('ranking');
-    $('rankBody').querySelector('.mine').scrollIntoView({ block: 'center' });
+    $('ranking').scrollTop = 0; // from the first place, also when it was left further down
   });
   $('rankBack').onclick = () => show(from);
 }
