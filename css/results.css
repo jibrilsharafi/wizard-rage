@@ -176,8 +176,68 @@
   font-size: 18px;
 }
 #watch {
-  justify-content: flex-end;
+  display: grid;
+  grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr) auto;
+  padding: max(8px, env(safe-area-inset-top)) var(--right) max(8px, env(safe-area-inset-bottom)) var(--left);
   pointer-events: none;
+}
+#watchScore {
+  grid-area: 1 / 1 / 2 / -1;
+  justify-self: center;
+  width: min(100%, 410px);
+  margin-bottom: 6px;
+  padding: 5px 8px;
+  border-radius: 14px;
+  background: #0c272df2;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+#watchCount,
+#watchCount b,
+#watchCount small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+#watchCount b {
+  color: #8fe3ff;
+}
+#watchCount b + b {
+  color: #ffa9cb;
+}
+#watchCount strong {
+  font-size: 24px;
+  line-height: 1.1;
+}
+#watchCount small {
+  gap: 3px;
+  font-size: 15px;
+}
+#watchLead {
+  position: relative;
+  height: 6px;
+  margin: 5px 4px;
+}
+#watchTime {
+  color: var(--dim);
+  font-size: 14px;
+}
+#watch > .low {
+  grid-area: 4 / 1 / 5 / -1;
+  align-self: end;
+}
+#watchX {
+  padding: 6px 10px;
+}
+#watch :is(#watchSee, #watchList) {
+  align-self: start;
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  pointer-events: auto;
 }
 #watch .row {
   pointer-events: auto;
@@ -242,10 +302,8 @@
 }
 /* How the mage you watch is doing, away from the middle where they fight */
 #watchSee {
-  position: absolute;
-  top: max(10px, env(safe-area-inset-top));
-  left: max(12px, env(safe-area-inset-left));
-  width: min(300px, calc(100% - 24px));
+  grid-area: 3 / 1;
+  width: min(300px, 100%);
   font-size: 15px;
   text-shadow: 0 1px 3px #000;
 }
@@ -260,7 +318,11 @@
 #watchSee .bd {
   padding: 6px 10px;
 }
+#watchSee .bd .ics {
+  font-size: 18px;
+}
 #watchSee .bd > b {
+  overflow-wrap: anywhere;
   flex: 1;
   font-size: 16px;
 }
@@ -290,7 +352,7 @@
   flex-wrap: nowrap;
 }
 #watchSee .uc span {
-  padding: 3px 6px;
+  padding: 3px 4px;
   gap: 3px;
 }
 #watchSee .uc .i {
@@ -334,6 +396,7 @@
   color: var(--gold);
 }
 #watchT {
+  font-size: 16px;
   overflow-wrap: anywhere;
   padding: 2px 4px;
   border-radius: 12px;
@@ -345,6 +408,12 @@
 /* What is inside is written again while you press, and the press must stay on the button */
 :is(#watchT, #watchList button) * {
   pointer-events: none;
+}
+#watchT .eye {
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 5px;
+  color: var(--gold);
 }
 #watchT:not(:disabled) > span::after {
   content: '\00a0▾';
@@ -366,21 +435,18 @@
 }
 /* Whom to watch: at the right on a computer, over the numbers on a phone */
 #watchList {
-  position: absolute;
-  z-index: 1;
-  top: max(10px, env(safe-area-inset-top));
-  right: max(12px, env(safe-area-inset-right));
-  width: min(280px, calc(100% - 24px));
-  max-height: calc(100% - 280px);
+  grid-area: 2 / 2 / 4 / 3;
+  width: 280px;
   padding: 0 8px 8px;
   border-radius: 14px;
   background: #0c272df2;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  overscroll-behavior: contain;
-  pointer-events: auto;
 }
-@media (max-width: 600px) {
+@media (max-width: 640px) and (min-height: 521px) {
+  #watchList {
+    grid-area: 3 / 1;
+    justify-self: center;
+    width: min(100%, 320px);
+  }
   #watch:has(#watchList:not([hidden])) #watchSee {
     display: none;
   }
@@ -657,29 +723,43 @@
   }
 }
 @media (max-height: 520px) and (orientation: landscape) {
-  #watchSee {
-    width: 270px;
-    font-size: 14px;
+  #watch > .low {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    max-width: 740px;
+    column-gap: 8px;
+  }
+  #lift {
+    grid-column: 1 / -1;
+    padding: 5px 10px 9px;
+    margin-bottom: 4px;
+    font-size: 15px;
+  }
+  #watch .row {
+    grid-row: 2;
+    grid-column: 1;
+    gap: 5px;
+    padding: 4px;
   }
   #cheer {
-    position: absolute;
-    top: 10px;
-    right: max(12px, env(safe-area-inset-right));
-    width: 168px;
-    flex-wrap: wrap;
+    grid-area: 2 / 2;
+    margin: 0;
+    gap: 3px;
   }
   #cheer button {
-    flex: 1 0 30%;
+    flex: none;
+    width: clamp(32px, 6vw, 46px);
+    font-size: 21px;
   }
   #watchList {
-    max-height: calc(100% - 118px);
+    width: min(30vw, 240px);
   }
-  #watch:has(#watchList:not([hidden])) :is(#cheer, #lift) {
-    display: none;
+  #watchSee {
+    width: min(330px, 100%);
+    font-size: 14px;
   }
-  /* The buttons are just below, and higher up while a friend may come */
-  #watchSee li:nth-child(n + 4),
-  #watch:has(#lift:not([hidden])) #watchSee li:nth-child(n + 2) {
+  #watchSee li:nth-child(n + 2) {
     display: none;
   }
 }

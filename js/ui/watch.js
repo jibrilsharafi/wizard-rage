@@ -5,20 +5,23 @@ import { $, esc, face, ic, show } from '../core/dom.js';
 import { label } from '../core/label.js';
 import { t } from '../core/lang.js';
 import { movesOf } from '../core/moves.js';
+import { sideKills, standing } from '../core/ranking.js';
 import { friendly, me, net, setWatch, sideOf, w, watched, watchGroups, watchNext, watchPeople } from '../core/state.js';
 import { did } from '../core/tally.js';
-import { teamTitle } from '../core/team-result.js';
 import { ultIcon } from '../core/ult-icons.js';
 import { watchers } from '../net/host.js';
 import { sayEmoji } from '../net/sync.js';
 import { drawTrophyButton } from './trophies.js';
-import { eyesText, leftText, sayButtons, spellName } from './hud.js';
+import { mmss } from './widgets.js';
+import { aliveText, drawLead, eyesText, leftText, sayButtons, spellName, standText } from './hud.js';
 
 let from = 'dead',
   goOn = () => {},
   drawn = '',
   listed = '', // the teams and the names in the list, in order
   titled = '',
+  counted = '',
+  finalTime = '',
   chosen = -1,
   open = false;
 const roomy = matchMedia('(min-width: 900px) and (min-height: 521px)'); // the list has a place of its own, see results.css
@@ -27,6 +30,7 @@ const roomy = matchMedia('(min-width: 900px) and (min-height: 521px)'); // the l
 export function openWatch(screen) {
   if (w.over) return;
   from = screen;
+  finalTime = '';
   watchPeople();
   open = roomy.matches;
   chosen = -1;
@@ -74,19 +78,50 @@ function sheet(m) {
   );
 }
 
-const teamName = team => (team === me().team ? t('Your team') : t('Team {n}', { n: team + 1 }));
+const ours = () => from !== 'lobby' && !me().place;
+const teamName = team => {
+  if (ours() && team === me().team) return t('Your team');
+  return w.size ? t('Team {n}', { n: team + 1 }) : t(team ? 'Moon' : 'Sun');
+};
+
+function score(team) {
+  const left = standing(w, team);
+  if (!w.teams) return aliveText(left[0]);
+  const blue = teamName(team);
+  if (w.size) return `<b>${blue} ${left[0]}/${w.size}</b> · ${leftText(left)}`;
+  const pink = ours() ? t('Others') : teamName(1 - team),
+    kills = sideKills(w, team, net && !net.host),
+    total = i => kills ? `<small role="img" aria-label="${t(kills[i] === 1 ? '{n} kill' : '{n} kills', { n: kills[i] })}">${ic('skull')}${kills[i]}</small>` : '';
+  return `<b>${total(0)}${blue} <strong>${left[0]}</strong></b> : <b><strong>${left[1]}</strong> ${pink}${total(1)}</b>`;
+}
+
+function stormText() {
+  const wait = SIM.groundOf(w).wait - w.t;
+  if (wait > 0) return t('Storm in {time}', { time: mmss(Math.ceil(wait)) });
+  return w.ring > SIM.ringAt(w, Infinity) ? t('Storm closing') : t('Storm closed');
+}
+
+function drawScore() {
+  const team = sideOf().team,
+    counts = score(team),
+    stand = SIM.twoTeams(w) && (SIM.untilStand(w) ? standText() : t('Last stand')),
+    clock = w.over ? (finalTime ||= mmss(w.t)) : [mmss(w.t), stand, stormText()].filter(Boolean).join(' · ');
+  if (counts !== counted) $('watchCount').innerHTML = counted = counts;
+  if ($('watchTime').textContent !== clock) $('watchTime').textContent = clock;
+  drawLead($('watchLead'), team);
+}
 
 /**
  * Everyone you can watch, team by team. The buttons are made again only when somebody falls or comes back, and in between they only
  * change: a button made again between press and release never gets the click.
  */
 function drawList(k) {
-  const box = $('watchList'),
-    groups = watchGroups(),
-    key = JSON.stringify(groups.map(g => [g.team, w.size, ...g.mages.map(m => [m.id, label(m)])])),
-    side = sideOf();
+  const box = $('watchList');
   box.hidden = !open || w.over || !k;
   if (box.hidden) return;
+  const groups = watchGroups(),
+    key = ours() + JSON.stringify(groups.map(g => [g.team, w.size, ...g.mages.map(m => [m.id, label(m)])])),
+    side = sideOf();
   if (key !== listed) {
     listed = key;
     chosen = -1;
@@ -104,9 +139,10 @@ function drawList(k) {
       level = t('Lv {n}', { n: m.lvl }),
       [, lv, bar] = b.children;
     if (lv.textContent !== level) lv.textContent = level;
-    bar.style.setProperty('--p', `${Math.min(100, Math.ceil((m.hp / m.max) * 100))}%`);
+    const health = Math.min(100, Math.ceil((m.hp / m.max) * 100)) + '%';
+    if (bar.style.getPropertyValue('--p') !== health) bar.style.setProperty('--p', health);
     b.classList.toggle('friend', friendly(side, m));
-    b.setAttribute('aria-pressed', m === k);
+    if (chosen !== k.id) b.setAttribute('aria-pressed', m === k);
     if (m === k && chosen !== k.id) b.scrollIntoView({ block: 'nearest' });
   }
   for (const h of box.querySelectorAll('h3')) h.classList.toggle('friend', h.dataset.team !== '' && +h.dataset.team === side.team);
@@ -115,10 +151,13 @@ function drawList(k) {
 
 /** What the line at the bottom says. */
 function title(k) {
-  if (w.over && w.teams) return teamTitle(w, me());
-  if (!k) return t('Nobody won the match');
+  if (w.over && w.teams) {
+    const winner = SIM.winningTeam(w);
+    return winner >= 0 ? t('{name} won the match', { name: teamName(winner) }) : t('Nobody won the match');
+  }
+  if (!k) return w.over ? t('Nobody won the match') : '';
   if (w.over) return t('{name} won the match', { name: label(k) });
-  return t('{name}, level {level}. {left}', { name: label(k), level: k.lvl, left: leftText() });
+  return label(k) + ' · ' + t('Lv {n}', { n: k.lvl }).replace(' ', '\u00a0');
 }
 
 /** How far your own mage is from coming back, or how far the nearest friend is. */
@@ -134,19 +173,21 @@ function drawRise(p) {
 
 /** Runs at every frame while you watch. When the match ends there is nobody else to watch, and the only way is the lobby. */
 export function drawWatch() {
+  drawScore();
   const k = watched(),
-    text = `${k && w.teams && !w.over ? `<b class="side">${teamName(k.team)}</b>` : ''}<span>${esc(title(k))}</span>`;
+    text = `${k && w.teams && !w.over ? `<b class="side">${teamName(k.team)}</b>` : ''}<span>${k && !w.over ? ic('eye') : ''}${esc(title(k))}</span>`;
   if (titled !== text) $('watchT').innerHTML = titled = text;
   $('watchT').disabled = w.over || !k;
-  $('watchT').setAttribute('aria-expanded', open && !w.over);
+  const expanded = String(open && !w.over && !!k);
+  if ($('watchT').getAttribute('aria-expanded') !== expanded) $('watchT').setAttribute('aria-expanded', expanded);
   drawList(k);
-  for (const b of $('watch').querySelectorAll('[data-watch]')) b.hidden = w.over;
-  $('watch').classList.toggle('over', w.over);
+  for (const b of $('watch').querySelectorAll('[data-watch]')) b.hidden = w.over || !k;
+  $('watch').classList.toggle('over', w.over || !k);
   drawRise(me());
   face($('watchX'), 'arrow', net && (w.over || from === 'lobby') ? t('Back to lobby') : t('Back'));
   $('watchSee').hidden = !k;
   $('cheer').hidden = !k || !net;
-  if (!k) return;
+  if (!k || !$('pick').hidden) return;
   const page = `${sheet(k)}<ul aria-label="${t('Last moves')}">${movesOf(w, k.id).map(q => moveLine(k, q)).join('')}</ul>`;
   if (page !== drawn) $('watchSee').innerHTML = drawn = page;
 }

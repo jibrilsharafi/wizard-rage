@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as SIM from '../js/sim/index.js';
 import { movesOf, noteMove } from '../js/core/moves.js';
+import { sideKills, standing } from '../js/core/ranking.js';
 import { fresh, friendly, setMode, setWatch, setWorld, sideOf, watched, watchGroups, watchNext, watchPeople } from '../js/core/state.js';
 
 const match = () => {
@@ -12,6 +13,50 @@ const match = () => {
   fresh();
   return w;
 };
+
+test('the score counts only standing mages, including hidden ones, without listing enemies', () => {
+  const solo = match();
+  assert.deepEqual(standing(solo), [11]);
+  assert.equal(sideKills(solo), null);
+  for (const size of [2, 4]) {
+    const w = SIM.create({ map: 3, player: 'F', teams: [0], size });
+    setWorld(w);
+    const own = w.mages[0];
+    own.alive = false;
+    for (const m of w.mages) {
+      if (m.team === 1) m.alive = false;
+      if (m.team === 2) m.hid = true;
+    }
+    assert.deepEqual(standing(w, 0), [size - 1, 12 / size - 1]);
+    assert.deepEqual(watchGroups().map(g => g.team), [0]);
+    assert.equal(sideKills(w, 0), null);
+    for (const m of w.mages) if (!m.team) m.alive = false;
+    own.place = 2;
+    setMode('match');
+    setWatch(w.mages.find(m => m.team === 2).id);
+    assert.deepEqual(standing(w, sideOf().team), [size, 12 / size - 2]);
+    setMode('demo');
+  }
+});
+
+test('two teams count the living and all kills from the blue side', () => {
+  const w = SIM.create({ map: 0, mages: 100, player: 'F', teams: [1] });
+  for (const team of [0, 1]) {
+    const side = w.mages.filter(m => m.team === team);
+    for (const m of side.slice(team ? 23 : 31)) Object.assign(m, { alive: false, down: true, back: 3 });
+    side[0].kills = 2;
+    side[49].kills = team + 4;
+  }
+  assert.deepEqual(standing(w, 1), [23, 31]);
+  assert.deepEqual(standing(w, 0), [31, 23]);
+  assert.deepEqual(sideKills(w, 1), [7, 6]);
+  assert.equal(sideKills(w, 0, true), null);
+  w.ranked = true;
+  assert.deepEqual(sideKills(w, 0, true), [6, 7]);
+  w.mages[0].kills = 90;
+  assert.equal(sideKills(w, 0, true), null);
+  assert.deepEqual(sideKills(w, 0), [6, 95]);
+});
 
 test('watching starts from a person, not from the bot that won', () => {
   const w = match();

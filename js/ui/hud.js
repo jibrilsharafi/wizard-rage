@@ -3,6 +3,7 @@ import * as SIM from '../sim/index.js';
 import { lawText, levelName, MAPS, PERK, pureText, trioText, ROM, SAY, SAY_NAME, STEP, STY, ULTD, UPS, upIcon, upName } from '../core/content.js';
 import { $, face, ic } from '../core/dom.js';
 import { decimals, t } from '../core/lang.js';
+import { standing } from '../core/ranking.js';
 import { me, net, w } from '../core/state.js';
 import { ultIcon } from '../core/ult-icons.js';
 import { stillPlaying, watchers } from '../net/host.js';
@@ -22,32 +23,31 @@ export const eyesText = n => (n ? `<span class="eyes" role="img" aria-label="${t
 /** The six emojis, in the match and while you watch. */
 export const sayButtons = () => SAY.map((s, i) => `<button data-say="${i}" aria-label="${SAY_NAME[i]}">${s}</button>`).join('');
 
-/** How many mages are left: [all], [yours, theirs] with two teams, or [yours, teams] with squads. */
-const standing = () => (w.teams ? [SIM.teamLeft(w, me().team), w.size ? SIM.teamsLeft(w) : SIM.teamLeft(w, 1 - me().team)] : [w.mages.filter(m => m.alive).length]);
+export const aliveText = n => t('{n} of {all} alive', { n, all: w.mages.length });
 const teamsLeft = ([ours, theirs]) =>
   w.size
     ? t(theirs === 1 ? '{ours} of your team alive, {n} team left' : '{ours} of your team alive, {n} teams left', { ours, n: theirs })
     : t('{ours} of your team alive, {theirs} of the others', { ours, theirs });
 /** The same in few words. */
-export const leftText = ([a, b] = standing()) =>
+export const leftText = ([a, b]) =>
   w.size ? t(b === 1 ? '{n} team' : '{n} teams', { n: b }) : t('{n} alive', { n: w.teams ? `${a}\u00a0:\u00a0${b}` : a });
 const sides = left =>
   `<span class="sides" role="img" aria-label="${teamsLeft(left)}">${w.size ? `<b>${left[0]}</b>/${w.size}</span> · ${leftText(left)}` : `<b>${left[0]}</b> : <b>${left[1]}</b></span>`}`;
 
 /** With two teams, how long the fallen still come back alone. */
-const standText = () => t('Last stand in {time}', { time: mmss(Math.ceil(SIM.untilStand(w))) });
+export const standText = () => t('Last stand in {time}', { time: mmss(Math.ceil(SIM.untilStand(w))) });
 const stand = () => (SIM.untilStand(w) ? ` <span class="stand" role="img" aria-label="${standText()}">${ic('glass')}${mmss(Math.ceil(SIM.untilStand(w)))}</span>` : '');
 
 /** With two teams, a bar that moves towards the stronger one. */
-function drawLead() {
-  const box = $('lead');
-  box.hidden = !SIM.twoTeams(w);
-  if (box.hidden) return;
-  const n = Math.round(SIM.teamShare(w, me().team) * 100);
+export function drawLead(box, team) {
+  const hidden = !SIM.twoTeams(w);
+  if (box.hidden !== hidden) box.hidden = hidden;
+  if (hidden) return;
+  const n = Math.round(SIM.teamShare(w, team) * 100);
   if (box.dataset.n === String(n)) return;
   box.dataset.n = n;
   box.style.setProperty('--n', `${n}%`);
-  box.setAttribute('aria-label', t('Strength of your team: {n}%', { n }));
+  if (box.id === 'lead') box.setAttribute('aria-label', t('Strength of your team: {n}%', { n }));
 }
 
 let hk = '',
@@ -55,8 +55,8 @@ let hk = '',
 
 export function hud(force) {
   const p = me(),
-    left = standing();
-  drawLead();
+    left = standing(w, p.team);
+  drawLead($('lead'), p.team);
   const c = $('cast'),
     q = Math.max(0, p.cd) / SIM.spell(p.picks, p.up).cd;
   c.style.setProperty('--p', (1 - q) * 100 + '%');
@@ -97,7 +97,7 @@ export function hud(force) {
   face($('quit'), w.practice && !w.lesson ? 'arrow' : 'leave', w.lesson ? t('Leave tutorial') : w.practice ? t('Back to guide') : t(w.duel ? 'Leave duel' : 'Leave match'));
   $('facts').innerHTML = w.practice || w.lesson
     ? `<b>${t(w.lesson ? 'Tutorial' : 'Practice')}</b>`
-    : `<b>${w.duel ? t('Duel') : w.custom ? t('Custom arena') : MAPS[w.map]}, ${net ? t('online') : levelName(w.skill, w.rage)}</b><span>${w.duel ? duelLine() : w.teams ? teamsLeft(left) : t('{n} of {all} alive', { n: left[0], all: w.mages.length })}, ${mmss(w.t)}</span>${SIM.untilStand(w) ? `<span>${standText()}</span>` : ''}<span>${kills}, ${t('{n} damage', { n: Math.round(p.dealt) })}</span>${w.laws ? `<span class="laws">${Object.entries(w.laws).map(([k, n]) => lawText(k, n)).join(' · ')}</span>` : ''}`;
+    : `<b>${w.duel ? t('Duel') : w.custom ? t('Custom arena') : MAPS[w.map]}, ${net ? t('online') : levelName(w.skill, w.rage)}</b><span>${w.duel ? duelLine() : w.teams ? teamsLeft(left) : aliveText(left[0])}, ${mmss(w.t)}</span>${SIM.untilStand(w) ? `<span>${standText()}</span>` : ''}<span>${kills}, ${t('{n} damage', { n: Math.round(p.dealt) })}</span>${w.laws ? `<span class="laws">${Object.entries(w.laws).map(([k, n]) => lawText(k, n)).join(' · ')}</span>` : ''}`;
   $('lv').style.setProperty('--x', ((w.practice && !w.lesson) || w.duel ? 100 : (p.xp / SIM.need(p.lvl)) * 100) + '%');
   $('ics').innerHTML = [...p.picks.slice(0, 3)].map(ic).join('');
   $('ups').innerHTML =

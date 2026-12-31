@@ -174,7 +174,7 @@
 <div class="setting slide"><label for="arenaMages">Mages</label><input id="arenaMages" type="range"><output id="arenaCount" for="arenaMages"></output></div>
 <div class="setting slide"><label for="arenaSize">Size</label><input id="arenaSize" type="range"><output id="arenaSide" for="arenaSize"></output></div>
 <div class="palette" id="brush" role="group" aria-label="What to paint"></div>
-<div id="mapGrid" role="group" aria-label="Arena"></div>
+<div class="ground"><div id="mapGrid" role="group" aria-label="Arena"></div></div>
 <p class="note" id="arenaNote" role="status"></p>
 <div class="home-actions"><button class="plain" data-icon="bin" id="clearMap">Clear</button><button class="plain" data-icon="dice" id="mixMap">Surprise me</button></div>
 </div></section>
@@ -187,13 +187,12 @@
 <div id="says" class="panel" hidden></div>
 <div id="coach" role="status" hidden><div><button class="plain" data-icon="skip" id="coachSkip" aria-label="Skip tutorial">Skip</button><b id="coachT"></b><small id="coachN"></small><p id="coachP"></p><div id="coachBar"><i></i></div><button class="big" data-icon="start" id="coachGo" hidden>Play</button></div></div>
 <div id="hand" aria-hidden="true" hidden></div>
-<div id="tip" role="status" hidden></div>
 <div id="toast" role="status"></div>
 <button id="ult" aria-label="Cast ultimate" hidden><span id="ui"></span><b id="ucd"></b></button>
 <button id="cast" aria-label="Cast spell"><span id="ics"></span><b id="cd"></b></button>
 </section>
 
-<section id="pick" class="screen" hidden><div class="low"><h2 id="pickT" role="status"></h2><div class="trio" id="next"></div></div></section>
+<section id="pick" class="screen" hidden><div class="low"><h2 id="pickT" role="status"></h2><div class="trio" id="next"></div></div><div id="tip" role="status" hidden></div></section>
 <section id="lobby" class="screen" hidden><div class="low"><header class="top"><h2>Play online</h2><button class="plain" id="lobBack"></button></header>
 <div id="lobOut"><div class="segments modes" role="group" aria-label="What to play"></div><p id="lobHow">A friend invited you. You choose your element after you join.</p>
 <div id="findBox"><h3>Play with anyone</h3><p class="note" id="findT" role="status"></p><ul id="games"></ul><button class="big" data-icon="plus" id="mkOpen">Create public game</button></div>
@@ -211,7 +210,9 @@
 <p id="lobMsg" role="status"></p></div></section>
 <section id="duel" class="screen page" hidden><div class="in"><header><h2>Duel</h2><button class="plain" id="duelBack"></button></header><div id="duelBody"></div></div></section>
 <section id="dead" class="screen" hidden><div class="low"><h2>You died</h2><p class="joke" id="deadJoke"></p><p id="deadBy"></p><div id="deadS"></div><ul id="deadL" aria-label="Damage you took in your last seconds"></ul><button class="big" data-icon="start" id="deadAgain">Play again</button><div class="row"><button class="plain" id="deadGo"></button><button class="plain" id="deadShare"></button></div><button class="plain wide" data-icon="eye" id="deadEye">Watch</button></div></section>
-<section id="watch" class="screen" hidden><div id="watchSee"></div><div id="watchList" role="group" aria-label="Whom to watch" hidden></div><div class="low"><div id="lift" hidden><span></span><i></i></div><div id="cheer" role="group" aria-label="Send an emoji"></div><div class="row"><button data-watch="-1" aria-label="Previous mage">‹</button><button id="watchT" aria-expanded="false" aria-controls="watchList"></button><button data-watch="1" aria-label="Next mage">›</button><button class="plain" data-icon="arrow" id="watchX">Back</button></div></div></section>
+<section id="watch" class="screen" hidden>
+<div id="watchScore"><div id="watchCount"></div><div id="watchLead" aria-hidden="true"><i></i></div><div id="watchTime"></div></div>
+<div id="watchSee"></div><div id="watchList" role="group" aria-label="Whom to watch" hidden></div><div class="low"><div id="lift" hidden><span></span><i></i></div><div id="cheer" role="group" aria-label="Send an emoji"></div><div class="row"><button data-watch="-1" aria-label="Previous mage">‹</button><button id="watchT" aria-expanded="false" aria-controls="watchList"></button><button data-watch="1" aria-label="Next mage">›</button><button class="plain" data-icon="arrow" id="watchX">Back</button></div></div></section>
 <section id="end" class="screen" hidden><div class="low"><h2 id="endT"></h2><p class="joke" id="endJoke"></p><div id="endD"></div><button class="big" data-icon="start" id="endAgain">Play again</button><div class="row"><button class="plain" id="endGo"></button><button class="plain" id="endShare"></button></div><button class="plain wide" data-icon="eye" id="endEye" hidden>Watch</button></div></section>
 
 <section id="book" class="screen" hidden><div class="in">

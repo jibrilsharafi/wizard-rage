@@ -121,6 +121,12 @@
 - Why: The result belongs to the team, so it is not known when you fall. Watching the other team, or seeing who hides, would tell a friend where to look.
 - When: 29 Dec 2026, version 1.5.0
 
+### Choose spells while waiting to come back
+- Decided: A fallen player can use earned upgrades and elements while waiting for a friend or a countdown. While watching, the cards take the place of the other mage's stats. Once out, the player can only watch.
+- Why: A player can plan the next spell before getting back into the fight.
+- Instead of: Saving every choice for the first moments back. Bots still choose on return because drawing their offers earlier would change the random choices of the other mages.
+- When: 31 Dec 2026, version 1.7.3
+
 ### Team matches have their own count
 - Decided: Won and lost team matches are counted apart, as duels are. They give no wins, no medals for spells and open nothing on the maps. They do count as finished matches, and kills, damage and level count as always.
 - Why: One side of two wins half of the times, one mage of a hundred does not. With the same count, trophies such as 100 wins would lose their value.
@@ -182,6 +188,12 @@
 - Decided: While you watch you see the spell, the ultimate, kills, damage, health and upgrades of that mage, their last four moves, and the numbers of their hits. The same spell again only counts up.
 - Why: Watching only a mage that runs around was dull.
 - When: 29 Dec 2026, version 1.4.0
+
+### The score stays above the fight
+- Decided: Watch shows the time, storm and living mages. Pairs and fours see their squad and the teams left. Two teams see both sides, their strength, kills and the last stand. Blue follows the mage you watch. From the lobby or after elimination the names are Sun and Moon or squad numbers.
+- Why: Seeing one mage's health did not tell how a match of fifty against fifty was going. The name below now identifies who you follow. On short screens cheers sit beside the controls so the return message stays visible.
+- Instead of: Repeating counts beside the name, exposing enemy names while your team fights, or sending more data. Guests wait for a full ranking to count kills and omit totals if a packed count hits its limit.
+- When: 31 Dec 2026, version 1.7.3
 
 ### Who died can cheer
 - Decided: While you watch you can send the same six emojis, at most one every second and a half. They rise beside the mage you watch with your name, and everyone who sees that mage sees them.
