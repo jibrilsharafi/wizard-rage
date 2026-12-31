@@ -16,6 +16,8 @@ import { MAX_PEOPLE } from './link.js';
 import { lineUp, myPeer, seen } from './room.js';
 import { myLook } from '../render/gear.js';
 import { buildWorld } from '../render/world.js';
+import { measure, testing } from '../render/probe.js';
+import { showWhole } from '../ui/overview.js';
 import { hud } from '../ui/hud.js';
 import { drop } from '../ui/input.js';
 import { setShown } from '../ui/picks.js';
@@ -37,7 +39,7 @@ function begin(g, ps, id) {
   setWorld(
     g.duel
       ? SIM.createDuel({ seed, hands: ps.map(p => p[2]), humans: 2, pets })
-      : SIM.create({ seed, humans: ps.map(p => p[2]), map: cleanMap(g.mp), skill, custom, pets, ...teams }),
+      : SIM.create({ seed, humans: ps.map(p => p[2]), map: cleanMap(g.mp), mages: cleanMap(g.mp) === SIM.RUSH ? g.mages | 0 : undefined, skill, custom, pets, ...teams }),
   );
   w.gid = g.id;
   ps.forEach((p, i) => {
@@ -55,12 +57,22 @@ function begin(g, ps, id) {
   buildWorld();
   show('hud');
   hud(true);
+  showWhole();
 }
 
-export function hostStart() {
+/** A crowd starts after a test of this device, which runs the match for everybody. */
+export async function hostStart() {
+  if (testing || lineUp().length < 2 || stillPlaying().length) return; // nobody to play with yet, or somebody has not finished
+  const { rm, custom } = net,
+    crowd = custom ? custom.mages > SIM.MOST_MAGES : cleanMap(selectedMap()) === SIM.RUSH,
+    mages = crowd ? await measure(null, custom) : undefined;
+  if (net?.rm === rm) startNow(custom && { ...custom, mages: mages ?? custom.mages }, mages);
+}
+
+function startNow(custom, mages) {
   const [own, ...cl] = lineUp(),
     seat = p => cleanTeam(net.seats?.[p.peer]);
-  if (!cl.length || stillPlaying().length) return; // nobody to play with yet, or somebody has not finished
+  if (!cl.length) return; // they left during the test
   const sd = (Math.random() * 1e6) | 0,
     ps = [
       [own.peer, net.nm, net.el, country(), myPet(), packSelf(myLook()), seat(own), myId()],
@@ -70,8 +82,8 @@ export function hostStart() {
     ];
   fresher(ps);
   const g = {
-    id: net.gid, sd, ps, skill: net.custom ? customSkill() : selectedSkill(cleanMap(selectedMap())),
-    mp: net.custom ? CUSTOM_BASE : cleanMap(selectedMap()), custom: net.custom, teams: net.teams,
+    id: net.gid, sd, ps, mages, skill: custom ? customSkill() : selectedSkill(cleanMap(selectedMap())),
+    mp: custom ? CUSTOM_BASE : cleanMap(selectedMap()), custom, teams: net.teams,
   };
   begin(g, ps, 0);
   net.rm.presence({ g, s: null });

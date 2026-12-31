@@ -69,6 +69,81 @@ for (const map of SIM.SHARED)
     assert.ok(biggest < 8000, `${biggest} characters`);
   });
 
+const GRID = { mages: 500, grid: '.'.repeat(23 * 23) };
+for (const [name, start] of Object.entries({
+  'Rush Hour': { map: SIM.RUSH, mages: 500 },
+  'Rush Hour in fours': { map: SIM.RUSH, mages: 500, teams: [0, 0], size: 4 },
+  'a drawn arena': { custom: GRID },
+}))
+  test(`${name} with 500 mages reaches a guest`, () => {
+    const about = { seed: 3, humans: ['F', 'W'], ...start },
+      host = SIM.create(about),
+      guest = SIM.create(about),
+      hostNet = { host: true, ids: ['host', 'g1'], ack: {}, gone: {}, lines: [], look: {}, eyes: {}, said: {}, saidAt: {}, sq: 0, rocks: [...host.rocks] },
+      guestNet = { rocks: [...guest.rocks], hist: [], lastSq: -1, lastEv: 7999, pend: null },
+      mine = host.mages[1];
+    assert.equal(host.mages.length, 500);
+    assert.deepEqual(guest.mages.map(m => [m.x, m.z]), host.mages.map(m => [m.x, m.z]));
+    host.mages.forEach(m => (m.bot = true));
+    // A crowd around the guest is the most that has to travel
+    for (const m of host.mages.slice(2, 120)) Object.assign(m, { x: mine.x + (m.id % 11) - 5, z: mine.z + (m.id % 13) - 6, picks: 'FFWE' });
+    let biggest = 0;
+    const tell = () => {
+      setWorld(host);
+      setNet(hostNet);
+      queueEvents();
+      host.ev.length = 0;
+      hostNet.sq++;
+      const s = snap(1);
+      biggest = Math.max(biggest, s.length);
+      setWorld(guest);
+      setNet(guestNet);
+      setMeId(1);
+      readSnap(s);
+      guest.ev.length = 0;
+    };
+    for (let i = 0; i < 400; i++) {
+      SIM.step(host, {}, 1 / 60);
+      if (i % 3 === 0) tell();
+    }
+    for (let i = 0; i < 20; i++) tell(); // everybody has come round once
+    host.mages.forEach((m, k) => {
+      assert.equal(guest.mages[k].alive, m.alive, `mage ${k}`);
+      if (!m.alive) return;
+      near(guest.mages[k].tx, m.x, 0.06);
+      near(guest.mages[k].tz, m.z, 0.06);
+      assert.equal(guest.mages[k].lvl, m.lvl);
+      assert.equal(guest.mages[k].picks, m.picks);
+    });
+    assert.equal(guest.rocks.length, host.rocks.length);
+    host.over = true;
+    for (let i = 0; i < 24; i++) tell();
+    assert.ok(guest.ranked);
+    host.mages.forEach((m, k) => assert.equal(guest.mages[k].place, m.place));
+    host.mages.forEach((m, k) => k !== 1 && assert.equal(guest.mages[k].kills, m.kills));
+    assert.ok(biggest < 8000, `${biggest} characters`);
+  });
+
+test('the prize of a guarded shrine and a trip by teleport reach a guest', () => {
+  const about = { seed: 3, map: SIM.RUSH, mages: 50, humans: ['F', 'W'] },
+    host = SIM.create(about),
+    guest = SIM.create(about),
+    { x, z } = host.mages[1];
+  setNet({ ids: ['host', 'g1'], ack: {}, gone: {}, lines: [], look: {}, eyes: {}, said: {}, saidAt: {}, sq: 0, rocks: [...host.rocks] });
+  setWorld(host);
+  host.ev = [{ t: 'shrine', id: 1, x, z, row: 4 }, { t: 'teleport', id: 1, x, z }];
+  queueEvents();
+  const s = snap(1);
+  setWorld(guest);
+  setNet({ rocks: [...guest.rocks], hist: [], lastSq: -1, lastEv: 7999, pend: null });
+  setMeId(1);
+  readSnap(s);
+  assert.deepEqual(guest.ev.map(e => e.t), ['shrine', 'teleport']);
+  assert.equal(guest.ev[0].row, 4);
+  assert.equal(guest.mages[1].volley, SIM.TUNE.guarded[4].last);
+  near(guest.ev[1].x, x, 0.02);
+});
+
 test('a guest sees what the pets do and their own timers', () => {
   const start = { seed: 3, map: 3, humans: ['F', 'W'], pets: ['golem', 'wisp'] },
     host = SIM.create(start),

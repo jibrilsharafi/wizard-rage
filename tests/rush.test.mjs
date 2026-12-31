@@ -10,15 +10,19 @@ import { openGate } from '../js/sim/gates.js';
 import { index, move, nearby, take } from '../js/sim/grid.js';
 import { think } from '../js/sim/bots.js';
 
-test('only the solo ladder adds Rush Hour', () => {
+test('Rush Hour is on the ladder and online, never in the daily challenge', () => {
   assert.deepEqual(SHARED, [3, 4, 2, 1, 0]);
   assert.deepEqual(BY_SIZE, [...SHARED, 6]);
   assert.equal(DUEL_MAP, 5);
-  assert.equal(cleanMap(RUSH), 0);
+  assert.equal(cleanMap(RUSH), RUSH);
+  assert.equal(cleanMap(DUEL_MAP), 0);
   for (let day = -700; day <= 700; day++) assert.ok(SHARED.includes(challenge(day).map));
   const w = create({ map: RUSH, humans: ['F', 'E'], teams: [0, 1], mages: 501 });
-  assert.equal(w.teams, undefined);
-  assert.equal(w.mages.filter(m => !m.bot).length, 1);
+  assert.ok(!w.teams, 'nobody comes back alone, so there are no two teams');
+  assert.equal(w.mages.filter(m => !m.bot).length, 2);
+  const pairs = create({ map: RUSH, humans: ['F', 'E'], teams: [0, 0], size: 2, mages: 100 });
+  assert.equal(pairs.mages.length, 100);
+  assert.equal(pairs.mages[0].team, pairs.mages[1].team);
   assert.equal(w.mages.length, 500);
   assert.equal(w.ground.hx, ARENA[RUSH].hx);
   assert.ok(w.gates.length && w.gates.length === w.pads.length);

@@ -283,10 +283,10 @@ export function create({
   mages = custom ? custom.mages : mages ?? ARENA[map].mages;
   laws = practice || custom ? null : cleanLaws(laws);
   if (map === RUSH) {
-    teams = null;
+    if (!size) teams = null; // pairs and fours only: nobody comes back alone
     mages = Math.min(ARENA[map].mages, Math.max(MIN_RUSH, Math.floor(mages) || MIN_RUSH));
   } else mages = crowdOf(laws, mages);
-  const hs = map === RUSH && humans ? humans.slice(0, 1) : humans || (player ? [player] : []);
+  const hs = humans || (player ? [player] : []);
   mages = Math.max(mages, hs.length); // a small map makes room for everyone
   teams = practice ? null : cleanTeams(teams, hs.length, size);
   if (teams) mages = teamMages(mages, teams, size);

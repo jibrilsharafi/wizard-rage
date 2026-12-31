@@ -109,7 +109,7 @@ export function walk(w, m, i, dt, water = w.zones) {
           m.z = o.z + (dz / d) * q;
         }
       });
-    const gate = w.gates && gateNear(w, m);
+    const gate = w.gates && !w.puppet && gateNear(w, m); // online only the host moves who steps in
     if (gate) {
       m.x = gate.exit.x;
       m.z = gate.exit.z;

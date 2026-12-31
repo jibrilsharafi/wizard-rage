@@ -1,8 +1,12 @@
 // Host side: reads the guests' input and packs the world into snapshots.
 import { inReach, mode, net, w } from '../core/state.js';
-import { BK, ELS, EVS, KEYS, PK, e1, e2, ex, pc } from './codec.js';
+import { BK, ELS, EVS, KEYS, PART, PK, e1, e2, ex as exNear, exFar, isBig, pc } from './codec.js';
 import { SAY } from '../core/content.js';
 import { seen } from './room.js';
+import { groundOf } from '../sim/index.js';
+
+const MOST_NEAR = 70, // mages sent with every detail in a big match
+  ex = v => (isBig(w) ? exFar : exNear)(v);
 
 /** A guest nobody has heard of for three seconds. */
 export const away = i => net.gone[i] > 180;
@@ -103,7 +107,7 @@ function pack(e, c) {
               ? (e.a + Math.PI) * 1000
               : e.t === 'pick'
                 ? PK.indexOf(e.f)
-                : e.d || 0;
+                : e.row || e.d || 0;
   return (
     e1(c) +
     (b ? e1(BK.indexOf(e.k)) + e1(ELS.indexOf(e.el)) : e2((e.id ?? -1) + 1) + e2((e.by ?? -1) + 1)) +
@@ -141,14 +145,44 @@ export function queueEvents() {
   }
 }
 
+/** One bit for each of a list, six in a character. */
+function bits(list, yes) {
+  let s = '';
+  for (let j = 0; j < list.length; j += 6) {
+    let v = 0;
+    for (let k = 0; k < 6; k++) if (list[j + k] && yes(list[j + k])) v |= 1 << k;
+    s += e1(v);
+  }
+  return s;
+}
+
+/** In a big match: who is alive, and where a hundred of them are. The next hundred comes with the next one. */
+function crowd() {
+  const { hx, hz } = groundOf(w),
+    part = Math.floor(net.sq / 4) % Math.ceil(w.mages.length / PART),
+    at = (v, h) => e2(((v + h) / (2 * h)) * 8280);
+  return (
+    bits(w.mages, m => m.alive) +
+    e1(part) +
+    w.mages
+      .slice(part * PART, (part + 1) * PART)
+      .filter(m => m.alive)
+      .map(m => at(m.x, hx) + at(m.z, hz) + e1(m.lvl) + e2(pc(m.picks)) + e1(m.hp / 12))
+      .join('')
+  );
+}
+
 /** The world as guest i sees it. Mages far away travel only in one snapshot out of four. */
 export function snap(i) {
   const f = focus(i),
     close = (o, more = 0) => sees(f, o, more),
-    all = w.over || net.sq % 4 === 0;
+    big = isBig(w),
+    all = big ? net.sq % 4 === 0 : w.over || net.sq % 4 === 0,
+    far = o => Math.hypot(o.x - f.x, o.z - f.z),
+    nearest = (list, most) => (big && list.length > most ? list.sort((a, b) => far(a) - far(b)).slice(0, most) : list);
   const [a, b] = w.duel ? w.mages.map(m => m.lives) : [0, 0]; // up to three falls each
   let s = e2(net.sq) + e2(w.t * 20) + e1((w.over ? 1 : 0) + (all ? 2 : 0) + a * 4 + b * 16);
-  const al = w.mages.filter(m => m.alive && (all || m.id === i || close(m, 8)));
+  const al = nearest(w.mages.filter(m => m.alive && ((all && !big) || m.id === i || close(m, 8))), MOST_NEAR);
   s += e2(al.length);
   for (const m of al)
     s +=
@@ -172,6 +206,7 @@ export function snap(i) {
       ) +
       e1(m.air > 0 ? m.air * 100 : 0) +
       e1(m.sh / 2.5);
+  if (big && all) s += crowd();
   {
     const m = w.mages[i];
     s +=
@@ -197,7 +232,7 @@ export function snap(i) {
   }
   const { next, list } = lineOf(i);
   s += e2((next - list.length + 8000) % 8000) + e1(list.length) + list.map(e => e.s).join('');
-  const sh = w.shots.filter(p => close(p, 4)).slice(0, 32);
+  const sh = nearest(w.shots.filter(p => close(p, 4)), 48).slice(0, big ? 48 : 32);
   s += e1(sh.length);
   for (const p of sh)
     s +=
@@ -210,20 +245,16 @@ export function snap(i) {
       e1(p.sp * 3) +
       e1(p.r * 15) +
       e1(p.left * 3);
-  const left = new Set(w.rocks.map(o => o.id));
-  let bits = '';
-  for (let j = 0; j < net.rocks.length; j += 6) {
-    let v = 0;
-    for (let k = 0; k < 6; k++) if (net.rocks[j + k] && left.has(net.rocks[j + k].id)) v |= 1 << k;
-    bits += e1(v);
+  if (!big || all) {
+    const left = new Set(w.rocks.map(o => o.id));
+    s += bits(net.rocks, o => left.has(o.id));
   }
-  s += bits;
   for (const q of w.shrines) s += e1(q.cool > 0 ? 90 : q.p * 80);
   const he = w.hearts.filter(h => close(h)).slice(0, 24);
   s += e1(he.length) + he.map(h => ex(h.x) + ex(h.z)).join('');
   const ge = w.gems.filter(g => close(g)).slice(0, 75);
   s += e1(ge.length) + ge.map(g => ex(g.x) + ex(g.z)).join('');
-  const room = Math.floor((4900 - s.length) / 12),
+  const room = Math.max(0, Math.floor(((big ? 7500 : 4900) - s.length) / (big ? 14 : 12))),
     zo = w.zones
       .filter(z => close(z, z.r) || (z.wave && close({ x: z.x0, z: z.z0 }, z.r)))
       .sort((a, b) => (a.t === 'p') - (b.t === 'p'))
@@ -246,10 +277,12 @@ export function snap(i) {
   const down = fallen(i);
   s += e1(down.length) + down.map(m => e2(m.id) + ex(m.x) + ex(m.z) + e1(m.rise * 90) + e1(m.back * 10)).join('');
   // How the mage they watch is doing, also left out by a device that does not know it
-  const rank = !w.duel && (w.over ? net.sq % 4 === 0 : !w.mages[i].alive && net.sq % 20 === 0);
+  const rank = big ? (w.over || !w.mages[i].alive) && net.sq % 4 === 2 : !w.duel && (w.over ? net.sq % 4 === 0 : !w.mages[i].alive && net.sq % 20 === 0);
   if (f.id !== i || rank)
     s += e2(f.id) + e1(f.kills) + e2(f.dealt / 10) + e2(f.ucd > 0 ? f.ucd * 100 : 0) + KEYS.map(k => e1(f.up[k] || 0)).join('');
   // What everybody did, for the ranking of who has finished. A device that does not know it leaves it out too
-  if (rank) s += w.mages.map(m => e2(m.place) + e1(m.kills) + e2(m.dealt / 10) + e1(m.lvl) + e2(pc(m.picks)) + e2(m.hurt / 10) + e2(m.cured / 10) + e1(m.raised)).join('');
+  const part = big ? Math.floor(net.sq / 4) % Math.ceil(w.mages.length / PART) : 0;
+  if (rank && big) s += e1(part);
+  if (rank) s += (big ? w.mages.slice(part * PART, (part + 1) * PART) : w.mages).map(m => e2(m.place) + e1(m.kills) + e2(m.dealt / 10) + e1(m.lvl) + e2(pc(m.picks)) + e2(m.hurt / 10) + e2(m.cured / 10) + e1(m.raised)).join('');
   return s;
 }

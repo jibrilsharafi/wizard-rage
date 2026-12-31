@@ -18,7 +18,7 @@ export function capacity(samples) {
   return clamp(SAMPLE * 23 / Math.max(1, cost));
 }
 
-/** Mages this device can hold on this arena. Up to MOST_MAGES they always play, as online. */
+/** Mages this device can hold on this arena. Up to MOST_MAGES they always play. */
 export const arenaCount = custom => {
   const c = save.arenaCapacity;
   if (custom.mages <= MOST_MAGES) return custom.mages;
@@ -44,6 +44,7 @@ export function rememberCount(samples) {
 // Give pixel scaling the first chance. One long frame or a hidden tab is not a slow match.
 let match, duration, frames;
 export function checkPace(w, ms) {
+  if (w.puppet || (w.custom && w.mages.length <= MOST_MAGES)) return; // it says nothing about how large a crowd fits
   if (match !== w.mages[0] || ms > 250) {
     match = w.mages[0];
     duration = frames = 0;

@@ -5,13 +5,14 @@ import { ownChosen, selectedMap } from '../core/progress.js';
 import { net } from '../core/state.js';
 import { cleanSplit, RUSH, SPLITS } from '../sim/index.js';
 
-const solo = () => !net && !ownChosen() && selectedMap() === RUSH;
-export const mySplit = () => solo() ? 0 : cleanSplit(save.teams);
+/** Rush Hour is played alone, and with friends also in pairs or fours. */
+const closed = k => !ownChosen() && selectedMap() === RUSH && (net ? k === 'two' : !!k);
+export const mySplit = () => closed(cleanSplit(save.teams)) ? 0 : cleanSplit(save.teams);
 
 export function drawSplit() {
   for (const row of document.querySelectorAll('.split'))
     for (const b of row.children) {
-      b.disabled = solo() && b.dataset.split !== '0';
+      b.disabled = closed(SPLITS.find(k => String(k) === b.dataset.split));
       b.setAttribute('aria-pressed', b.dataset.split === String(mySplit()));
     }
 }

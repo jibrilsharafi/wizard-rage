@@ -192,8 +192,8 @@ export const RUSH = ARENA.findIndex(a => a.solo);
 // The weekly shuffle, lab and network protocol share the original five maps.
 export const SHARED = BY_SIZE.filter(i => !ARENA[i].solo);
 
-export const MOST_MAGES = 120; // online and on the shared maps, more would be too slow on a phone
-export const MOST_CUSTOM = 500; // alone on a drawn arena, if the device can, see js/core/capacity.js
+export const MOST_MAGES = 120; // more need a test of the device, see js/core/capacity.js
+export const MOST_CUSTOM = 500; // on a drawn arena, if the device can
 export const MAXUP = 5;
 export const FAV = { F: ['dmg', 'rate'], W: ['move', 'range'], E: ['hp', 'size'] };
 export const WR = 1.15; // wall block radius

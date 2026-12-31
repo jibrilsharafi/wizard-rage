@@ -30,6 +30,7 @@ export const EVS = [
   'left',
   'back',
   'return',
+  'teleport',
 ];
 
 export const BK = ['blast', 'meteor', 'nova', 'quake', 'collapse', 'steam'];
@@ -46,8 +47,16 @@ export const e2 = n => {
   return AB[(n / 91) | 0] + AB[n % 91];
 };
 export const ex = v => e2((v + 103) * 40);
+/** The same step of 2.5 cm on maps wider than that. */
+export const exFar = v => {
+  const n = Math.round(lim((v + 1000) * 40, 0, 91 ** 3 - 1));
+  return AB[(n / 8281) | 0] + AB[((n / 91) | 0) % 91] + AB[n % 91];
+};
+/** Matches too wide or too full for the usual snapshot, see snap(). Host and guest build the same world, so both know. */
+export const isBig = w => w.map === SIM.RUSH || w.mages.length > SIM.MOST_MAGES;
+export const PART = 100; // mages far away travel by the hundred
 
-export const reader = s => {
+export const reader = (s, big) => {
   let i = 0;
   const a = () => {
       const v = IX[s[i++]];
@@ -55,7 +64,7 @@ export const reader = s => {
       return v;
     },
     b = () => a() * 91 + a();
-  return { a, b, more: () => i < s.length, x: () => b() / 40 - 103 };
+  return { a, b, more: () => i < s.length, x: () => (big ? (a() * 91 + a()) * 91 + a() - 40000 : b() - 4120) / 40 };
 };
 
 export const pc = p => {
@@ -76,4 +85,4 @@ export const cleanName = s =>
     .replace(/[^\p{L}\p{N} _.-]/gu, '')
     .trim()
     .slice(0, 12) || 'Mage';
-export const cleanMap = v => (SIM.SHARED.includes(v) ? v : 0);
+export const cleanMap = v => (SIM.BY_SIZE.includes(v) ? v : 0);

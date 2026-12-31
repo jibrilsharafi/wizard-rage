@@ -1,10 +1,40 @@
 // Guest side: unpacks snapshots and keeps the picture moving between them.
 import * as SIM from '../sim/index.js';
 import { meId, net, w } from '../core/state.js';
-import { BK, ELS, EVS, KEYS, PK, pd, reader } from './codec.js';
+import { BK, ELS, EVS, isBig, KEYS, PART, PK, pd, reader } from './codec.js';
+
+/** The other half of crowd() in host.js. near: who has just come with every detail. */
+function readCrowd(r, near) {
+  const { hx, hz } = SIM.groundOf(w),
+    alive = readBits(r, w.mages),
+    first = r.a() * PART;
+  for (const m of w.mages.slice(first, first + PART)) {
+    if (!alive.has(m)) continue;
+    const x = (r.b() / 8280) * 2 * hx - hx,
+      z = (r.b() / 8280) * 2 * hz - hz,
+      lvl = r.a(),
+      picks = pd(r.b()),
+      hp = r.a() * 12;
+    if (near.has(m.id) || m.id === meId) continue;
+    Object.assign(m, { tx: x, tz: z, vx: 0, vz: 0, lvl, picks, hp });
+  }
+  return new Set([...alive].map(m => m.id));
+}
+
+/** Those of a list whose bit is set. */
+function readBits(r, list) {
+  const yes = new Set();
+  let v = 0;
+  list.forEach((o, j) => {
+    if (j % 6 === 0) v = r.a();
+    if ((v >> (j % 6)) & 1) yes.add(o);
+  });
+  return yes;
+}
 
 export function readSnap(s) {
-  const r = reader(s),
+  const big = isBig(w),
+    r = reader(s, big),
     sq = r.b(),
     now = performance.now();
   if (net.lastSq >= 0) {
@@ -65,9 +95,13 @@ export function readSnap(s) {
     m.tx = x;
     m.tz = z;
   }
-  for (const m of w.mages) if (all || m.id === meId || alive.has(m.id)) m.alive = alive.has(m.id);
+  const up = big && all ? readCrowd(r, alive) : alive;
+  for (const m of w.mages) if (all || m.id === meId || up.has(m.id)) m.alive = up.has(m.id);
   // While standing we stop receiving the ranking. Wait for a fresh one after the next fall.
-  if (own && !w.over && w.ranked) w.ranked = false;
+  if (own && !w.over) {
+    if (w.ranked) w.ranked = false;
+    if (w.told) w.told = null;
+  }
   const me1 = w.mages[meId];
   {
     const m = me1,
@@ -163,6 +197,10 @@ export function readSnap(s) {
       e.by = b - 1;
       const m = w.mages[e.id];
       if (c === 'die' && m && !alive.has(e.id)) m.alive = false;
+      if (c === 'shrine' && v) {
+        e.row = v;
+        if (e.id === meId && SIM.TUNE.guarded[v]) Object.assign(m, { row: v, volley: SIM.TUNE.guarded[v].last });
+      }
       if (c === 'dmg') e.d = v / 10;
       if (c === 'hit') e.f = ELS[v];
       if (c === 'cast') {
@@ -204,12 +242,8 @@ export function readSnap(s) {
       tr: q ? q.tr : 0,
     });
   }
-  const keep = new Set();
-  net.rocks.forEach((o, j) => {
-    if (j % 6 === 0) net.bit = r.a();
-    if ((net.bit >> (j % 6)) & 1) keep.add(o.id);
-  });
-  w.rocks = w.rocks.filter(o => {
+  const keep = big && !all ? null : new Set([...readBits(r, net.rocks)].map(o => o.id));
+  if (keep) w.rocks = w.rocks.filter(o => {
     if (keep.has(o.id)) return true;
     w.ev.push({ t: 'break', x: o.x, z: o.z, id: o.id, k: o.k });
     return false;
@@ -271,11 +305,13 @@ export function readSnap(s) {
     if (w.mages[id] && id !== meId) Object.assign(w.mages[id], { kills, dealt, ucd, up, told: true });
   }
   if (r.more()) {
-    for (const m of w.mages) {
+    const part = big ? r.a() : 0;
+    for (const m of big ? w.mages.slice(part * PART, (part + 1) * PART) : w.mages) {
       const did = { place: r.b(), kills: r.a(), dealt: r.b() * 10, lvl: r.a(), picks: pd(r.b()), hurt: r.b() * 10, cured: r.b() * 10, raised: r.a() };
       Object.assign(m, m.id === meId ? { hurt: did.hurt, cured: did.cured, raised: did.raised } : did);
     }
-    w.ranked = true;
+    if (big) (w.told ??= new Set()).add(part);
+    w.ranked = !big || w.told.size >= Math.ceil(w.mages.length / PART);
   }
 }
 
@@ -284,7 +320,7 @@ export function puppet(i, dt) {
   w.t += dt;
   w.ring = SIM.ringAt(w, w.t);
   const p = w.mages[meId];
-  for (const k of ['cd', 'ucd', 'rec', 'heatT', 'shcd', 'mcd']) if (p[k] > 0) p[k] -= dt;
+  for (const k of ['cd', 'ucd', 'rec', 'heatT', 'shcd', 'mcd', 'volley']) if (p[k] > 0) p[k] -= dt;
   p.last += dt;
   for (const m of w.mages) {
     if (m.back > 0) m.back = Math.max(0.01, m.back - dt); // the host says when it is over

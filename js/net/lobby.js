@@ -8,6 +8,7 @@ import { $, face, ic, show } from '../core/dom.js';
 import { t } from '../core/lang.js';
 import { customSkill, ownChosen, selectedMap, selectedSkill } from '../core/progress.js';
 import { save, store } from '../core/save.js';
+import { cachedCount } from '../core/capacity.js';
 import { GAME } from '../core/share.js';
 import { isOpen } from '../core/unlocks.js';
 import { me, mode, net, setMeId, setNet, w } from '../core/state.js';
@@ -52,13 +53,12 @@ let invited = false; // came from a friend's link, so joining is the only thing 
 let attempt = 0; // goes up when the player gives up waiting
 
 /** Mages on the map the host has chosen. A guest hears it from the host, who may have drawn the arena. */
-const magesHere = () => net.custom?.mages ?? SIM.ARENA[cleanMap(selectedMap())].mages;
+const magesHere = () => net.custom?.mages ?? ((selectedMap() === SIM.RUSH && cachedCount()) || SIM.ARENA[cleanMap(selectedMap())].mages);
 
 /** Tells the room which map or arena the host has chosen. */
 export function pickArena() {
   if (!net?.host) return;
-  const mine = ownChosen() ? myArena() : null,
-    arena = (net.custom = mine && { ...mine, mages: Math.min(mine.mages, SIM.MOST_MAGES) }); // friends may have a slow phone
+  const arena = (net.custom = ownChosen() ? myArena() : null);
   net.teams = net.duel ? 0 : mySplit();
   net.rm.presence({ mp: arena ? CUSTOM_BASE : cleanMap(selectedMap()), drawn: arena, mages: magesHere(), teams: net.teams });
   renderLobby();
@@ -439,7 +439,7 @@ export function renderLobby() {
     size = squadSize(),
     // What the host has chosen, and more when one team has many people
     asked = net.host ? magesHere() : seen().find(p => p.peer === net.hp)?.presence.mages,
-    map = Number.isInteger(asked) ? Math.min(asked, 100) : 0,
+    map = Number.isInteger(asked) ? Math.min(asked, SIM.MOST_CUSTOM) : 0,
     mages = map && net.teams ? SIM.teamMages(map, sides, size) : map,
     bots = n => t(n === 1 ? '+{n} bot' : '+{n} bots', { n });
   drawTeams(ps, mages);

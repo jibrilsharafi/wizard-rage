@@ -81,7 +81,8 @@ export function settle(w, p) {
   // With one bot and no walls every goal would be easy, so an arena you drew gives its own trophy and nothing else
   // Rush Hour has its own goals so it cannot inflate kill, damage or pickup records.
   if (w.custom || w.map === RUSH) {
-    if (won && w.map === RUSH) mark('rush');
+    if (won && w.map === RUSH && !w.teams) mark('rush');
+    if (!w.custom && humansIn(w) > 1) mark('friend');
     if (won && w.custom && !w.teams && w.mages.length >= CROWD) mark('arena');
     const got = award();
     store();

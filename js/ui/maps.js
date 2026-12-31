@@ -29,7 +29,6 @@ import { drawSplit, mySplit } from './split.js';
 
 const OWN = 'own'; // the last card, the arena you draw
 const ORDER = [...SIM.BY_SIZE, OWN];
-const ONLINE = [...SIM.SHARED, OWN];
 const REST = 90; // milliseconds without scrolling before the carousel counts as still
 const reels = []; // one per screen: { root, reel, cards, at, sel, held, timer }
 
@@ -141,7 +140,7 @@ function paintOwn(card, locked) {
 }
 
 function build(root) {
-  const order = root.closest('#home') ? ORDER : ONLINE;
+  const order = ORDER;
   root.innerHTML = `<div class="reel" tabindex="0" role="group" aria-label="${t('Maps, swipe or use the arrow keys')}">${order.map(
     map => map === OWN ? '<article class="map own"></article>' : `<article class="map m${map}"><h3>${MAPS[map]}</h3><p>${MAP_NOTE[map]}</p><p class="count">${ic('mage')}${map === SIM.RUSH ? t('Up to 500') : t('{n} mages', { n: SIM.ARENA[map].mages })}</p><p class="state"></p></article>`,
   ).join('')}</div>
@@ -262,7 +261,7 @@ function drawTag() {
   drawSplit();
   if (dailyMode()) return void ($('tag').textContent = t('One challenge a day, the same for everyone.'));
   if (duelMode()) return void ($('tag').textContent = t('Two mages, one ring. You cast where you walk.'));
-  if (!ownChosen() && selectedMap() === SIM.RUSH) return void ($('tag').textContent = t('Up to 500 mages. Just you and the bots.'));
+  if (!ownChosen() && selectedMap() === SIM.RUSH) return void ($('tag').textContent = t('Up to 500 mages, one storm. You cast where you walk.'));
   const { mages } = ownChosen() ? arena() : SIM.ARENA[selectedMap()];
   const split = mySplit(),
     size = split === 'two' ? 0 : split,
