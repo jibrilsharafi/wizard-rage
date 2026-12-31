@@ -5,6 +5,15 @@ import { t } from './lang.js';
 
 export const CHANGES = [
   {
+    version: '1.7.4',
+    title: t('This meeting could have been a spell.'),
+    notes: [
+      ['mage', t('Rush Hour'), t('Beat Wildlands to face up to 499 bots on your own.')],
+      ['atlas', t('Public transport'), t('Step into a violet spiral to skip the traffic and meet more traffic.')],
+      ['cup', t('Employee benefits'), t('Two new trophies come with robes so bright you can see them from work.')],
+    ],
+  },
+  {
     version: '1.7.3',
     title: t('Dead, but keeping score.'),
     notes: [
