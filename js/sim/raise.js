@@ -1,7 +1,7 @@
 // In a team a fallen mage can come back: a friend stands next to it for a few seconds. When the last one falls, the team is out.
 // With two teams it first comes back alone, until the last stand.
 import { hitWall, inside } from './arena.js';
-import { ARENA } from './constants.js';
+import { groundOf } from './constants.js';
 import { closeTime } from './laws.js';
 import { H, rnd } from './math.js';
 import { shCap } from './rules.js';
@@ -11,7 +11,7 @@ import { TUNE } from './tuning.js';
 /** Two big teams, and not squads. */
 export const twoTeams = w => !!w.teams && !w.size;
 /** Seconds until the last stand of two teams, when nobody comes back alone any more. A faster storm brings it sooner. 0 in the other matches. */
-export const untilStand = w => (twoTeams(w) ? Math.max(0, Math.min(TUNE.two.until, ARENA[w.map].wait + closeTime(w) / 2) - w.t) : 0);
+export const untilStand = w => (twoTeams(w) ? Math.max(0, Math.min(TUNE.two.until, groundOf(w).wait + closeTime(w) / 2) - w.t) : 0);
 
 const free = (w, x, z) => !inLava(w, x, z, 1) && inside(w, x, z, 1) && !hitWall(w, x, z, 0.6) && !w.rocks.some(o => H(o.x - x, o.z - z) < o.r + 0.6);
 const inLava = (w, x, z, room) => w.areas.some(a => a.t === 'lava' && H(a.x - x, a.z - z) < a.r + room);

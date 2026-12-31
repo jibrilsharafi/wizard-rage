@@ -49,8 +49,7 @@ export function lands(map) {
 }
 
 /** The edge of the ground, four meters past the last step a mage can take. */
-export function outline(map) {
-  const a = ARENA[map];
+export function outline(map, a = ARENA[map]) {
   return a.r ? circle(a.hx + 4) : [[-a.hx - 4, -a.hz - 4], [a.hx + 4, -a.hz - 4], [a.hx + 4, a.hz + 4], [-a.hx - 4, a.hz + 4]]; // prettier-ignore
 }
 
@@ -80,9 +79,8 @@ export function clip(shape, edge) {
  * The ground of a map in pieces: corners, colors and triangles of each. Later pieces cover earlier ones.
  * The spots are split in squares, so that a frame only draws the few squares on screen.
  */
-export function soil(map) {
-  const edge = outline(map),
-    a = ARENA[map],
+export function soil(map, a = ARENA[map]) {
+  const edge = outline(map, a),
     hx = a.hx + 4,
     hz = a.hz + 4,
     safe = hx * Math.cos(Math.PI / 90), // everything closer than this is inside the round edge

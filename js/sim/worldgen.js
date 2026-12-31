@@ -1,7 +1,7 @@
 // Builds a new match: walls, rivers, rocks, pads and mages.
 import { biome, hitWall, inside } from './arena.js';
-import { ARENA, BOTS } from './constants.js';
-import { cleanCustom, CUSTOM_BASE, placeTiles } from './custom.js';
+import { ARENA, BOTS, groundOf } from './constants.js';
+import { cleanCustom, CUSTOM_BASE, groundFor, placeTiles } from './custom.js';
 import { cleanLaws, crowdOf, LAW, law } from './laws.js';
 import { H, rnd } from './math.js';
 import { gem, heart } from './pickups.js';
@@ -127,7 +127,7 @@ function rivers(w) {
 
 /** Pools of lava on open ground. They leave a way round, also next to walls and rivers. */
 function moreLava(w, spot, free) {
-  const { r, hx, hz } = ARENA[w.map],
+  const { r, hx, hz } = groundOf(w),
     many = Math.round(((r ? Math.PI : 4) * hx * hz * LAW.lava * law(w, 'lava')) / 1000);
   for (let k = 0, c = 0; k < many * 40 && c < many; k++) {
     const size = 1.8 + rnd(w) * 1.4,
@@ -229,6 +229,7 @@ export function create({
   mages = Math.max(mages, hs.length); // a small map makes room for everyone
   teams = practice ? null : cleanTeams(teams, hs.length, size);
   if (teams) mages = teamMages(mages, teams, size);
+  const A = custom ? groundFor(custom.grid) : ARENA[map];
   const w = {
     seed,
     map,
@@ -237,7 +238,7 @@ export function create({
     skill,
     practice,
     nid: 1,
-    ring: ARENA[map].r0,
+    ring: A.r0,
     mages: [],
     shots: [],
     zones: [],
@@ -250,10 +251,9 @@ export function create({
     ev: [],
     over: false,
   };
-  if (custom) w.custom = custom;
+  if (custom) Object.assign(w, { custom, ground: A });
   if (laws) w.laws = laws;
-  const A = ARENA[map],
-    near = Math.min(1, A.hx / 77), // small maps keep less room free around the center
+  const near = Math.min(1, A.hx / 77), // small maps keep less room free around the center
     spot = (min, g = 6) => {
       for (;;) {
         const x = (rnd(w) * 2 - 1) * A.hx,

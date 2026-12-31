@@ -62,8 +62,12 @@
   user-select: text;
   -webkit-user-select: text;
 }
+.slide label {
+  min-width: 5.4em; /* the sliders start at the same place */
+}
 .slide input {
   flex: 1;
+  height: 32px;
   min-width: 0;
   padding: 0;
   background: none;
@@ -72,7 +76,7 @@
 }
 .slide > :last-child {
   flex: none;
-  width: 3ch;
+  width: 7ch;
   text-align: right;
 }
 .segments {
@@ -499,6 +503,13 @@
   background: var(--ink);
   color: #14110c;
 }
+@media (max-width: 420px) {
+  .palette button {
+    gap: 5px;
+    padding-inline: 5px;
+    font-size: 14px;
+  }
+}
 .palette i {
   flex: none;
   width: 22px;
@@ -507,8 +518,8 @@
 }
 #mapGrid {
   display: grid;
-  grid-template-columns: repeat(9, 1fr);
-  width: min(100%, 52vh, 420px);
+  grid-template-columns: repeat(var(--side), 1fr);
+  width: min(100%, max(min(52vh, 420px), var(--side) * 15px)); /* tiles stay large enough for a finger */
   aspect-ratio: 1;
   margin: 0 auto;
   overflow: hidden;

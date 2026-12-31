@@ -135,8 +135,8 @@ function paintOwn(card, locked) {
   if (card.dataset.key === key) return;
   card.dataset.key = key;
   card.innerHTML = locked
-    ? `<h3>${t('Your own arena')}</h3><p>${t('Draw it, then play it')}</p><p class="state">${ic('lock')}${t('Win on Master on any map')}</p>`
-    : `<h3>${t('My arena')}</h3><p>${t('{n} mages', { n: mages })}</p><button class="plain edit">${ic('pencil')}<span>${t('Edit')}</span></button><div class="plan" aria-hidden="true">${[...grid].map((tile, i) => `<i class="${tileLook(tile, i)}"></i>`).join('')}</div>`;
+    ? `<h3>${t('Custom arena')}</h3><p>${t('Draw it, then play it')}</p><p class="state">${ic('lock')}${t('Win on Master on any map')}</p>`
+    : `<h3>${t('Custom arena')}</h3><p>${t('{n} mages', { n: mages })}</p><button class="plain edit">${ic('pencil')}<span>${t('Edit')}</span></button><div class="plan" style="--side:${Math.sqrt(grid.length)}" aria-hidden="true">${[...grid].map((_, i) => `<i class="${tileLook(grid, i)}"></i>`).join('')}</div>`;
 }
 
 function build(root) {

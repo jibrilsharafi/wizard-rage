@@ -34,19 +34,26 @@
 - Decided: A slider sets how many mages play on a drawn arena, any number from 2 to 120. The rocks a player painted always stay, and mages start next to them.
 - Why: Four fixed sizes were a limit without a reason. With 2, 32, 64, 100 and 120 mages, three matches each, every match ended, and 120 cost about 1 ms a tick on a computer. Rocks used to disappear under who starts there, and with 120 mages there would be hardly any left.
 - Instead of: The buttons 8, 12, 20 and 32. More than 120, which is the limit for phones.
-- When: 31 Dec 2026, version 1.8.0
+- When: 31 Dec 2026, version 1.7.2
+
+### A drawn arena can be tiny or huge
+- Decided: A slider sets the size, from 3 x 3 to 23 x 23 tiles of 7 m. The drawing stays in the middle. The ground, the crystals, the hearts and the time of the storm follow the size.
+- Why: Absurd matches are the point of it, such as 120 mages in a closet. The largest is as wide as Wildlands, because the rules and the messages to friends stop at about 100 m from the center.
+- Instead of: Always 9 x 9 tiles.
+- Note: Here, and only here, the storm switches off the jump pads it has reached. With pads everywhere nobody ever landed, and the match had no end.
+- When: 31 Dec 2026, version 1.7.2
 
 ### A drawn arena is only for fun
 - Decided: A match on a drawn arena gives the trophy of the arena, with 8 mages or more, and nothing else: no wins, no other trophies, no steps in the spell tree. It stays in the history, out of the numbers at the top.
 - Why: It is a place for funny tests. With one bot and no walls, 100 wins would take no time.
 - Instead of: Counting it like every other match, as before.
-- When: 31 Dec 2026, version 1.8.0
+- When: 31 Dec 2026, version 1.7.2
 
 ### One name for every drawn arena
-- Decided: It is called "My arena" on its card and "Custom arena" everywhere else, for friends too.
+- Decided: It is called "Custom arena" everywhere, on its card, in its editor and for friends.
 - Why: There is only one, so a name of its own said nothing.
-- Instead of: A name chosen by the player.
-- When: 31 Dec 2026, version 1.8.0
+- Instead of: A name chosen by the player. "My arena" on the card and another name elsewhere, which was one too many.
+- When: 31 Dec 2026, version 1.7.2
 
 ### Rules of a drawn arena
 - Decided: The center is always a shrine, walls side by side join, and an arena that closes somebody in cannot be played.

@@ -162,6 +162,8 @@ export const ARENA = [
     hearts: 0,
   },
 ];
+/** Shape, storm and pickups of a match. A drawn arena has a ground of its own size, see custom.js. */
+export const groundOf = w => w.ground || ARENA[w.map];
 export const DUEL_MAP = ARENA.findIndex(a => a.duel);
 /** Map numbers from the smallest match to the largest, without the one of the duels. */
 export const BY_SIZE = ARENA.map((_, i) => i)

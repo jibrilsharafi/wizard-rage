@@ -3,7 +3,7 @@ import { $, show } from '../core/dom.js';
 import { t } from '../core/lang.js';
 import { customUnlocked } from '../core/progress.js';
 import { save, store } from '../core/save.js';
-import { CENTER, cleanCustom, CUSTOM_MAGES, EMPTY_GRID, GRID_SIZE, sealedTiles } from '../sim/custom.js';
+import { centerOf, cleanCustom, CUSTOM_MAGES, emptyGrid, GRID, resize, sealedTiles, sideOf } from '../sim/custom.js';
 import { demo } from './flow.js';
 
 const TILES = {
@@ -17,21 +17,14 @@ const TILES = {
   '.': ['grass', t('Erase')],
 };
 
-/** Arenas drawn on the first, smaller grid keep their place in the middle. */
-const widen = grid => {
-  if (typeof grid !== 'string' || grid.length !== 49) return grid;
-  const edge = '.'.repeat(GRID_SIZE);
-  return edge + grid.match(/.{7}/g).map(row => `.${row}.`).join('') + edge;
-};
 /** The saved arena, or an empty one. */
-export const arena = () =>
-  cleanCustom(save.customArena && { ...save.customArena, grid: widen(save.customArena.grid) }) ||
-  cleanCustom({ grid: EMPTY_GRID });
+export const arena = () => cleanCustom(save.customArena) || cleanCustom({ grid: emptyGrid(GRID.usual) });
 
 let brush = 'w',
-  painting = null; // pointer that is drawing
+  painting = null, // pointer that is drawing
+  whole = null; // the drawing before its size changed, so that nothing is lost while the slider moves
 
-export const tileLook = (tile, i) => `tile-${TILES[i === CENTER ? 's' : tile][0]}`;
+export const tileLook = (grid, i) => `tile-${TILES[i === centerOf(grid) ? 's' : grid[i]][0]}`;
 
 const change = changes => {
   save.customArena = cleanCustom({ ...arena(), ...changes });
@@ -39,21 +32,31 @@ const change = changes => {
 };
 
 function draw() {
-  const { grid, mages } = arena();
-  [...$('mapGrid').children].forEach((b, i) => {
-    const name = TILES[i === CENTER ? 's' : grid[i]][1];
-    b.className = tileLook(grid[i], i);
+  const { grid, mages } = arena(),
+    side = sideOf(grid),
+    center = centerOf(grid),
+    map = $('mapGrid');
+  if (map.children.length !== grid.length) {
+    map.innerHTML = '<button></button>'.repeat(grid.length);
+    map.children[center].disabled = true;
+    map.style.setProperty('--side', side);
+  }
+  [...map.children].forEach((b, i) => {
+    const name = TILES[i === center ? 's' : grid[i]][1];
+    b.className = tileLook(grid, i);
     b.setAttribute(
       'aria-label',
       t('Row {row}, column {column}: {tile}', {
-        row: Math.floor(i / GRID_SIZE) + 1,
-        column: (i % GRID_SIZE) + 1,
-        tile: i === CENTER || grid[i] !== '.' ? name : t('Grass'),
+        row: Math.floor(i / side) + 1,
+        column: (i % side) + 1,
+        tile: i === center || grid[i] !== '.' ? name : t('Grass'),
       }),
     );
   });
   for (const b of $('brush').children) b.setAttribute('aria-pressed', b.dataset.tile === brush);
   $('arenaMages').value = $('arenaCount').textContent = mages;
+  $('arenaSize').value = side;
+  $('arenaSide').textContent = `${side} × ${side}`;
   const closed = sealedTiles(grid).length > 0;
   $('arenaNote').textContent = t(
     closed
@@ -64,36 +67,40 @@ function draw() {
 
 function paint(i) {
   const { grid } = arena();
-  if (i < 0 || i === CENTER || grid[i] === brush) return;
+  if (i < 0 || i === centerOf(grid) || grid[i] === brush) return;
+  whole = null;
   change({ grid: grid.slice(0, i) + brush + grid.slice(i + 1) });
   draw();
 }
 
 /** A new arena, the same seen from both sides, that never closes anyone in. */
-function surprise() {
+function surprise(side) {
+  const center = (side ** 2 - 1) / 2,
+    more = side ** 2 / GRID.usual ** 2; // as full as an arena of the usual size
   for (;;) {
-    const tiles = [...EMPTY_GRID];
+    const tiles = [...emptyGrid(side)];
     const put = (i, tile) => {
-      if (i !== CENTER) tiles[i] = tiles[tiles.length - 1 - i] = tile;
+      if (i !== center) tiles[i] = tiles[tiles.length - 1 - i] = tile;
     };
     const any = n => Math.floor(Math.random() * n);
-    for (let k = 0; k < 4; k++) {
-      let x = any(GRID_SIZE),
-        y = any(5);
+    for (let k = 0; k < 4 * more; k++) {
+      let x = any(side),
+        y = any((side + 1) / 2);
       const across = any(2);
       for (let n = 2 + any(3); n--; ) {
-        if (x < GRID_SIZE && y < GRID_SIZE) put(y * GRID_SIZE + x, 'w');
+        if (x < side && y < side) put(y * side + x, 'w');
         if (across) x++;
         else y++;
       }
     }
-    for (const tile of 'rrrbbbiillp') put(any(CENTER), tile);
+    for (const tile of 'rrrbbbiillp'.repeat(Math.ceil(more))) if (Math.random() < more || side >= GRID.usual) put(any(center), tile);
     const grid = tiles.join('');
     if (!sealedTiles(grid).length) return grid;
   }
 }
 
 function open() {
+  whole = null;
   draw();
   show('custom');
   $('custom').scrollTop = 0;
@@ -101,14 +108,18 @@ function open() {
 
 export function initCustom() {
   const grid = $('mapGrid');
-  grid.innerHTML = '<button></button>'.repeat(GRID_SIZE ** 2);
-  grid.children[CENTER].disabled = true;
   $('brush').innerHTML = Object.entries(TILES)
     .map(([tile, [look, name]]) => `<button data-tile="${tile}"><i class="tile-${look}"></i>${name}</button>`)
     .join('');
   Object.assign($('arenaMages'), { min: CUSTOM_MAGES.min, max: CUSTOM_MAGES.max });
   $('home').addEventListener('click', e => e.target.closest('.on .edit') && open());
   $('arenaDone').onclick = demo; // back home, with the arena as it is now
+  Object.assign($('arenaSize'), { min: GRID.min, max: GRID.max, step: 2 });
+  $('arenaSize').oninput = () => {
+    whole ??= arena().grid;
+    change({ grid: resize(whole, Number($('arenaSize').value)) });
+    draw();
+  };
   $('arenaMages').oninput = () => {
     change({ mages: Number($('arenaMages').value) });
     draw();
@@ -122,19 +133,21 @@ export function initCustom() {
   // The finger may move faster than its events, so fill in the tiles between two of them
   let last = null;
   const under = e => {
-    const r = grid.getBoundingClientRect(),
-      x = Math.floor(((e.clientX - r.left) / r.width) * GRID_SIZE),
-      y = Math.floor(((e.clientY - r.top) / r.height) * GRID_SIZE);
+    const side = sideOf(arena().grid),
+      r = grid.getBoundingClientRect(),
+      x = Math.floor(((e.clientX - r.left) / r.width) * side),
+      y = Math.floor(((e.clientY - r.top) / r.height) * side);
     return { x, y };
   };
   const stroke = e => {
-    const to = under(e),
+    const side = sideOf(arena().grid),
+      to = under(e),
       a = last || to,
       n = Math.max(1, Math.abs(to.x - a.x), Math.abs(to.y - a.y));
     for (let k = 0; k <= n; k++) {
       const x = Math.round(a.x + ((to.x - a.x) * k) / n),
         y = Math.round(a.y + ((to.y - a.y) * k) / n);
-      if (x >= 0 && y >= 0 && x < GRID_SIZE && y < GRID_SIZE) paint(y * GRID_SIZE + x);
+      if (x >= 0 && y >= 0 && x < side && y < side) paint(y * side + x);
     }
     last = to;
   };
@@ -156,11 +169,13 @@ export function initCustom() {
     if (e.detail === 0) paint([...grid.children].indexOf(e.target)); // keyboard and screen readers
   });
   $('clearMap').onclick = () => {
-    change({ grid: EMPTY_GRID });
+    whole = null;
+    change({ grid: emptyGrid(sideOf(arena().grid)) });
     draw();
   };
   $('mixMap').onclick = () => {
-    change({ grid: surprise() });
+    whole = null;
+    change({ grid: surprise(sideOf(arena().grid)) });
     draw();
   };
 }

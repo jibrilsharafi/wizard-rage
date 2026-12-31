@@ -1,5 +1,5 @@
 // The two tunes of the game, one for the menus and one for the match: first the notes, then the instruments, then the player.
-import { ARENA } from '../sim/constants.js';
+import { groundOf } from '../sim/constants.js';
 import { context } from './audio.js';
 
 /* ---------- The score ----------
@@ -972,7 +972,7 @@ export function moodOf(w, me, mode) {
     left = w.mages.filter(m => m.alive).length,
     // Halving the mages counts the same at the start and at the end
     few = all > 1 ? 1 - Math.log(Math.max(1, left)) / Math.log(all) : 0,
-    storm = 1 - w.ring / ARENA[w.map].r0,
+    storm = 1 - w.ring / groundOf(w).r0,
     // Health alone never brings the last step
     hurt = 0.6 * clamp((0.5 - me.hp / me.max) / 0.3),
     // In a duel you come back until your last life

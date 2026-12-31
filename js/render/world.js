@@ -1,5 +1,6 @@
 // Builds the 3D objects of a match from its world state.
 import { me, meId, mode, w } from '../core/state.js';
+import { groundOf } from '../sim/index.js';
 import { dress, myLook, otherLook, style } from './gear.js';
 import { makePet } from './pet.js';
 import { R3 } from './scene.js';
@@ -11,9 +12,10 @@ export function buildWorld() {
     if (k.isInstancedMesh) k.dispose();
   }
   R3.mages = [];
-  if (R3.map !== w.map) {
-    R3.map = w.map;
-    R3.paint(w.map);
+  const ground = groundOf(w);
+  if (R3.map !== w.map || R3.size !== ground.hx) {
+    Object.assign(R3, { map: w.map, size: ground.hx });
+    R3.paint(w.map, ground);
   }
   R3.rk = new Map();
   for (const k in R3.shots) for (const o of R3.shots[k]) o.visible = false;

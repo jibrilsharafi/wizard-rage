@@ -105,7 +105,7 @@ The **[daily challenge](https://jibrilsharafi.github.io/wizard-rage/#daily)** is
 | Courtyard | Frozen Lake | Lava Isles |
 | :---: | :---: | :---: |
 | <img src="img/maps/3.webp" alt="Courtyard from above" width="280"><br>Nice hedges, shame about the people | <img src="img/maps/4.webp" alt="Frozen Lake from above" width="280"><br>Keep calm and slide | <img src="img/maps/2.webp" alt="Lava Isles from above" width="280"><br>The floor is lava |
-| **Labyrinth** | **Wildlands** | **Your own arena** |
+| **Labyrinth** | **Wildlands** | **Custom arena** |
 | <img src="img/maps/1.webp" alt="Labyrinth from above" width="280"><br>You are lost, they are not | <img src="img/maps/0.webp" alt="Wildlands from above" width="280"><br>All the weather at once | <img src="docs/your-arena.webp" alt="An arena drawn by a player" width="280"><br>Beat Master, then draw it |
 
 Win to open the next map and a harder difficulty, from Easy to Master. Then comes **Rage**, where every level adds a rule, such as faster storms, more lava or mages that explode when they fall. It never ends. Neither does therapy.

@@ -585,7 +585,7 @@ a.plain {
 /* The lowest card: the name of your arena and its button share one line */
 @container own (max-height: 40px) {
   #home:has(#pets:not(.none, [hidden])) .own h3 {
-    font-size: 19px;
+    font-size: 16px;
   }
 }
 /* Long names on a narrow phone */

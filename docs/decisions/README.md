@@ -135,6 +135,7 @@ The reasons are in the entry named after each one.
 - [A map is chosen by its picture](maps.md#a-map-is-chosen-by-its-picture)
 - [Draw your own arena](maps.md#draw-your-own-arena)
 - [From 2 to 120 mages on a drawn arena](maps.md#from-2-to-120-mages-on-a-drawn-arena)
+- [A drawn arena can be tiny or huge](maps.md#a-drawn-arena-can-be-tiny-or-huge)
 - [A drawn arena is only for fun](maps.md#a-drawn-arena-is-only-for-fun)
 - [One name for every drawn arena](maps.md#one-name-for-every-drawn-arena)
 - [Rules of a drawn arena](maps.md#rules-of-a-drawn-arena)

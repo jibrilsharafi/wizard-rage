@@ -2,7 +2,7 @@
 import { around, ringAt } from './arena.js';
 import { botPick, think } from './bots.js';
 import { hurt, safe, status } from './combat.js';
-import { ARENA, TURN, WR, TIMES } from './constants.js';
+import { groundOf, TURN, WR, TIMES } from './constants.js';
 import { comeBack } from './duel.js';
 import { LAW, law, speedOf } from './laws.js';
 import { TUNE } from './tuning.js';
@@ -109,7 +109,8 @@ export function walk(w, m, i, dt) {
       });
     if (!m.dummy && !w.puppet)
       for (const o of w.pads)
-        if (H(o.x - m.x, o.z - m.z) < 1.5) {
+        // On a drawn arena full of pads nobody would ever land, so the storm switches them off
+        if (H(o.x - m.x, o.z - m.z) < 1.5 && !(w.custom && H(o.x, o.z) > w.ring)) {
           m.air = 0.85;
           m.dx = o.dx;
           m.dz = o.dz;
@@ -118,7 +119,7 @@ export function walk(w, m, i, dt) {
           break;
         }
   }
-  const A = ARENA[w.map];
+  const A = groundOf(w);
   if (A.r) {
     if (R > A.hx) {
       m.x *= A.hx / R;

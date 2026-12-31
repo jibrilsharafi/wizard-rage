@@ -1,6 +1,6 @@
 // Extra rules of a match: the Rage levels after Master, and the twists of the daily challenge.
 // Each one is the same for everybody, bots included. w.laws says how strong each is: { storm: 2 }. Without it a match is normal.
-import { ARENA, MOST_MAGES } from './constants.js';
+import { groundOf, MOST_MAGES } from './constants.js';
 
 /** What each step of a rule does. */
 export const LAW = {
@@ -54,5 +54,5 @@ export function rageLaws(level) {
 
 export const crowdOf = (laws, mages) => Math.max(mages, Math.min(MOST_MAGES, Math.round(mages * (1 + LAW.crowd * (laws?.crowd || 0)))));
 /** Seconds the storm takes to close. */
-export const closeTime = w => ARENA[w.map].close * LAW.storm ** law(w, 'storm');
+export const closeTime = w => groundOf(w).close * LAW.storm ** law(w, 'storm');
 export const speedOf = w => 1 + LAW.swift * law(w, 'swift');

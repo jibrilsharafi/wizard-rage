@@ -1,9 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CENTER, cleanCustom, EMPTY_GRID, GRID_SIZE, sealedTiles } from '../js/sim/custom.js';
-import { WR } from '../js/sim/constants.js';
+import { centerOf, cleanCustom, emptyGrid, GRID, resize, sealedTiles, sideOf } from '../js/sim/custom.js';
+import { ARENA, WR } from '../js/sim/constants.js';
 import { create, step } from '../js/sim/index.js';
 
+const GRID_SIZE = GRID.usual,
+  EMPTY_GRID = emptyGrid(GRID_SIZE),
+  CENTER = centerOf(EMPTY_GRID);
 /** Draws tiles on an empty grid: grid({ w: [[x, y], ...] }). */
 const grid = tiles => {
   const g = [...EMPTY_GRID];
@@ -28,7 +31,7 @@ test('host and guest build the same arena from the blueprint', () => {
 });
 
 test('blueprints with a wrong shape are refused', () => {
-  for (const bad of [null, {}, { grid: '.' }, { grid: 'x'.repeat(GRID_SIZE ** 2) }, { grid: 'w'.repeat(GRID_SIZE ** 2) }])
+  for (const bad of [null, {}, { grid: '.' }, { grid: emptyGrid(1) }, { grid: emptyGrid(8) }, { grid: emptyGrid(25) }, { grid: '.'.repeat(80) }, { grid: 'x'.repeat(GRID_SIZE ** 2) }, { grid: 'w'.repeat(GRID_SIZE ** 2) }])
     assert.equal(cleanCustom(bad), null);
   for (const mages of [5000, 121, 1, 0, -3, 7.5, '20', undefined]) assert.equal(cleanCustom({ grid: EMPTY_GRID, mages }).mages, 12, mages);
   for (const mages of [2, 47, 120]) assert.equal(cleanCustom({ grid: EMPTY_GRID, mages }).mages, mages);
@@ -45,15 +48,39 @@ test('from 2 to 120 mages start on free ground, and every painted rock stays', (
     }
 });
 
-test('the smallest and the largest arena reach an end', () => {
-  for (const mages of [2, 120]) {
-    const w = create({ seed: 3, skill: 2, custom: { grid: EMPTY_GRID, mages } });
+test('from a closet with 120 mages to a kingdom with 2, every match reaches an end on its own ground', () => {
+  for (const [side, mages] of [[GRID.min, 2], [GRID.min, 120], [GRID_SIZE, 120], [GRID.max, 2], [GRID.max, 120]]) {
+    const w = create({ seed: 3, skill: 2, custom: { grid: emptyGrid(side), mages } }),
+      { hx } = w.ground;
+    assert.equal(hx, side * 3.5 + 12.5);
     while (!w.over && w.t < 300) {
       step(w, {}, 1 / 30);
       w.ev.length = 0;
+      assert.ok(w.mages.every(m => Math.hypot(m.x, m.z) < hx + 0.01));
     }
-    assert.ok(w.over, `${mages} mages`);
+    assert.ok(w.over, `${mages} mages on ${side} tiles`);
   }
+});
+
+test('a match on nothing but jump pads ends too', () => {
+  const pads = 'p'.repeat(40),
+    w = create({ seed: 2, skill: 3, custom: { grid: `${pads}.${pads}`, mages: 60 } });
+  while (!w.over && w.t < 300) {
+    step(w, {}, 1 / 30);
+    w.ev.length = 0;
+  }
+  assert.ok(w.over);
+});
+
+test('the usual size is the Courtyard, and a new size keeps the drawing in the middle', () => {
+  const { gems, hearts, close, hx } = world(EMPTY_GRID).ground;
+  assert.deepEqual([gems, hearts, close, hx], [ARENA[3].gems, ARENA[3].hearts, ARENA[3].close, ARENA[3].hx]);
+  const drawn = grid({ w: [[4, 3]], l: [[0, 0]] }),
+    wide = resize(drawn, 23);
+  assert.equal(sideOf(wide), 23);
+  assert.equal(wide[centerOf(wide) - 23], 'w');
+  assert.equal(resize(wide, GRID_SIZE), drawn);
+  assert.equal(resize(drawn, 3), '.w.......');
 });
 
 test('nobody walks through walls painted side by side', () => {

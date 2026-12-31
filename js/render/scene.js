@@ -23,11 +23,10 @@ export function initScene() {
     cliff = new T.Mesh(new T.BufferGeometry(), new T.MeshPhongMaterial({ color: 0x6d5a48, flatShading: true, shininess: 0 }));
   cliff.position.y = -9.05;
   sc.add(land, cliff);
-  const ground = map => {
-    const a = SIM.ARENA[map];
+  const ground = (map, a) => {
     for (const m of land.children) m.geometry.dispose();
     land.clear();
-    soil(map).forEach(({ position, color, index }, i) => {
+    soil(map, a).forEach(({ position, color, index }, i) => {
       const g = new T.BufferGeometry(),
         up = new Int8Array(color.length);
       for (let k = 1; k < up.length; k += 4) up[k] = 127;
@@ -45,7 +44,7 @@ export function initScene() {
       ? new T.CylinderGeometry(a.hx + 4, a.hx - 16, 18, 48, 2, true)
       : new T.BoxGeometry(a.hx * 2 + 8, 18, a.hz * 2 + 8);
   };
-  ground(0);
+  ground(0, SIM.ARENA[0]);
   const P = (col, o = {}) => new T.MeshPhongMaterial({ color: col, flatShading: true, shininess: 0, ...o }),
     B = (col, o = {}) => new T.MeshBasicMaterial({ color: col, ...o });
   const G = {
