@@ -23,6 +23,7 @@ import { again, demo } from './flow.js';
 import { hud, spellName } from './hud.js';
 import { drop } from './input.js';
 import { drawTrophyButton, trophyLines } from './trophies.js';
+import { initRanking, rankButton } from './ranking.js';
 import { initWatch, openWatch } from './watch.js';
 import { hideTip, mmss, shareButton } from './widgets.js';
 
@@ -105,7 +106,8 @@ function report(p, T, note) {
       ? `<div class="uc">${Object.keys(p.up)
           .map(k => `<span>${ic(upIcon(p, k))}${upName(p, k)[0]} ${p.up[k]}</span>`)
           .join('')}</div>`
-      : '')
+      : '') +
+    rankButton()
   );
 }
 
@@ -259,4 +261,5 @@ export function initResults() {
   $('deadGo').onclick = $('endGo').onclick = goOn;
   $('deadAgain').onclick = $('endAgain').onclick = again;
   initWatch(goOn);
+  initRanking();
 }

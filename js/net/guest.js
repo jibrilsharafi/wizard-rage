@@ -265,6 +265,13 @@ export function readSnap(s) {
     }
     if (w.mages[id] && id !== meId) Object.assign(w.mages[id], { kills, dealt, ucd, up, told: true });
   }
+  if (r.more()) {
+    for (const m of w.mages) {
+      const did = { place: r.b(), kills: r.a(), dealt: r.b() * 10, lvl: r.a(), picks: pd(r.b()), hurt: r.b() * 10, cured: r.b() * 10, raised: r.a() };
+      Object.assign(m, m.id === meId ? { hurt: did.hurt, cured: did.cured, raised: did.raised } : did);
+    }
+    w.ranked = true;
+  }
 }
 
 export function puppet(i, dt) {

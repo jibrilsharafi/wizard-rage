@@ -245,7 +245,10 @@ export function snap(i) {
   const down = fallen(i);
   s += e1(down.length) + down.map(m => e2(m.id) + ex(m.x) + ex(m.z) + e1(m.rise * 90) + e1(m.back * 10)).join('');
   // How the mage they watch is doing, also left out by a device that does not know it
-  if (f.id !== i)
+  const rank = !w.duel && (w.over ? net.sq % 4 === 0 : !w.mages[i].alive && net.sq % 20 === 0);
+  if (f.id !== i || rank)
     s += e2(f.id) + e1(f.kills) + e2(f.dealt / 10) + e2(f.ucd > 0 ? f.ucd * 100 : 0) + KEYS.map(k => e1(f.up[k] || 0)).join('');
+  // What everybody did, for the ranking of who has finished. A device that does not know it leaves it out too
+  if (rank) s += w.mages.map(m => e2(m.place) + e1(m.kills) + e2(m.dealt / 10) + e1(m.lvl) + e2(pc(m.picks)) + e2(m.hurt / 10) + e2(m.cured / 10) + e1(m.raised)).join('');
   return s;
 }

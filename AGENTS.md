@@ -66,6 +66,7 @@ The same action always has the same words, icon and style.
 | Start playing | Play, Start match, Try... | `start` |
 | Start the same again | Play again, Rematch in a duel | `start` |
 | Send a message | Send | `send` |
+| See what everybody did in a match | Ranking | `rise` |
 | Read the changes | What's new | `mark` |
 | Load a newer version | Reload for version... | `mark`, on both sides |
 | Delete or clear | Reset game, Clear | `bin` |

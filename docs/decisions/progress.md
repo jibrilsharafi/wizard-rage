@@ -72,6 +72,13 @@
 - Instead of: Only Home, as before.
 - When: 28 Dec 2026, version 1.3.0
 
+### A ranking of everybody at the end
+- Decided: Under your result the button Ranking opens a page with every mage: place, name, elements, level, kills, damage, health lost, health won back and, in a team, friends brought back, with yours in gold and already in sight. With two teams a place belongs to the whole team, so the order is by kills and then damage, with blue and pink for the teams. In pairs and fours it goes by the place of the team. After a fall in a match alone it is there at once, those still fighting are at the top without a place, and it goes on by itself.
+- Why: To see who did what, above all with friends and in a team, where the end screen only told your part.
+- Instead of: The list on the end screen itself, where a hundred lines push Play again out of sight. How long each mage lived, which says the same as the place.
+- When: 31 Dec 2026, version 1.7.0
+- Note: On a phone the numbers go under the name, each one with its word: seven columns do not fit, and icons alone have to be learned. What a shield takes is not health lost, and coming back alone is not healing. Online the host sends what everybody did only to who has fallen or finished, so the ranking gives no help to who still fights. Damage and health arrive rounded to ten.
+
 ### Longer life without equipment
 - Decided: What keeps the game going after Master is Rage, the daily challenge and the medals of the spells. None of them makes a mage stronger.
 - Why: The game was finished once Master was won on every map. A match must still be won by how you play.

@@ -45,6 +45,7 @@ import { drawMaps, initMaps } from './ui/maps.js';
 import { initModes } from './ui/modes.js';
 import { drawPetRow, initPetRow } from './ui/pet-row.js';
 import { initSplit } from './ui/split.js';
+import { rankStep } from './ui/ranking.js';
 import { standStep } from './ui/stand.js';
 import { askPick, initPicks, setShown } from './ui/picks.js';
 import { backOnFeet, finishMatch, initResults, showDeath, teamOver, waitForFriends } from './ui/results.js';
@@ -102,6 +103,7 @@ function frame(ms) {
       if (wait > 1.3) p.place === 1 || w.practice ? finishMatch() : w.teams ? waitForFriends() : showDeath();
     }
     if (!$('watch').hidden) drawWatch();
+    if (mode === 'match') rankStep();
     // Nobody you know is left in a match with bots only, unless they are your team
     $('deadEye').hidden = w.over || !(net || (w.teams && !p.place));
     $('endEye').hidden = w.over || !net;
